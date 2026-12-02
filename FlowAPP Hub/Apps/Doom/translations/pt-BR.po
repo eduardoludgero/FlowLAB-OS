@@ -1,0 +1,15 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Doom needs a keyboard or a touch screen."
+msgstr "Doom precisa de teclado ou tela de toque."
+
+msgid "Error"
+msgstr "Erro"
+
+msgid "No display device was found."
+msgstr "Nenhum dispositivo de exibição encontrado."
+
+msgid "OK"
+msgstr "OK"

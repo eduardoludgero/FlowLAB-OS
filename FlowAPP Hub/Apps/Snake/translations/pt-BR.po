@@ -1,0 +1,45 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "BEST"
+msgstr "RECORDE"
+
+msgid "Easy"
+msgstr "Fácil"
+
+msgid "GAME OVER!"
+msgstr "FIM DE JOGO!"
+
+msgid "Hard"
+msgstr "Difícil"
+
+msgid "Hell"
+msgstr "Inferno"
+
+msgid "How to Play"
+msgstr "Como jogar"
+
+msgid "LENGTH"
+msgstr "COMPRIMENTO"
+
+msgid "Medium"
+msgstr "Médio"
+
+msgid "NEW HIGH SCORE!"
+msgstr "NOVO RECORDE!"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "SCORE"
+msgstr "PONTOS"
+
+msgid "SCORE: %u"
+msgstr "PONTOS: %u"
+
+msgid "Snake"
+msgstr "Cobrinha"
+
+msgid "Swipe or use arrow keys to change direction.\nEat food to grow longer.\nDon't hit yourself!"
+msgstr "Deslize ou use as setas para mudar de direção.\nComa a comida para crescer.\nNão bata em você mesmo!"

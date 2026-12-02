@@ -1,0 +1,78 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Co-processor firmware: %s"
+msgstr "Firmware do coprocessador: %s"
+
+msgid "Co-processor firmware: unknown (link not up)"
+msgstr "Firmware do coprocessador: desconhecido (link inativo)"
+
+msgid "Co-processor link not available - update cancelled"
+msgstr "Link do coprocessador indisponível - atualização cancelada"
+
+msgid "Enable WiFi (required for co-processor link)"
+msgstr "Ativar WiFi (necessário para o link do coprocessador)"
+
+msgid "Failed to activate new firmware - co-processor still running old firmware"
+msgstr "Falha ao ativar o novo firmware - o coprocessador continua com o firmware antigo"
+
+msgid "Failed to determine file size"
+msgstr "Falha ao determinar o tamanho do arquivo"
+
+msgid "Failed to finalize OTA on co-processor"
+msgstr "Falha ao finalizar o OTA no coprocessador"
+
+msgid "Failed to open selected file"
+msgstr "Falha ao abrir o arquivo selecionado"
+
+msgid "Failed to read first segment header"
+msgstr "Falha ao ler o cabeçalho do primeiro segmento"
+
+msgid "Failed to read image header"
+msgstr "Falha ao ler o cabeçalho da imagem"
+
+msgid "Failed to seek to firmware start"
+msgstr "Falha ao posicionar no início do firmware"
+
+msgid "Failed to start OTA on co-processor"
+msgstr "Falha ao iniciar o OTA no coprocessador"
+
+msgid "Firmware %s activated - restarting..."
+msgstr "Firmware %s ativado - reiniciando..."
+
+msgid "Firmware %s pushed - restarting to apply..."
+msgstr "Firmware %s enviado - reiniciando para aplicar..."
+
+msgid "Merged bin's app partition is outside the file - selected file looks truncated"
+msgstr "A partição do app no binário mesclado está fora do arquivo - o arquivo selecionado parece truncado"
+
+msgid "Pushing firmware %s..."
+msgstr "Enviando firmware %s..."
+
+msgid "Ready"
+msgstr "Pronto"
+
+msgid "Selected file is not a valid firmware image (bad magic)"
+msgstr "O arquivo selecionado não é uma imagem de firmware válida (magic inválido)"
+
+msgid "This WiFi device has no updatable co-processor"
+msgstr "Este dispositivo WiFi não tem coprocessador atualizável"
+
+msgid "Update failed while transferring firmware"
+msgstr "Falha na atualização durante a transferência do firmware"
+
+msgid "Update from SD card..."
+msgstr "Atualizar do cartão SD..."
+
+msgid "Update to bundled firmware"
+msgstr "Atualizar para o firmware incluído"
+
+msgid "Waiting for co-processor link..."
+msgstr "Aguardando link do coprocessador..."
+
+msgid "Wrong chip: image targets chip id %u, expected ESP32-C6"
+msgstr "Chip incorreto: a imagem é para o chip id %u, esperado ESP32-C6"
+
+msgid "unknown"
+msgstr "desconhecido"

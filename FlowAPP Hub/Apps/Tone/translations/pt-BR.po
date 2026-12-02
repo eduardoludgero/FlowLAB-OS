@@ -1,0 +1,87 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "0.25 to 600 seconds"
+msgstr "0,25 a 600 segundos"
+
+msgid "20 to 20000 Hz"
+msgstr "20 a 20000 Hz"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Enter frequency"
+msgstr "Insira a frequência"
+
+msgid "Fixed"
+msgstr "Fixo"
+
+msgid "Frequency"
+msgstr "Frequência"
+
+msgid "From"
+msgstr "De"
+
+msgid "Noise"
+msgstr "Ruído"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Period"
+msgstr "Período"
+
+msgid "Play"
+msgstr "Reproduzir"
+
+msgid "Playback failed (%s)"
+msgstr "Falha na reprodução (%s)"
+
+msgid "Presets"
+msgstr "Predefinições"
+
+msgid "Presets (Hz)"
+msgstr "Predefinições (Hz)"
+
+msgid "Saw"
+msgstr "Serra"
+
+msgid "Sine"
+msgstr "Seno"
+
+msgid "Square"
+msgstr "Quadrada"
+
+msgid "Stop"
+msgstr "Parar"
+
+msgid "Sweep"
+msgstr "Varredura"
+
+msgid "Sweep frequency"
+msgstr "Frequência da varredura"
+
+msgid "Sweep period"
+msgstr "Período da varredura"
+
+msgid "To"
+msgstr "Até"
+
+msgid "Tone"
+msgstr "Tom"
+
+msgid "Tri"
+msgstr "Triangular"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgid "playing"
+msgstr "reproduzindo"
+
+msgid "ready"
+msgstr "pronto"
+
+msgid "sweep - %s"
+msgstr "varredura - %s"

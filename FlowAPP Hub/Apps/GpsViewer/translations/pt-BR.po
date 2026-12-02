@@ -1,0 +1,216 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "  %02d:%02d local"
+msgstr "  %02d:%02d local"
+
+msgid "2D FIX"
+msgstr "FIX 2D"
+
+msgid "3D FIX"
+msgstr "FIX 3D"
+
+msgid "< Back"
+msgstr "< Voltar"
+
+msgid "Alt %s MSL"
+msgstr "Alt. %s MSL"
+
+msgid "Alt --"
+msgstr "Alt. --"
+
+msgid "Avg SNR (used) %d dB-Hz   %d used / %d in view"
+msgstr "SNR médio (usados) %d dB-Hz   %d usados / %d visíveis"
+
+msgid "Avg SNR (used) --   %d used / %d in view"
+msgstr "SNR médio (usados) --   %d usados / %d visíveis"
+
+msgid "Coordinates"
+msgstr "Coordenadas"
+
+msgid "Coordinates: %s"
+msgstr "Coordenadas: %s"
+
+msgid "Course %d° %s"
+msgstr "Rumo %d° %s"
+
+msgid "Deg. min. seconds"
+msgstr "Graus min. seg."
+
+msgid "Deg. minutes"
+msgstr "Graus minutos"
+
+msgid "Degrees"
+msgstr "Graus"
+
+msgid "Excellent"
+msgstr "Excelente"
+
+msgid "Exit"
+msgstr "Sair"
+
+msgid "Fair"
+msgstr "Razoável"
+
+msgid "GPS receiver stopped"
+msgstr "Receptor GPS parado"
+
+msgid "Good"
+msgstr "Bom"
+
+msgid "Ideal"
+msgstr "Ideal"
+
+msgid "If this takes long, check the receiver in the GPS settings."
+msgstr "Se demorar, verifique o receptor nas configurações de GPS."
+
+msgid "Imperial"
+msgstr "Imperial"
+
+msgid "Lat --"
+msgstr "Lat --"
+
+msgid "Location is off"
+msgstr "Localização desativada"
+
+msgid "Lon --"
+msgstr "Lon --"
+
+msgid "Max %s\nAvg %s"
+msgstr "Máx %s\nMéd %s"
+
+msgid "Max %s | Avg %s"
+msgstr "Máx %s | Méd %s"
+
+msgid "Metric"
+msgstr "Métrico"
+
+msgid "Moderate"
+msgstr "Moderado"
+
+msgid "NO FIX"
+msgstr "SEM FIX"
+
+msgid "Nautical"
+msgstr "Náutico"
+
+msgid "Night mode: %s"
+msgstr "Modo noturno: %s"
+
+msgid "Night mode: off"
+msgstr "Modo noturno: desligado"
+
+msgid "Night mode: on"
+msgstr "Modo noturno: ligado"
+
+msgid "No GPS receiver"
+msgstr "Nenhum receptor GPS"
+
+msgid "No satellites"
+msgstr "Nenhum satélite"
+
+msgid "No satellites in view"
+msgstr "Nenhum satélite visível"
+
+msgid "No storage: can't record or save settings"
+msgstr "Sem armazenamento: não é possível gravar nem salvar configurações"
+
+msgid "Open settings"
+msgstr "Abrir configurações"
+
+msgid "Polar day"
+msgstr "Dia polar"
+
+msgid "Polar night"
+msgstr "Noite polar"
+
+msgid "Poor"
+msgstr "Ruim"
+
+msgid "Position"
+msgstr "Posição"
+
+msgid "REC  "
+msgstr "REC  "
+
+msgid "Receiver: %s"
+msgstr "Receptor: %s"
+
+msgid "Receiver: unknown"
+msgstr "Receptor: desconhecido"
+
+msgid "Reset max/average speed"
+msgstr "Redefinir velocidade máx./média"
+
+msgid "Rise %02d:%02d"
+msgstr "Nascer %02d:%02d"
+
+msgid "Satellites used / in view"
+msgstr "Satélites usados / visíveis"
+
+msgid "Set %02d:%02d"
+msgstr "Pôr %02d:%02d"
+
+msgid "Set one up in Tactility's GPS settings."
+msgstr "Configure um nas configurações de GPS do Tactility."
+
+msgid "Settings"
+msgstr "Configurações"
+
+msgid "Signal"
+msgstr "Sinal"
+
+msgid "Sky"
+msgstr "Céu"
+
+msgid "Speed"
+msgstr "Velocidade"
+
+msgid "Start recording"
+msgstr "Iniciar gravação"
+
+msgid "Starting GPS receiver..."
+msgstr "Iniciando receptor GPS..."
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Stop recording (%lu lines)"
+msgstr "Parar gravação (%lu linhas)"
+
+msgid "Sun --"
+msgstr "Sol --"
+
+msgid "Time --"
+msgstr "Hora --"
+
+msgid "Time to first fix"
+msgstr "Tempo até o primeiro fix"
+
+msgid "Turn it on in Tactility's location settings."
+msgstr "Ative-a nas configurações de localização do Tactility."
+
+msgid "Units: %s"
+msgstr "Unidades: %s"
+
+msgid "Used / in view"
+msgstr "Usados / visíveis"
+
+msgid "Waiting for it to come back..."
+msgstr "Aguardando ele voltar..."
+
+msgid "est."
+msgstr "aprox."
+
+msgid "off"
+msgstr "desligado"
+
+msgid "on"
+msgstr "ligado"
+
+msgid "searching %s"
+msgstr "buscando %s"
+
+msgid "since app start"
+msgstr "desde o início do app"

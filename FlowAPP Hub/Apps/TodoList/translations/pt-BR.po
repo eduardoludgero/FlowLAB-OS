@@ -1,0 +1,84 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "All done"
+msgstr "Tudo concluído"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Clear done"
+msgstr "Limpar concluídas"
+
+msgid "Delete"
+msgstr "Excluir"
+
+msgid "Delete \"%s\" and its %u task(s)?"
+msgstr "Excluir \"%s\" e suas %u tarefa(s)?"
+
+msgid "Delete \"%s\"?"
+msgstr "Excluir \"%s\"?"
+
+msgid "Delete all finished tasks in this group?"
+msgstr "Excluir todas as tarefas concluídas deste grupo?"
+
+msgid "Delete group"
+msgstr "Excluir grupo"
+
+msgid "Delete task"
+msgstr "Excluir tarefa"
+
+msgid "Details..."
+msgstr "Detalhes..."
+
+msgid "Done"
+msgstr "Concluída"
+
+msgid "Hide done"
+msgstr "Ocultar concluídas"
+
+msgid "Move to"
+msgstr "Mover para"
+
+msgid "Move to group"
+msgstr "Mover para grupo"
+
+msgid "Name of the group"
+msgstr "Nome do grupo"
+
+msgid "New group"
+msgstr "Novo grupo"
+
+msgid "New task..."
+msgstr "Nova tarefa..."
+
+msgid "No tasks in this group"
+msgstr "Nenhuma tarefa neste grupo"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Rename"
+msgstr "Renomear"
+
+msgid "Rename group"
+msgstr "Renomear grupo"
+
+msgid "Reopen"
+msgstr "Reabrir"
+
+msgid "Show done"
+msgstr "Mostrar concluídas"
+
+msgid "Storage error: changes may not be saved"
+msgstr "Erro de armazenamento: as alterações podem não ser salvas"
+
+msgid "Task"
+msgstr "Tarefa"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "To-do"
+msgstr "Tarefas"
