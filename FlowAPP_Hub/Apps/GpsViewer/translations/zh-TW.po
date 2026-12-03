@@ -152,8 +152,8 @@ msgstr "使用 / 可見衛星"
 msgid "Set %02d:%02d"
 msgstr "日落 %02d:%02d"
 
-msgid "Set one up in Tactility's GPS settings."
-msgstr "請在 Tactility 的 GPS 設定中新增。"
+msgid "Set one up in FlowLAB-OS's GPS settings."
+msgstr "請在 FlowLAB-OS 的 GPS 設定中新增。"
 
 msgid "Settings"
 msgstr "設定"
@@ -188,8 +188,8 @@ msgstr "時間 --"
 msgid "Time to first fix"
 msgstr "首次定位時間"
 
-msgid "Turn it on in Tactility's location settings."
-msgstr "請在 Tactility 的定位設定中開啟。"
+msgid "Turn it on in FlowLAB-OS's location settings."
+msgstr "請在 FlowLAB-OS 的定位設定中開啟。"
 
 msgid "Units: %s"
 msgstr "單位：%s"

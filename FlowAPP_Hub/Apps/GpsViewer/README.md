@@ -4,7 +4,7 @@ A GNSS status app for [Tactility](https://github.com/TactilityProject/Tactility)
 apps on Android. It shows the fix, the satellites in view and used, their signal strength and sky position,
 and the position, speed and time. It is not a map.
 
-Version 0.1.0, app id `tactility.gpsviewer`. Changes are listed in [CHANGELOG.md](CHANGELOG.md). Third-party
+Version 0.1.0, app id `flowlab.gpsviewer`. Changes are listed in [CHANGELOG.md](CHANGELOG.md). Third-party
 code is listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Install

@@ -1,6 +1,6 @@
 # Doom
 
-A port of [doomgeneric](https://github.com/ozkl/doomgeneric) (id Software's DOOM source, GPL-2.0) for Tactility.
+A port of [doomgeneric](https://github.com/ozkl/doomgeneric) (id Software's DOOM source, GPL-2.0) for FlowLAB-OS.
 
 ## Overview
 
@@ -21,7 +21,7 @@ Runs the classic 1993 DOOM engine directly on device, using the bundled sharewar
 - **Enter**: Confirm (menus)
 - **Tab**: Automap
 - **Escape**: Menu
-- **Escape, then Quit Game**: Exit back to Tactility
+- **Escape, then Quit Game**: Exit back to FlowLAB-OS
 
 Touch controls are shown on devices with a touch screen. They hide when you press a key on a keyboard, and come back when you touch the screen. They sit above the status bar: a D-pad bottom-left, Fire/Use/weapon switch bottom-right, and Menu/Map in the top corners. On a portrait screen with enough room, the game moves to the top and the controls get a larger panel of their own below it. In menus Fire confirms and Use goes back. Multi-touch works, so you can move and fire at once.
 
@@ -38,4 +38,4 @@ If no IWAD is found on the SD card, the app falls back to the bundled shareware 
 
 ## Saves and settings
 
-Save games and `default.cfg` (key bindings, volume, etc.) are stored in the app's own Tactility user data folder, separate from the WAD folder above - so they persist even if you're only running the bundled shareware WAD with no SD card WAD folder present.
+Save games and `default.cfg` (key bindings, volume, etc.) are stored in the app's own FlowLAB-OS user data folder, separate from the WAD folder above - so they persist even if you're only running the bundled shareware WAD with no SD card WAD folder present.

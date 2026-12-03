@@ -1,6 +1,6 @@
 # Snake
 
-The classic Snake game for Tactility.
+The classic Snake game for FlowLAB-OS.
 
 ## Overview
 
@@ -19,7 +19,7 @@ Snake is a faithful implementation of the classic arcade game where you control 
 
 ## Requirements
 
-- Tactility
+- FlowLAB-OS
 - Touchscreen or keyboard
 
 ## Usage

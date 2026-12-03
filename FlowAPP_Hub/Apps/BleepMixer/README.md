@@ -1,6 +1,6 @@
 # BleepMixer
 
-A chiptune tracker for Tactility devices. It writes songs in the Bleep format (`.bleep`), the music of Voidskim, so you can compose a soundtrack and drop it next to a Voidskim track.
+A chiptune tracker for FlowLAB-OS devices. It writes songs in the Bleep format (`.bleep`), the music of Voidskim, so you can compose a soundtrack and drop it next to a Voidskim track.
 
 ## Features
 

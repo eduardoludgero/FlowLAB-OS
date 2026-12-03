@@ -1,6 +1,6 @@
 # Two Eleven (2048 Game)
 
-A customizable 2048 sliding tile puzzle game for Tactility.
+A customizable 2048 sliding tile puzzle game for FlowLAB-OS.
 Named Two Eleven because numbers can be a pain in the butt with file names and 2^11=2048.
 
 ## Overview
@@ -19,7 +19,7 @@ TwoEleven is a faithful implementation of the popular 2048 game, where you slide
 
 ## Requirements
 
-- Tactility - obviously...
+- FlowLAB-OS - obviously...
 - Touchscreen or keyboard input
 
 ## Usage

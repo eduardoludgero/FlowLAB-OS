@@ -1,6 +1,6 @@
 # Vi
 
-The [neatvi](https://github.com/aligrudi/neatvi) text editor for the Tactility terminal.
+The [neatvi](https://github.com/aligrudi/neatvi) text editor for the FlowLAB-OS terminal.
 
 ## Usage
 
@@ -20,13 +20,13 @@ vi [-v] [-e] [FILE]...
 - Multiple buffers, registers, marks, undo/redo
 - Syntax highlighting (see `conf.c`)
 
-Not supported: `:!` shell commands, filters and pipes, and LSP support (Tactility can't start other processes).
+Not supported: `:!` shell commands, filters and pipes, and LSP support (FlowLAB-OS can't start other processes).
 The terminal has no Home/End/PgUp/PgDn keys: use `0`, `$`, `Ctrl+B` and `Ctrl+F`.
 
 ## Source
 
 `main/Source` holds neatvi (upstream commit `26e9cad`), unmodified, without `cmd.c`, `lsp.c`, `json.c` and `stag.c`.
-`main/Source/tactility.c` replaces `cmd.c` and `lsp.c`, which need `fork()`.
+`main/Source/flowlab.c` replaces `cmd.c` and `lsp.c`, which need `fork()`.
 
 ## License
 

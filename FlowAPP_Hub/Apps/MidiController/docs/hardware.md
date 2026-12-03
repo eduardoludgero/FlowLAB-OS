@@ -6,7 +6,7 @@
 |----------|-------|
 | SoC | ESP32-P4 |
 | Display | 1280×720 MIPI DSI (built-in) |
-| OS | Tactility RTOS / FreeRTOS |
+| OS | FlowLAB-OS RTOS / FreeRTOS |
 | Port A | Grove port in I2C mode - SDA=53, SCL=54 |
 
 All external hardware hangs off **Port A** via the PaHub multiplexer.

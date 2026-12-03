@@ -1,6 +1,6 @@
 # ePub Reader
 
-An EPUB and plain-text reader for Tactility devices.
+An EPUB and plain-text reader for FlowLAB-OS devices.
 
 ## Features
 
@@ -71,10 +71,10 @@ The app starts on your recent books, last opened first, each with how far you ar
 ## Building
 
 ```
-python tactility.py build
+python flowlab.py build
 ```
 
 Or build, install, and run on a device:
 ```
-python tactility.py bir <device-ip>
+python flowlab.py bir <device-ip>
 ```

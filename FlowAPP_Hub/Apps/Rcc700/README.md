@@ -20,7 +20,7 @@ rcc700 allocates a 256 KiB code buffer, so it requires PSRAM.
 ## Source
 
 `main/Source/rcc700.c` is rcc700 (upstream commit `8cc0639`), unmodified.
-`main/Source/tactility.c` replaces:
+`main/Source/flowlab.c` replaces:
 - `main()`, to require an input file and name the default output after it
 - `open()`, to translate the newlib flags that rcc700 hardcodes
 

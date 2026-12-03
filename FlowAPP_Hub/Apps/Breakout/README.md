@@ -1,6 +1,6 @@
 # Breakout
 
-A classic brick-breaking arcade game inspired by Arkanoid, built for Tactility devices. Features power-up capsules, multi-hit bricks, multi-ball action, and responsive scaling across all screen sizes.
+A classic brick-breaking arcade game inspired by Arkanoid, built for FlowLAB-OS devices. Features power-up capsules, multi-hit bricks, multi-ball action, and responsive scaling across all screen sizes.
 
 ## Features
 
@@ -11,7 +11,7 @@ A classic brick-breaking arcade game inspired by Arkanoid, built for Tactility d
 - **12 handcrafted level patterns** + seeded procedural generation (level 13+)
 - **High score** persistence across sessions
 - **Sound toggle** with persistent setting
-- **Responsive scaling** for all Tactility devices (Cardputer to 800x480+ panels)
+- **Responsive scaling** for all FlowLAB-OS devices (Cardputer to 800x480+ panels)
 - Touch, Trackball and Keyboard input support
 
 ## Levels
@@ -123,13 +123,13 @@ Ball speed increases by +0.15 for every 5 bricks destroyed, and +0.3 per level.
 
 ## Requirements
 
-- Tactility SDK 0.7.0-dev
+- FlowLAB-OS SDK 0.7.0-dev
 - ESP32, ESP32-S3, ESP32-C6, or ESP32-P4
 
 ## Building
 
 ```bash
-python tactility.py build
+python flowlab.py build
 # or build + install + run:
-python tactility.py bir <device-ip>
+python flowlab.py bir <device-ip>
 ```

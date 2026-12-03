@@ -1,6 +1,6 @@
 # Brainfuck
 
-A Brainfuck esoteric programming language interpreter for Tactility.
+A Brainfuck esoteric programming language interpreter for FlowLAB-OS.
 
 ## Overview
 
@@ -41,5 +41,5 @@ Scripts are `.bf` or `.b` files of up to 32 KB. Open and Save as start in the ap
 
 ## Requirements
 
-- Tactility
+- FlowLAB-OS
 - Touchscreen or keyboard

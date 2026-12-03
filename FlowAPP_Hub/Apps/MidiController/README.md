@@ -1,20 +1,20 @@
 # MidiController - Documentation
 
-MIDI controller app for the M5Stack Tab5 (ESP32-P4) built on the Tactility SDK.
+MIDI controller app for the M5Stack Tab5 (ESP32-P4) built on the FlowLAB-OS SDK.
 Sends standard 3-byte MIDI over Bluetooth LE MIDI or USB MIDI to any DAW, synth, or hardware.
 
 ## Quick start
 
 1. Pick **BLUETOOTH LE** or **USB** on the transport screen shown at launch (unless BLE MIDI is already running). You can change it later with the `USB`/`BLE` button in the toolbar while sending is stopped.
-2. Flip the toolbar switch to start sending. For BLE, pair with your DAW/synth - the device advertises as **Tactility MIDI**.
+2. Flip the toolbar switch to start sending. For BLE, pair with your DAW/synth - the device advertises as **FlowLAB-OS MIDI**.
 3. Tap any mode tile on the home screen to begin.
 
 Hardware accessories (8Encoder, LCD Unit) are optional - the app works without them.
 
 ## Bluetooth notes
 
-The device advertises as `Tactility MIDI` with its own Bluetooth address and bond, so a host sees it
-as a separate device from the other Tactility Bluetooth apps (Air Mouse, Media Keys). Pair it once
+The device advertises as `FlowLAB-OS MIDI` with its own Bluetooth address and bond, so a host sees it
+as a separate device from the other FlowLAB-OS Bluetooth apps (Air Mouse, Media Keys). Pair it once
 per host. Switching apps does not need a new pairing, the host reconnects each device on sight.
 
 ### Windows users
@@ -33,7 +33,7 @@ MAC - Bluetooth midi should be supported by default i believe.
 
 ## USB Notes
 
-Nothing, USB Midi should just be plug n play. Select the `Tactility MIDI` device in your DAW/Synth etc
+Nothing, USB Midi should just be plug n play. Select the `FlowLAB-OS MIDI` device in your DAW/Synth etc
 
 ## Contents
 

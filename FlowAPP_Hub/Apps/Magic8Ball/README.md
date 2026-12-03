@@ -1,6 +1,6 @@
 # Magic 8-Ball
 
-A digital fortune-telling toy for Tactility.
+A digital fortune-telling toy for FlowLAB-OS.
 
 ## Overview
 
@@ -26,5 +26,5 @@ Ask a yes/no question, then shake the ball (tap or press a key) to receive one o
 
 ## Requirements
 
-- Tactility
+- FlowLAB-OS
 - Input: Touchscreen and/or keyboard

@@ -1,6 +1,6 @@
 # Clock
 
-Digital and analog clock for Tactility, with automatic time synchronization from the system.
+Digital and analog clock for FlowLAB-OS, with automatic time synchronization from the system.
 
 ## Features
 

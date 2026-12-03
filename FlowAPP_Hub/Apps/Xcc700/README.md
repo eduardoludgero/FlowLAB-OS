@@ -18,7 +18,7 @@ It supports a small subset of C: see the [xcc700 README](https://github.com/vald
 ## Source
 
 `main/Source/xcc700.c` is xcc700 (upstream commit `a6179d2`), unmodified.
-`main/Source/tactility.c` replaces:
+`main/Source/flowlab.c` replaces:
 - `main()`, to require an input file and name the default output after it
 - `open()`, to translate the Linux flags that xcc700 hardcodes
 

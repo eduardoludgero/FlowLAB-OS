@@ -13,8 +13,8 @@ other Bluetooth remote.
 
 ## Pairing
 
-The app advertises as `Tactility Media Keys` with its own Bluetooth identity (address and bond), so a
-host pairs it as a separate device from the other Tactility Bluetooth apps (Air Mouse, MIDI). Pair it
+The app advertises as `FlowLAB-OS Media Keys` with its own Bluetooth identity (address and bond), so a
+host pairs it as a separate device from the other FlowLAB-OS Bluetooth apps (Air Mouse, MIDI). Pair it
 once per host. Switching apps does not need a new pairing.
 
 ## Main screen
@@ -27,7 +27,7 @@ The toolbar has the title and a switch.
   switches it on.
 - **Buttons:** previous track, play/pause, next track, mute, volume down, volume up. They do nothing
   when no host is connected.
-- When the Bluetooth radio is turned off elsewhere (Tactility's own settings), the switch turns
+- When the Bluetooth radio is turned off elsewhere (FlowLAB-OS's own settings), the switch turns
   itself off.
 
 ## Physical keyboard
@@ -49,7 +49,7 @@ and on to re-enter it.
 ## Limitations
 
 - Media keys only: no mouse, and the keyboard part of the HID profile is not used.
-- The app cannot start while another Bluetooth device is connected to Tactility in host mode (for
+- The app cannot start while another Bluetooth device is connected to FlowLAB-OS in host mode (for
   example a paired BLE keyboard). Disconnect that device first.
 - Closing the app stops the HID profile, so the host shows the device as disconnected until the app
   is opened again.

@@ -1,6 +1,6 @@
 # Mystify SPI Demo
 
-An app package that adds a 2.8" ILI9341 SPI panel to Tactility and renders a Mystify scene on it
+An app package that adds a 2.8" ILI9341 SPI panel to FlowLAB-OS and renders a Mystify scene on it
 (and mirrors it on the primary display).
 
 Display used in this example: 2.8TFT- ILI9341 IC  

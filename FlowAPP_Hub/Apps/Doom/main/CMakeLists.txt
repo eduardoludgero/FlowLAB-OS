@@ -100,7 +100,7 @@ set(DOOM_SOURCES
     ${DOOMGENERIC_DIR}/doomgeneric/i_input.c
     ${DOOMGENERIC_DIR}/doomgeneric/i_video.c
     ${DOOMGENERIC_DIR}/doomgeneric/doomgeneric.c
-    ${DOOMGENERIC_DIR}/doomgeneric_tactility.c
+    ${DOOMGENERIC_DIR}/doomgeneric_flowlab.c
     ${DOOMGENERIC_DIR}/doomgeneric_touch.c
 )
 

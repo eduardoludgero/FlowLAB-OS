@@ -1,6 +1,6 @@
 # TamaTac
 
-A virtual pet game for Tactility OS, inspired by Tamagotchi and Tactiligotchi.
+A virtual pet game for FlowLAB-OS OS, inspired by Tamagotchi and Tactiligotchi.
 
 ## About
 
@@ -92,7 +92,7 @@ Uses the shared SfxEngine library:
 - Sound toggle in Settings
 
 ### Responsive Scaling
-Adapts to all Tactility screen sizes (21 known resolutions, 80x160 to 720x1280):
+Adapts to all FlowLAB-OS screen sizes (21 known resolutions, 80x160 to 720x1280):
 - **Small** (240x135, 135x240, 170x320-class): Compact layout, 2x sprites
 - **Medium** (320x240, 240x320, 320x480, squares): Default layout, 3x sprites
 - **Large** (480x480-class): 4x sprites
@@ -175,10 +175,10 @@ Adapts to all Tactility screen sizes (21 known resolutions, 80x160 to 720x1280):
 cd Apps/TamaTac
 
 # Build
-python tactility.py build
+python flowlab.py build
 
 # Build, install, and run
-python tactility.py bir <device-ip>
+python flowlab.py bir <device-ip>
 ```
 
 ## Project Structure
@@ -187,7 +187,7 @@ python tactility.py bir <device-ip>
 TamaTac/
   CMakeLists.txt
   manifest.properties
-  tactility.py
+  flowlab.py
   main/
     CMakeLists.txt
     Source/
@@ -237,10 +237,10 @@ One properties file per concern under the app's user-data path:
 
 ## Known Issues
 
-- **Offline time not tracked across reboots**: `lastSaveTime` uses uptime milliseconds (`tt::kernel::getMillis()`), which resets to 0 on device reboot. This means stat decay during power-off periods is not applied. A proper fix would require RTC or epoch-based timestamps, which are not currently available on all Tactility devices.
+- **Offline time not tracked across reboots**: `lastSaveTime` uses uptime milliseconds (`tt::kernel::getMillis()`), which resets to 0 on device reboot. This means stat decay during power-off periods is not applied. A proper fix would require RTC or epoch-based timestamps, which are not currently available on all FlowLAB-OS devices.
 
 ## Credits
 
 - **Inspired by**: Tamagotchi (Bandai), Tactiligotchi (NellowTCS)
-- **Built with**: TactilitySDK, LVGL, ESP-IDF, SfxEngine
-- **Platform**: Tactility OS
+- **Built with**: FlowLAB-OSSDK, LVGL, ESP-IDF, SfxEngine
+- **Platform**: FlowLAB-OS OS

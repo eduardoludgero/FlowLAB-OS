@@ -1,6 +1,6 @@
 # Vi
 
-The [BusyBox](https://busybox.net) `vi` text editor (version 1.37.0) for the Tactility terminal.
+The [BusyBox](https://busybox.net) `vi` text editor (version 1.37.0) for the FlowLAB-OS terminal.
 
 ## Usage
 

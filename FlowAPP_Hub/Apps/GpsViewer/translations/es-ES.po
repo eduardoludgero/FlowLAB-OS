@@ -152,8 +152,8 @@ msgstr "Satélites usados / visibles"
 msgid "Set %02d:%02d"
 msgstr "Pone %02d:%02d"
 
-msgid "Set one up in Tactility's GPS settings."
-msgstr "Configura uno en los ajustes GPS de Tactility."
+msgid "Set one up in FlowLAB-OS's GPS settings."
+msgstr "Configura uno en los ajustes GPS de FlowLAB-OS."
 
 msgid "Settings"
 msgstr "Ajustes"
@@ -188,8 +188,8 @@ msgstr "Hora --"
 msgid "Time to first fix"
 msgstr "Tiempo hasta la primera posición"
 
-msgid "Turn it on in Tactility's location settings."
-msgstr "Actívala en los ajustes de ubicación de Tactility."
+msgid "Turn it on in FlowLAB-OS's location settings."
+msgstr "Actívala en los ajustes de ubicación de FlowLAB-OS."
 
 msgid "Units: %s"
 msgstr "Unidades: %s"

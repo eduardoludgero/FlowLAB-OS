@@ -4,7 +4,7 @@
   "appCount": 1,
   "apps": [
     {
-      "id": "tactility.calculator",
+      "id": "flowlab.calculator",
       "name": "Calculator",
       "version": 31,
       "description": "Simple calculator"

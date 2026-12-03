@@ -5,8 +5,8 @@
 First release: a GNSS status viewer with four tabs, a sky plot, settings and NMEA recording.
 
 **Screen**
-- Tactility toolbar with close button, title, fix state and menu button. Tabs Position, Sky, Signal, Status.
-- Flat layout with dividers, in the Tactility theme's colours. Night mode in reds on black.
+- FlowLAB-OS toolbar with close button, title, fix state and menu button. Tabs Position, Sky, Signal, Status.
+- Flat layout with dividers, in the FlowLAB-OS theme's colours. Night mode in reds on black.
 - Position: coordinates, altitude, course; speed with maximum and average; sunrise and sunset (NOAA algorithm,
   offline); UTC and local time.
 - Sky: polar plot, north up, rings at 0, 30 and 60 degrees elevation. Shape and colour per system, filled when
@@ -18,7 +18,7 @@ First release: a GNSS status viewer with four tabs, a sky plot, settings and NME
 - A message with "Open settings" when there is no receiver or location is off.
 
 **Data**
-- Subscribes to Tactility's location service and reads the first started GPS receiver.
+- Subscribes to FlowLAB-OS's location service and reads the first started GPS receiver.
 - Satellites are told apart by the NMEA talker ID when the firmware gives it. Without it, by ID ranges only.
 
 **Recording**

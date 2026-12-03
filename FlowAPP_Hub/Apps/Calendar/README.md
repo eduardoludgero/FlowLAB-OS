@@ -1,6 +1,6 @@
 # Calendar
 
-Read-only CalDAV calendar viewer for Tactility.
+Read-only CalDAV calendar viewer for FlowLAB-OS.
 
 ## Features
 
@@ -9,7 +9,7 @@ Read-only CalDAV calendar viewer for Tactility.
 - Loads large calendars while they download; events that don't repeat and ended over a year ago are left out, and the number of events is limited by the memory of the device
 - Shows next 30 days from cached event times and recurring events
 - Lets you configure a calendar collection URL, username and password
-- Stores account settings using Tactility preferences
+- Stores account settings using FlowLAB-OS preferences
 - Lists the next 30 days of events, grouped by day, from today or from any selected date
 - Small screens show the list, with a week strip on touch devices (swipe to change week) and a full-screen month view
 - Larger screens show the month next to the list

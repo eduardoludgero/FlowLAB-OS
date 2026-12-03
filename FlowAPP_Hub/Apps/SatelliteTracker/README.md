@@ -5,9 +5,9 @@ Orbit data comes from [CelesTrak](https://celestrak.org) and the positions are c
 
 ## Requirements
 
-- **Clock:** the positions depend on the time, so the clock must be set. Connect to Wi-Fi once so Tactility can sync the time. Until then the map shows no satellites and the info line says that the clock is not set.
+- **Clock:** the positions depend on the time, so the clock must be set. Connect to Wi-Fi once so FlowLAB-OS can sync the time. Until then the map shows no satellites and the info line says that the clock is not set.
 - **Wi-Fi:** needed to download orbit data, groups and search results. Without it the app keeps working with the data it downloaded before. Satellites without any orbit data yet (for example on the first start) are listed but not shown on the map until their data arrives.
-- **Location:** the app follows Tactility's location services (GPS or network based) when they are turned on in Tactility's settings and have a fix. Until the first fix after a start it uses the last device location, so the passes and the automatic selection do not change a few seconds after the start. Otherwise it uses the location from the app's settings, which is New York City until you enter your own. If you clear that location and there is no device location, there are no pass predictions, no elevation values and no automatic selection of the next pass.
+- **Location:** the app follows FlowLAB-OS's location services (GPS or network based) when they are turned on in FlowLAB-OS's settings and have a fix. Until the first fix after a start it uses the last device location, so the passes and the automatic selection do not change a few seconds after the start. Otherwise it uses the location from the app's settings, which is New York City until you enter your own. If you clear that location and there is no device location, there are no pass predictions, no elevation values and no automatic selection of the next pass.
 
 ## Map screen
 
@@ -105,7 +105,7 @@ On devices without a keyboard the on-screen keyboard opens for the text fields.
 
 ## Settings
 
-- **Use the device location (GPS or network) when available:** on by default. While the app runs it keeps Tactility's location services active, which starts a GPS if the device has one. Movements below about 1 km are ignored, so the passes are not recalculated with every GPS update. The line below the switch says which location is in use: the device location with its accuracy and source, "waiting" while there is no fix yet, or that location services are off in Tactility's settings. Approximate location (about 3 km) is precise enough for passes.
+- **Use the device location (GPS or network) when available:** on by default. While the app runs it keeps FlowLAB-OS's location services active, which starts a GPS if the device has one. Movements below about 1 km are ignored, so the passes are not recalculated with every GPS update. The line below the switch says which location is in use: the device location with its accuracy and source, "waiting" while there is no fix yet, or that location services are off in FlowLAB-OS's settings. Approximate location (about 3 km) is precise enough for passes.
 - **Location:** used when the device location is off or not available. Latitude and longitude in decimal degrees, north and east positive, south and west negative. A comma works as decimal separator. Altitude in meters is optional. New York City (40.7128, -74.0060, 10 m) is used until you save your own. Clear latitude and longitude for no location.
 - **Map update interval** in seconds, 1 to 3600. Empty means the default (5 seconds on color screens, 60 on e-paper).
 - **Tracks for all satellites:** draws the track and footprint of every satellite, not only the selected one.
@@ -123,7 +123,7 @@ On devices without a keyboard the on-screen keyboard opens for the text fields.
 
 ## Stored data
 
-The app keeps its files in its user data folder (`user/app/tactility.satellitetracker`). Reinstalling or updating the app keeps them.
+The app keeps its files in its user data folder (`user/app/flowlab.satellitetracker`). Reinstalling or updating the app keeps them.
 
 - `satellites.txt`: the tracked satellites, one per line as catalog number, marker slot and short name (`25544|0|ISS`). Written only when you add, remove or rename a satellite.
 - `orbits.tle`: the latest orbit data of the tracked satellites in the usual three line format. Written once the downloads of a refresh are done and when the app closes, not after every single download.

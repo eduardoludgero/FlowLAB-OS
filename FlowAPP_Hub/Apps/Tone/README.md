@@ -1,6 +1,6 @@
 # Tone
 
-A signal generator for Tactility devices. Plays oscillator waveforms straight to the audio codec with live control over frequency, waveform, and a configurable frequency sweep.
+A signal generator for FlowLAB-OS devices. Plays oscillator waveforms straight to the audio codec with live control over frequency, waveform, and a configurable frequency sweep.
 
 ## Features
 

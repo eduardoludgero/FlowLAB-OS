@@ -152,8 +152,8 @@ msgstr "사용 / 관측 위성"
 msgid "Set %02d:%02d"
 msgstr "일몰 %02d:%02d"
 
-msgid "Set one up in Tactility's GPS settings."
-msgstr "Tactility의 GPS 설정에서 추가하세요."
+msgid "Set one up in FlowLAB-OS's GPS settings."
+msgstr "FlowLAB-OS의 GPS 설정에서 추가하세요."
 
 msgid "Settings"
 msgstr "설정"
@@ -188,8 +188,8 @@ msgstr "시간 --"
 msgid "Time to first fix"
 msgstr "최초 측위 시간"
 
-msgid "Turn it on in Tactility's location settings."
-msgstr "Tactility의 위치 설정에서 켜세요."
+msgid "Turn it on in FlowLAB-OS's location settings."
+msgstr "FlowLAB-OS의 위치 설정에서 켜세요."
 
 msgid "Units: %s"
 msgstr "단위: %s"

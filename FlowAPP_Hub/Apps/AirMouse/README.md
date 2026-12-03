@@ -10,7 +10,7 @@ the device is held, so it does not matter whether it is held upright or on its s
 
 ## Requirements
 
-- **Gyroscope.** Either an IMU in the devicetree (Tactility's drivers apply their own mount matrix),
+- **Gyroscope.** Either an IMU in the devicetree (FlowLAB-OS's drivers apply their own mount matrix),
   or a bare MPU6886 module on an exposed I2C bus, which the app finds at address 0x68. Without one
   the screen says "No IMU found".
 - **Bluetooth.** The Bluetooth device has to be enabled in the devicetree. The radio itself may be
@@ -21,8 +21,8 @@ the device is held, so it does not matter whether it is held upright or on its s
 
 ## Pairing
 
-The app advertises as `Tactility Air Mouse` with its own Bluetooth address and bond, so a host pairs
-it as a separate device from the other Tactility Bluetooth apps (Media Keys, MIDI). Pair it once per
+The app advertises as `FlowLAB-OS Air Mouse` with its own Bluetooth address and bond, so a host pairs
+it as a separate device from the other FlowLAB-OS Bluetooth apps (Media Keys, MIDI). Pair it once per
 host. Switching apps does not need a new pairing, the host reconnects each device on sight.
 
 ## Main screen
@@ -35,7 +35,7 @@ The toolbar has the title, a switch and the settings button.
   on.
 - **Left / Right pads:** pressing a pad holds that mouse button down, releasing it lets go. The pads
   are large so they can be used without looking. They do nothing when no host is connected.
-- When the Bluetooth radio is turned off elsewhere (Tactility's own settings, or the host going
+- When the Bluetooth radio is turned off elsewhere (FlowLAB-OS's own settings, or the host going
   away), the switch turns itself off.
 
 ### Clutch
@@ -68,7 +68,7 @@ applied immediately and saved when you leave the screen or close the app.
   pointer moves the wrong way (a device held upside down, or a swapped axis).
 - **Tilt-aware orientation:** on by default. On, gravity decides which way is up, so the same
   movement moves the pointer the same way whether the device is held upright, on its left side or on
-  its right side. Off, the axes are fixed to the device. Tactility's auto-rotate setting does not
+  its right side. Off, the axes are fixed to the device. FlowLAB-OS's auto-rotate setting does not
   affect it.
 - **Freeze pointer while repositioning:** the auto-clutch described above.
 - **Calibrate gyro:** measures the gyro bias again. Keep the device still.
@@ -113,7 +113,7 @@ more angle than tilting it up or down.
 
 ## Stored data
 
-The app keeps one file in its user data folder (`user/app/tactility.airmouse`):
+The app keeps one file in its user data folder (`user/app/flowlab.airmouse`):
 
 - `settings.properties`: `sens` (25-300), `inv` (0-3: X, Y or both inverted), `orient` (tilt-aware
   mapping), `autoclutch` and `mm0`..`mm8` (the mount matrix below). The file is written when you
@@ -162,6 +162,6 @@ the matrix only has to get the three axes into the right place.
   pointer, and very gentle repositioning can move it. Turn it off if that gets in the way.
 - Closing the app stops the HID mouse, so the host shows the device as disconnected until the app is
   opened again.
-- The app cannot start while another Bluetooth device is connected to Tactility in host mode (for
+- The app cannot start while another Bluetooth device is connected to FlowLAB-OS in host mode (for
   example a paired BLE keyboard). Disconnect that device first.
 - Devices without a gyroscope cannot use the app; devices without Bluetooth can open it but not pair.

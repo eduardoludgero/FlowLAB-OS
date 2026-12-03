@@ -6,7 +6,7 @@
 Apps/MidiController/main/Source/
 ├── MidiController.h          - mode enum, all state structs, class declaration
 ├── MidiController.cpp        - mode switching, HOME view, BLE/USB MIDI, app lifecycle
-├── main.cpp                  - Tactility app entry point
+├── main.cpp                  - FlowLAB-OS app entry point
 ├── MidiScales.h              - scale/key definitions and MIDI note helpers
 ├── UiKit.h                   - shared colours, metrics, and widget builders
 ├── GroveLookup.h / .cpp      - locate the Grove I2C controller device
@@ -50,7 +50,7 @@ Libraries/M5UnitModules/
 ## Mode lifecycle
 
 ```
-createWidgets()  (Tactility window factory)
+createWidgets()  (FlowLAB-OS window factory)
   └─ createWidgetsImpl()
        1. toolbar + content area
        2. create Sequencer and its step/tick callbacks
@@ -106,9 +106,9 @@ MIDI is sent over either Bluetooth LE or USB. On launch the app shows a transpor
 
 The toolbar switch calls `handleTransportToggle(true/false)`, which starts or stops the selected transport.
 
-**BLE:** uses Tactility's `bluetooth_midi` driver.
+**BLE:** uses FlowLAB-OS's `bluetooth_midi` driver.
 1. If the BT radio is off, `bluetooth_set_radio_enabled(true)` is called and `startBleMidi()` runs from the `BT_RADIO_STATE_ON` event callback.
-2. `bluetooth_midi_start()` enables the MIDI profile and the app advertises as **Tactility MIDI**. The name is set before the profile starts, so the radio switches to the MIDI identity (own address and bond) when it is already on under another app's identity.
+2. `bluetooth_midi_start()` enables the MIDI profile and the app advertises as **FlowLAB-OS MIDI**. The name is set before the profile starts, so the radio switches to the MIDI identity (own address and bond) when it is already on under another app's identity.
 3. `sendMidi(cmd, d1, d2)` calls `bluetooth_midi_send()`.
 
 **USB:** `startUsbMidi()` calls `usb_midi_device_start()` and `sendMidi()` calls `usb_midi_device_send()`.

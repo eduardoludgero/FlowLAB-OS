@@ -102,12 +102,12 @@ while they are smaller than 8 KB. All of Lexbor's allocations go to PSRAM too
 
 ## Requirements
 
-The `http_client_*` functions of Tactility's `http-module`, including `http_client_send()`.
+The `http_client_*` functions of FlowLAB-OS's `http-module`, including `http_client_send()`.
 
 ## Development
 
 Lexbor is a submodule: `git submodule update --init Libraries/Lexbor`. Only its `core`, `dom`, `html`, `tag` and `ns`
 parts are built. Character sets are still decoded by `core/Charset.h` (UTF-8 and Latin-1).
 
-`tests/run.sh` tests the parts in `main/Source/core` on a PC, with `tests/stubs` in place of Tactility. Set `SANITIZE=1` to use the address and
+`tests/run.sh` tests the parts in `main/Source/core` on a PC, with `tests/stubs` in place of FlowLAB-OS. Set `SANITIZE=1` to use the address and
 undefined behaviour sanitizers.

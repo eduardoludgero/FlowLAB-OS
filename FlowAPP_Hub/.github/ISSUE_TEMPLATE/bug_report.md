@@ -26,9 +26,9 @@ If applicable, add screenshots to help explain your problem.
 **Details (please complete the following information):**
  - ESP type: [e.g. ESP32-S3]
  - Device: [e.g. LilyGo T-Deck]
- - Tactility version: [e.g. 0.2.0]
- - TactilitySDK version: [e.g. 0.2.0]
+ - FlowLAB-OS version: [e.g. 0.2.0]
+ - FlowLAB-OSSDK version: [e.g. 0.2.0]
 
 **Additional context**
 Add any other context about the problem here.
-Add your oops.tactility.one URL if you had a crash (scanned from QR).
+Add your oops.flowlab.one URL if you had a crash (scanned from QR).

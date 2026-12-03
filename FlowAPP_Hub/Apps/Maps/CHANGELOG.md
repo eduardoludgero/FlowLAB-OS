@@ -348,7 +348,7 @@ browsed tiles that move into a download instead of being fetched again. Needs Ta
   39 KB instead of 80 KB. The sizes on the card are made again once after the update.
 
 **Tactility**
-- App data moved to `/sdcard/tactility/appdata/tactility.maps` with the new Tactility; the app moves anything
+- App data moved to `/sdcard/tactility/appdata/flowlab.maps` with the new Tactility; the app moves anything
   left in the old folder on first start.
 
 ## 0.2.0

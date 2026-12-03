@@ -1,6 +1,6 @@
 # Voidskim
 
-An arcade 3D racing game for Tactility. Hovering craft race around tracks suspended over a void. Ramps launch you over gaps, and edges without barriers let you fall off. Falling puts you back on the track a few seconds later.
+An arcade 3D racing game for FlowLAB-OS. Hovering craft race around tracks suspended over a void. Ramps launch you over gaps, and edges without barriers let you fall off. Falling puts you back on the track a few seconds later.
 
 Rendering uses [Jet](https://github.com/cubecoders/jet) (MIT), a fixed-function software rasteriser, included as a git submodule in the repository's `Libraries/Jet`.
 
@@ -93,7 +93,7 @@ main/Source/
     Sound        sound effects and engine hum, plus music, on a Bleep synth (Libraries/Bleep)
     net/         network seam (see below)
   render/      Jet world renderer (track meshes, craft, chase camera), 2D drawing and font
-  platform/    Tactility: display scaling/rotation (PPA on ESP32-P4/S31), input devices (audio output is in Libraries/Bleep)
+  platform/    FlowLAB-OS: display scaling/rotation (PPA on ESP32-P4/S31), input devices (audio output is in Libraries/Bleep)
   main.cpp     app entry: takes over the display from LVGL and runs the game on its own task
 ```
 
@@ -132,7 +132,7 @@ drums   K.. ... ... ... S.. ... ... ... K.. ... K.. ... S.. ... ... H..
 
 Each channel has 16 tokens: a note (name, `#` or `-`, octave), `---` to hold the previous note, or `...` for silence. Drums are `K..` (kick), `S..` (snare) and `H..` (hi-hat). Bars play in order and the song loops. A track without a `.bleep` file races in silence.
 
-The game thread only posts to the synth, and an audio task renders it into Tactility's audio stream, so a slow frame never stalls the sound. Devices without audio output run silent.
+The game thread only posts to the synth, and an audio task renders it into FlowLAB-OS's audio stream, so a slow frame never stalls the sound. Devices without audio output run silent.
 
 ## Notes
 
