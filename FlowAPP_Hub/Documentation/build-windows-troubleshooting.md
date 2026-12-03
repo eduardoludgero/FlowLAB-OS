@@ -25,6 +25,7 @@ e uma era o app compilado para uma revisão de silício mais nova que a da placa
 | 1 | Configure: `Invalid character escape '\U'` em `TactilitySDK.cmake:147` | `$ENV{TACTILITY_SDK_PATH}` (com `\`) passado ao `cmake_parse_arguments`, que re-parseia os argumentos como código CMake | Não passar caminho absoluto do SDK no `INCLUDE_DIRS` (o `REQUIRES` do módulo já exporta) | **No repositório**: `Apps/Calculator/main/CMakeLists.txt` |
 | 2 | Compile: `cannot specify '-o' with '-c', '-S' or '-E' with multiple files` | `SHELL:-include ${TACTILITY_SDK_PATH}/...` é dividido por `separate_arguments(UNIX_COMMAND)` e o espaço em "Eduardo Ludgero" quebra o argumento em três | Citar o caminho dentro da string `SHELL:` | **Na SDK**: `TactilitySDK.cmake:42-43` |
 | 3 | Runtime: `Guru Meditation ... Illegal instruction` ao calcular | App compilado com `-march=rv32imafcb_...` (bitmanip) porque o `sdkconfig` de app não fixava a revisão do chip; a placa eco2 não decodifica `sh2add` | Fixar `CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y` (rev < 3) no `sdkconfig` de app | **Na SDK**: `sdkconfig.app.esp32p4` |
+| 4 | Ativação: `tool ... has no installed versions` e depois `'idf.py' não é reconhecido` | `IDF_TOOLS_PATH` em `C:\Espressif\tools` (o `idf_tools` anexa `tools\` de novo → `C:\Espressif\tools\tools\...`) e, com o caminho certo, falta `C:\Espressif\espidf.constraints.v6.1.txt` | `IDF_TOOLS_PATH=C:\Espressif` no `build.cmd` + copiar o `constraints` da versão para `C:\Espressif` | **Repo** (`build.cmd`) e **fora** (`C:\Espressif`) |
 
 ---
 
@@ -274,18 +275,77 @@ E no binário: zero instruções bitmanip e a palavra antiga ausente (script no 
 
 ---
 
+## 4. `tool ... has no installed versions` na ativação do ESP-IDF
+
+### Sintoma
+
+```
+* Establishing a new ESP-IDF environment ... FAILED
+ERROR: tool riscv32-esp-elf has no installed versions. Please run '... idf_tools.py install' to install it.
+[... um bloco desses para cada ferramenta ...]
+ERROR: Activation script failed
+```
+
+Logo depois o build para com `'idf.py' não é reconhecido como um comando interno` e `❌ Building esp32p4 ELF`.
+O detalhe que denuncia o problema: as mensagens também citam `An unsupported version of tool cmake was found in
+PATH: 4.4.4` para ferramentas que **estão** instaladas.
+
+### Causa
+
+1. `idf_tools.py` monta o caminho de cada ferramenta como `<IDF_TOOLS_PATH>\tools\<nome>` (e o `dist/` e o
+   `constraints` também ficam sob `<IDF_TOOLS_PATH>`). O `build.cmd` passava
+   `IDF_TOOLS_PATH=C:\Espressif\tools`, então o IDF procurava em `C:\Espressif\tools\tools\riscv32-esp-elf\...`,
+   que não existe — daí "no installed versions" para tudo, sobrando só o que está no `PATH` do sistema.
+   O valor correto é a pasta que **contém** `tools/`: `C:\Espressif`.
+2. Com o caminho certo, a ativação avançou e parou em
+   `C:\Espressif\espidf.constraints.v6.1.txt doesn't exist`: nessa instalação o arquivo da versão 6.1 ficou em
+   `C:\Espressif\tools\espidf.constraints.v6.1.txt` (só os de 5.5/6.0 estão na raiz).
+
+### Correção
+
+No repositório, `build.cmd`:
+
+```bat
+set "IDF_TOOLS_PATH=C:\Espressif"
+```
+
+Fora do repositório, uma cópia do arquivo de constraints para a raiz esperada:
+
+```powershell
+Copy-Item C:\Espressif\tools\espidf.constraints.v6.1.txt C:\Espressif\espidf.constraints.v6.1.txt
+```
+
+### Verificação
+
+```powershell
+call C:\esp\v6.1.1\esp-idf\export.bat
+# esperado: "* Establishing a new ESP-IDF environment ... OK" e "Done! You can now compile ESP-IDF projects."
+idf.py --version        # ESP-IDF v6.1.1
+where riscv32-esp-elf-gcc
+# C:\Espressif\tools\riscv32-esp-elf\esp-15.2.0_20251204\riscv32-esp-elf\bin\riscv32-esp-elf-gcc.exe
+```
+
+### Por que só o `build.cmd` quebrava
+
+O profile PowerShell gerado pelo EIM (`C:\Espressif\tools\Microsoft.v6.1.1.PowerShell_profile.ps1`) também define
+`IDF_TOOLS_PATH=C:\Espressif\tools`, mas ele **não chama o `export.bat`**: escreve o `PATH` das ferramentas direto.
+Por isso `idf.py` funciona no terminal do usuário e só o `build.cmd`, que ativa via `export.bat`, via o problema.
+
+---
+
 ## Checklist rápido
 
 ```powershell
 cd "C:\Users\Eduardo Ludgero\FlowLAB OS Configs\FlowLAB-OS\FlowAPP_Hub"
 
 python tt.py app build --path Apps/Calculator --architecture esp32p4
+# ou, do cmd.exe/PowerShell (ativa o ESP-IDF sozinho): build.cmd Calculator esp32p4
 
 # 1) ISA correta?
 Get-Content Apps\Calculator\build\cmake-build-esp32p4\toolchain\cflags
 
-# 2) sem bitmanip no binário? (esperado: 0)
-#    ver Anexo A
+# 2) sem bitmanip no binário? (esperado: 0 e 0)
+powershell -File Scripts\check-elf-isa.ps1
 
 # 3) instalar e testar
 python tt.py app install --path Apps/Calculator
@@ -297,16 +357,19 @@ python tt.py app bir --path Apps/Calculator --architecture esp32p4
 
 ## Arquivos alterados fora do repositório
 
-O `tt update-sdk` restaura (e apaga o efeito de) as duas correções da SDK. Guarde isto:
+O `tt update-sdk` reinstala a SDK e **apaga** as correções de `FlowLABSDK.cmake` e do `sdkconfig.app.esp32p4` (foi o
+que aconteceu em 03/12/2026: a SDK foi reinstalada às 19:33 e o app voltou a sair com bitmanip). Guarde isto:
 
 | Arquivo | Mudança | Backup |
 |---|---|---|
-| `~/.tactility/sdk/0.8.0-dev/platform-esp32p4/TactilitySDK/TactilitySDK.cmake` | aspas no `SHELL:-include` (linhas 42-43) | `TactilitySDK.cmake.bak` |
-| `~/.tactility/sdk/0.8.0-dev/platform-esp32p4/TactilitySDK/sdkconfig.app.esp32p4` | bloco de revisão `< 3` | `sdkconfig.app.esp32p4.bak` |
+| `~/.flowlab/sdk/0.8.0-dev/platform-esp32p4/FlowLABSDK/FlowLABSDK.cmake` | aspas no `SHELL:-include` (linhas 42-43) | `FlowLABSDK.cmake.bak` |
+| `~/.flowlab/sdk/0.8.0-dev/platform-esp32p4/FlowLABSDK/sdkconfig.app.esp32p4` | bloco de revisão `< 3` | `sdkconfig.app.esp32p4.bak` |
+| `C:\Espressif\espidf.constraints.v6.1.txt` | cópia de `C:\Espressif\tools\...` para a raiz, para o `export.bat` ativar | — |
 | `Apps/Calculator/main/CMakeLists.txt` | include do SDK removido (redundante) | git |
 
-Se algum build voltar a falhar com `Invalid character escape` ou o app voltar a dar `Illegal instruction`, comece
-conferindo se uma dessas alterações sobreviveu.
+Depois de cada `tt update-sdk`, confira os três primeiros: sem o item 1 o build falha no `SHELL:-include` (erro de
+`-o` com múltiplos arquivos), sem o item 2 o app compila com bitmanip e reinicia no `=`, e sem o item 3 o
+`build.cmd` nem ativa o ESP-IDF.
 
 ## Pendências e recomendações
 
@@ -325,7 +388,7 @@ conferindo se uma dessas alterações sobreviveu.
 
 ## Anexo A — varrer o ELF por instruções bitmanip
 
-Salve como `Scripts/check-elf-isa.ps1`:
+O script está em `Scripts/check-elf-isa.ps1` (sem argumentos ele varre o ELF do Calculator) e o código é este:
 
 ```powershell
 param(

@@ -1,0 +1,13 @@
+{
+  "appId": "flowlab.calculator",
+  "appVersionName": "0.30.1",
+  "appVersionCode": 31,
+  "appName": "Calculator",
+  "appDescription": "Basic calculator with an on-screen keypad for everyday arithmetic. Works with touch and with a keyboard.",
+  "shortDescription": "Simple calculator",
+  "targetSdk": "0.8.0-dev",
+  "targetPlatforms": ["esp32p4"],
+  "requiresDeviceId": [],
+  "requiresRam": 0,
+  "file": "flowlab.calculator-31.app"
+}
