@@ -1,7 +1,7 @@
 {
   "appId": "tactility.calculator",
-  "appVersionName": "0.30.0",
-  "appVersionCode": 30,
+  "appVersionName": "0.30.1",
+  "appVersionCode": 31,
   "appName": "Calculator",
   "appDescription": "Basic calculator with an on-screen keypad for everyday arithmetic. Works with touch and with a keyboard.",
   "shortDescription": "Simple calculator",
@@ -9,5 +9,5 @@
   "targetPlatforms": ["esp32p4"],
   "requiresDeviceId": [],
   "requiresRam": 0,
-  "file": "tactility.calculator-30.app"
+  "file": "tactility.calculator-31.app"
 }
