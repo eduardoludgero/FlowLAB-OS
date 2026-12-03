@@ -1,0 +1,13 @@
+{
+  "version": "0.8.0-dev",
+  "created": "2026-12-03T22:24:36",
+  "gitCommit": "629d38f18810c62759b4c2d2be8f4254c2f5888b",
+  "platforms": {
+    "esp32p4": "FlowLABSDK-esp32p4.zip"
+  },
+  "tools": {
+    "file": "tools-040ca516b51b4792.zip",
+    "sha256": "040ca516b51b47920dccd2bc9ce5ca3b61e89333b136641dad6d00cf0760c6ef"
+  },
+  "simulators": {}
+}
