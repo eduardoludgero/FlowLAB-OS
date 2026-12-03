@@ -7,7 +7,7 @@
 #include <cstdint>
 #include <vector>
 
-constexpr const char* APP_ID = "tactility.satellitetracker";
+constexpr const char* APP_ID = "flowlab.satellitetracker";
 
 using TleList = std::vector<orbit::Tle, LargeAllocator<orbit::Tle>>;
 

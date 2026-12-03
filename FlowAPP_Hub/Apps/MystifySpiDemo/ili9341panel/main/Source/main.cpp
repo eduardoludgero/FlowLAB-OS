@@ -21,7 +21,7 @@
 
 namespace {
 
-constexpr const char* PACKAGE_ID = "tactility.mystifyspidemo";
+constexpr const char* PACKAGE_ID = "flowlab.mystifyspidemo";
 constexpr const char* MODULE_NAME = "ili9341-panel";
 
 struct PanelApi {

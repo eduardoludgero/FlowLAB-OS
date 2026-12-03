@@ -30,7 +30,7 @@ static inline uint32_t diceware_random() {
 static constexpr auto* TAG = "Diceware";
 
 /** Must match manifest.properties' app.id */
-static constexpr auto* APP_ID = "tactility.diceware";
+static constexpr auto* APP_ID = "flowlab.diceware";
 
 /** The EFF large word list has one word for every roll of five dice */
 static constexpr uint32_t WORD_LIST_SIZE = 7776;

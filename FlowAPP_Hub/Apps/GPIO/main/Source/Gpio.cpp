@@ -34,7 +34,7 @@ constexpr uint32_t INTERVAL_COUNT = sizeof(INTERVALS_MS) / sizeof(INTERVALS_MS[0
 /** Redrawing the timeline more often than this only costs time */
 constexpr uint32_t MIN_DRAW_PERIOD_MS = 100;
 /** Must match manifest.properties' app.id */
-constexpr const char* APP_ID = "tactility.gpio";
+constexpr const char* APP_ID = "flowlab.gpio";
 
 enum Action : int32_t { ACTION_NONE, ACTION_ADD, ACTION_INTERVAL, ACTION_REMOVE };
 /** How long a tile is marked after its pin changed */

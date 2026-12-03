@@ -17,7 +17,7 @@
 static constexpr auto* TAG = "TodoList";
 
 /** Must match manifest.properties' app.id */
-static constexpr const char* APP_ID = "tactility.todolist";
+static constexpr const char* APP_ID = "flowlab.todolist";
 
 /** Room for the details at 4 bytes per character, and the header */
 static constexpr size_t MAX_FILE_SIZE = 32 * 1024;

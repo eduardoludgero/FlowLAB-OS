@@ -24,7 +24,7 @@
 namespace clockapp {
 namespace {
 
-constexpr const char* WIFI_MANAGER_APP_ID = "tactility.wifimanage";
+constexpr const char* WIFI_MANAGER_APP_ID = "flowlab.wifimanage";
 constexpr int32_t MIN_VALID_YEAR = 2025;
 
 struct ContentMetrics {

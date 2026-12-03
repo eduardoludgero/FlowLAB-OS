@@ -9,7 +9,7 @@
 
 namespace {
 
-constexpr auto* APP_ID = "tactility.screensaver";
+constexpr auto* APP_ID = "flowlab.screensaver";
 constexpr auto* FILE_NAME = "screensaver.properties";
 
 constexpr auto* KEY_ENABLED = "enabled";

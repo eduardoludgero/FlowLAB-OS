@@ -26,7 +26,7 @@ constexpr uint16_t gridSizes[SIZE_COUNT] = { 3, 4, 5, 6 };
 
 bool getPreferencesPath(std::string& outPath) {
     char path[128];
-    if (app_paths_get_user_data_path("tactility.twoeleven", "two_eleven.properties", path, sizeof(path)) != ERROR_NONE) {
+    if (app_paths_get_user_data_path("flowlab.twoeleven", "two_eleven.properties", path, sizeof(path)) != ERROR_NONE) {
         return false;
     }
     outPath = std::string(path);

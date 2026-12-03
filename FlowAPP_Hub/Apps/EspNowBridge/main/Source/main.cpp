@@ -15,7 +15,7 @@ extern "C" {
 
 int main(int argc, char* argv[]) {
     AppInstanceId app_instance_id = app_scheduler_current_app_id();
-    app_l10n_open("tactility.espnowbridge");
+    app_l10n_open("flowlab.espnowbridge");
 
     // Heap-allocated: several background tasks (OTA update, transport-wait, the WiFi event
     // callback) hold a raw Context* across the whole app instance lifetime, well past any single

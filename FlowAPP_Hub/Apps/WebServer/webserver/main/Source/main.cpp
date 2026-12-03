@@ -447,7 +447,7 @@ void applyEnableRequest(Context* ctx, bool enabled) {
 }
 
 extern "C" int main(int argc, char* argv[]) {
-    AppL10nScope l10n("tactility.webserver");
+    AppL10nScope l10n("flowlab.webserver");
     Context ctx {};
     ctx.appInstanceId = app_scheduler_current_app_id();
 

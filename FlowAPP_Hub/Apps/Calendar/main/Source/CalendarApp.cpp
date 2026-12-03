@@ -29,7 +29,7 @@
 
 namespace {
 
-constexpr const char* APP_ID = "tactility.calendar";
+constexpr const char* APP_ID = "flowlab.calendar";
 constexpr const char* SETTINGS_FILE = "settings.properties";
 constexpr uint32_t REQUEST_SAVE = 1U;
 constexpr uint32_t REQUEST_SYNC = 2U;

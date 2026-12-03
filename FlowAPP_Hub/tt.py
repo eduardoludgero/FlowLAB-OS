@@ -3,13 +3,13 @@
 """Runs the Tactility developer tools of the SDK version that an app targets.
 
 "tt <command> [arguments]" runs <command>.py from the tools of that SDK version.
-When TACTILITY_SDK_PATH is set, its SDK and tools are used instead of downloading them.
-Both ~/.tactility and TACTILITY_SDK_PATH hold sdk/<version>/tools/ and sdk/<version>/platform-<platform>/TactilitySDK/.
+When FLOWLAB_SDK_PATH is set, its SDK and tools are used instead of downloading them.
+Both ~/.flowlab and FLOWLAB_SDK_PATH hold sdk/<version>/tools/ and sdk/<version>/platform-<platform>/FlowLABSDK/.
 The tt (Linux, macOS) and tt.ps1 (Windows PowerShell) wrappers next to this script run it.
 The SDK version is read from ./manifest.properties, or else from the first Apps/*/manifest.properties or apps/*/manifest.properties.
-Without a manifest, the SDK version that was chosen before is used (.tactility/sdk_version in the current folder),
+Without a manifest, the SDK version that was chosen before is used (.flowlab/sdk_version in the current folder),
 else the version of the device that "tt host" stored, else it asks for one.
-"tt host" and "tt sdk" are built in, because they need no SDK: they show or store the device host (.tactility/device_host) and the SDK version (.tactility/sdk_version).
+"tt host" and "tt sdk" are built in, because they need no SDK: they show or store the device host (.flowlab/device_host) and the SDK version (.flowlab/sdk_version).
 """
 
 import hashlib
@@ -26,16 +26,34 @@ import urllib.request
 import zipfile
 
 TT_VERSION = "1.4.0"
-CDN_URL = os.environ.get("TT_CDN", "https://cdn.tactilityproject.org")
-HOME_DIRECTORY = os.path.join(os.path.expanduser("~"), ".tactility")
+CDN_URL = os.environ.get("TT_CDN", "https://raw.githubusercontent.com/eduardoludgero/FlowLAB-OS/main/hub")
+HOME_DIRECTORY = os.path.join(os.path.expanduser("~"), ".flowlab")
 INDEX_VALIDITY_SECONDS = 3600
 DEVICE_PORT = 6667
-DEVICE_HOST_PATH = os.path.join(".tactility", "device_host")
-SDK_VERSION_PATH = os.path.join(".tactility", "sdk_version")
+DEVICE_HOST_PATH = os.path.join(".flowlab", "device_host")
+SDK_VERSION_PATH = os.path.join(".flowlab", "sdk_version")
 DEVICE_TIMEOUT_SECONDS = 5
 DEVICE_REPLY_MAX_BYTES = 1024
 COMMAND_PATTERN = re.compile(r"^[a-z0-9-]+$")
 VERSION_PATTERN = re.compile(r"^[0-9A-Za-z.+-]+$")
+
+
+def migrate_legacy_directories():
+    """Moves the pre-rebrand state directories once, so settings and the SDK cache survive the rename."""
+    legacy_home = os.path.join(os.path.expanduser("~"), ".tactility")
+    if os.path.isdir(legacy_home) and not os.path.isdir(HOME_DIRECTORY):
+        try:
+            os.rename(legacy_home, HOME_DIRECTORY)
+        except OSError:
+            pass
+    if os.path.isdir(".tactility") and not os.path.isdir(".flowlab"):
+        try:
+            os.rename(".tactility", ".flowlab")
+        except OSError:
+            pass
+
+
+migrate_legacy_directories()
 
 
 def fail(message):
@@ -76,7 +94,21 @@ def read_properties(path):
     return properties
 
 
-def find_manifest():
+def take_option(arguments, names):
+    """Returns the value of the first "--name value" or "--name=value" option, or None"""
+    for index, argument in enumerate(arguments):
+        for name in names:
+            if argument == name and index + 1 < len(arguments):
+                return arguments[index + 1]
+            if argument.startswith(name + "="):
+                return argument[len(name) + 1:]
+    return None
+
+
+def find_manifest(directory=None):
+    if directory is not None:
+        path = os.path.join(directory, "manifest.properties")
+        return path if os.path.isfile(path) else None
     if os.path.isfile("manifest.properties"):
         return "manifest.properties"
     for apps_directory in ("Apps", "apps"):
@@ -248,9 +280,9 @@ def sdk_command(arguments):
         fail("usage: tt sdk [version]")
 
 
-def resolve_target():
+def resolve_target(arguments):
     """Returns the SDK version and platforms of the app manifest"""
-    manifest_path = find_manifest()
+    manifest_path = find_manifest(take_option(arguments, ("-p", "--path")))
     if manifest_path is None:
         # A project always decides the SDK. Without one, a chosen version beats the device.
         stored_version = read_stored_sdk_version()
@@ -269,6 +301,11 @@ def resolve_target():
         return version, []
     manifest, version = read_project_properties(manifest_path)
     platforms = [platform.strip() for platform in manifest.get("target.platforms", "").split(",") if platform.strip()]
+    # An explicit --architecture selects that platform for this invocation, including the SDK
+    # platforms that tt installs, even when the manifest targets more than one.
+    architecture = take_option(arguments, ("-a", "--architecture"))
+    if architecture:
+        platforms = [architecture]
     return version, platforms
 
 
@@ -345,7 +382,7 @@ def install_platforms(version, version_directory, index, platforms):
         zip_path = os.path.join(version_directory, f"platform-{platform}.zip")
         if not download(sdk_url(version, available[platform]), zip_path):
             fail(f"failed to download SDK {version} for {platform}")
-        extract_zip(zip_path, os.path.join(platform_directory, "TactilitySDK"))
+        extract_zip(zip_path, os.path.join(platform_directory, "FlowLABSDK"))
         os.remove(zip_path)
         # The commit of the SDK build, to find out when a -dev version was published again
         with open(os.path.join(platform_directory, "commit"), "w") as file:
@@ -388,7 +425,7 @@ def prepare_sdk(version, platforms):
         index = load_index(version, version_directory)
         platforms = sorted(index.get("platforms", {}))
     has_tools = os.path.isdir(os.path.join(version_directory, "tools"))
-    missing_platforms = [platform for platform in platforms if not os.path.isdir(os.path.join(version_directory, f"platform-{platform}", "TactilitySDK"))]
+    missing_platforms = [platform for platform in platforms if not os.path.isdir(os.path.join(version_directory, f"platform-{platform}", "FlowLABSDK"))]
     if has_tools and not missing_platforms:
         return version_directory
     os.makedirs(version_directory, exist_ok=True)
@@ -432,16 +469,16 @@ def print_help(version, tools_directory):
         for command in list_commands(tools_directory):
             print(f"  {command}")
     print("")
-    print("The SDK and tools of TACTILITY_SDK_PATH are used when it is set")
+    print("The SDK and tools of FLOWLAB_SDK_PATH are used when it is set")
 
 
 def tool_environment(version, sdk_path, is_local):
     environment = dict(os.environ)
-    environment["TACTILITY_SDK_VERSION"] = version
-    environment["TACTILITY_SDK_PATH"] = sdk_path
+    environment["FLOWLAB_SDK_VERSION"] = version
+    environment["FLOWLAB_SDK_PATH"] = sdk_path
     environment["TT_DIRECTORY"] = os.path.dirname(os.path.abspath(__file__))
     environment["TT_VERSION"] = TT_VERSION
-    # The SDK in TACTILITY_SDK_PATH is managed by tt unless it is local
+    # The SDK in FLOWLAB_SDK_PATH is managed by tt unless it is local
     if is_local:
         environment["TT_LOCAL"] = "1"
     else:
@@ -469,13 +506,13 @@ def main(arguments):
     is_help = command is None or command in ("help", "--help")
     if not is_help and not is_command(command):
         fail(f"command not found: {command}")
-    if is_help and find_manifest() is None:
+    if is_help and find_manifest(take_option(arguments, ("-p", "--path"))) is None:
         print_help(None, None)
         return
 
-    version, platforms = resolve_target()
-    # Empty counts as unset, like after "export TACTILITY_SDK_PATH="
-    local_path = os.environ.get("TACTILITY_SDK_PATH") or None
+    version, platforms = resolve_target(arguments)
+    # Empty counts as unset, like after "export FLOWLAB_SDK_PATH="
+    local_path = os.environ.get("FLOWLAB_SDK_PATH") or None
     is_local = local_path is not None
     if is_local:
         sdk_path = os.path.abspath(local_path)

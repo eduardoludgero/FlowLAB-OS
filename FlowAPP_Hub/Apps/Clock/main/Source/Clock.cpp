@@ -45,7 +45,7 @@ extern "C" int main(int argc, char* argv[]) {
     (void)argv;
 
     AppInstanceId appInstanceId = app_scheduler_current_app_id();
-    app_l10n_open("tactility.clock");
+    app_l10n_open("flowlab.clock");
 
     clockapp::Context context {};
     context.appInstanceId = appInstanceId;

@@ -117,7 +117,7 @@ parsed again. The satellite database, NMEA writer, settings and formatting have 
 
 ## Building
 
-Needs ESP-IDF 6.1 and the Tactility SDK matching the firmware on the device. Set `TACTILITY_SDK_PATH` to the
+Needs ESP-IDF 6.1 and the Tactility SDK matching the firmware on the device. Set `FLOWLAB_SDK_PATH` to the
 SDK folder, then:
 
 ```

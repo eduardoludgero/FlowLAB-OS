@@ -61,7 +61,7 @@ static void showErrorAndWait(AppInstanceId appInstanceId, const char* message) {
 extern "C" {
 
 int main(int argc, char* argv[]) {
-    AppL10nScope l10n("tactility.gfxbenchmark");
+    AppL10nScope l10n("flowlab.gfxbenchmark");
     AppInstanceId app_instance_id = app_scheduler_current_app_id();
 
     struct Device* display_device;

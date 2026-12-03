@@ -259,7 +259,7 @@ void saveSettings(Context* ctx) {
 }
 
 extern "C" int main(int argc, char* argv[]) {
-    AppL10nScope l10n("tactility.screensaver");
+    AppL10nScope l10n("flowlab.screensaver");
     Context ctx {};
     ctx.appInstanceId = app_scheduler_current_app_id();
 

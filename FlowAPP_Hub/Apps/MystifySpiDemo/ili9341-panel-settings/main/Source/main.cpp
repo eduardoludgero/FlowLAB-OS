@@ -45,7 +45,7 @@ constexpr int32_t REQUEST_EDIT_NUMBER = 5;
 
 // This app ships in the same package as the module, which is how the enable switch can start and
 // stop it (so the state matches the one in Kernel settings).
-constexpr const char* PACKAGE_ID = "tactility.mystifyspidemo";
+constexpr const char* PACKAGE_ID = "flowlab.mystifyspidemo";
 constexpr const char* MODULE_NAME = "ili9341-panel";
 
 constexpr uint32_t CLOCK_PRESETS[] = { 10, 20, 40, 80 }; // MHz

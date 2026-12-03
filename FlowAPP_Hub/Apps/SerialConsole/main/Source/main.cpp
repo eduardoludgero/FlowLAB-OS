@@ -15,7 +15,7 @@
 extern "C" {
 
 int main(int argc, char* argv[]) {
-    AppL10nScope l10n("tactility.serialconsole");
+    AppL10nScope l10n("flowlab.serialconsole");
     AppInstanceId app_instance_id = app_scheduler_current_app_id();
 
     // Heap-allocated: ConsoleViewState spawns two background threads (uartThread/viewThread)

@@ -15,7 +15,7 @@ namespace {
 
 bool getPreferencesPath(std::string& outPath) {
     char path[128];
-    if (app_paths_get_user_data_path("tactility.tamatac", "achievements.properties", path, sizeof(path)) != ERROR_NONE) {
+    if (app_paths_get_user_data_path("flowlab.tamatac", "achievements.properties", path, sizeof(path)) != ERROR_NONE) {
         return false;
     }
     outPath = std::string(path);

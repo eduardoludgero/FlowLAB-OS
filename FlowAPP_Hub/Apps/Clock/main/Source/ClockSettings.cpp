@@ -15,7 +15,7 @@
 namespace clockapp {
 namespace {
 
-constexpr const char* APP_ID = "tactility.clock";
+constexpr const char* APP_ID = "flowlab.clock";
 constexpr const char* MODE_FILE = "clock.properties";
 constexpr const char* MODE_KEY = "analog";
 constexpr const char* SYSTEM_PROPERTIES_SUFFIX = "/settings/system.properties";

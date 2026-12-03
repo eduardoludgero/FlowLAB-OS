@@ -120,7 +120,7 @@ void run(AppContext& context, Sources& sources) {
         }
         if ((requests & REQUEST_OPEN_LOCATION_SETTINGS) != 0) {
             struct AppStartContext start {};
-            if (app_start_context_from_id("tactility.locationsettings", &start) == ERROR_NONE) {
+            if (app_start_context_from_id("flowlab.locationsettings", &start) == ERROR_NONE) {
                 AppInstanceId instanceId;
                 app_start_with_context(&start, &instanceId);
             }

@@ -14,7 +14,7 @@ namespace {
 constexpr auto* TAG = "Ili9341PanelSettings";
 
 // The package id: the app in this package shares the same user data directory.
-constexpr auto* PACKAGE_ID = "tactility.mystifyspidemo";
+constexpr auto* PACKAGE_ID = "flowlab.mystifyspidemo";
 constexpr auto* FILE_NAME = "ili9341panel.properties";
 
 // SPI2_HOST on ESP32-P4.

@@ -22,7 +22,7 @@
 
 namespace {
 
-constexpr const char* APP_ID = "tactility.calendar";
+constexpr const char* APP_ID = "flowlab.calendar";
 constexpr const char* CACHE_FILE = "calendar.cache";
 constexpr const char* CACHE_TEMP_FILE = "calendar.cache.tmp";
 constexpr char CACHE_MAGIC[] = "TACTILITY_CALENDAR_CACHE_V8\n";

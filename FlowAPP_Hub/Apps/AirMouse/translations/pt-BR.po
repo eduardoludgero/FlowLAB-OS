@@ -3,7 +3,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "Air Mouse"
-msgstr "Air Mouse"
+msgstr "Flow Mouse"
 
 msgid "Calibrate gyro"
 msgstr "Calibrar giroscópio"

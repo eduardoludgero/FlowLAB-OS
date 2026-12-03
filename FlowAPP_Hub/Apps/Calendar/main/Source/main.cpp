@@ -10,7 +10,7 @@
 #include <memory>
 
 extern "C" int main(int argc, char* argv[]) {
-    AppL10nScope l10n("tactility.calendar");
+    AppL10nScope l10n("flowlab.calendar");
     (void)argc;
     (void)argv;
 

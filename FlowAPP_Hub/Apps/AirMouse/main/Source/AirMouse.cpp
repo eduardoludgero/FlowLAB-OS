@@ -22,7 +22,7 @@ const char* TAG = "AirMouse";
 const char* DEVICE_NAME = "Tactility Air Mouse";
 
 /** Must match manifest.properties' app.id */
-constexpr const char* APP_ID = "tactility.airmouse";
+constexpr const char* APP_ID = "flowlab.airmouse";
 constexpr const char* SETTINGS_FILE = "settings.properties";
 // Motion settings keys
 constexpr const char* PREF_SENSITIVITY = "sens";

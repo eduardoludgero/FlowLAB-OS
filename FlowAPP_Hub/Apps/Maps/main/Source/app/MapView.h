@@ -62,7 +62,7 @@ namespace maps {
 
 struct AffineScratch;
 
-constexpr const char* APP_ID = "tactility.maps";
+constexpr const char* APP_ID = "flowlab.maps";
 
 /**
  * The whole app while it runs fullscreen with LVGL stopped: the map, the menu, the Regions, Settings and About

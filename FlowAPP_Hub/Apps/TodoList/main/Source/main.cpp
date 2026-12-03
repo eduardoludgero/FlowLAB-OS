@@ -16,7 +16,7 @@
 extern "C" {
 
 int main(int argc, char* argv[]) {
-    AppL10nScope l10n("tactility.todolist");
+    AppL10nScope l10n("flowlab.todolist");
     AppInstanceId app_instance_id = app_scheduler_current_app_id();
 
     auto ctx = std::make_unique<Context>();

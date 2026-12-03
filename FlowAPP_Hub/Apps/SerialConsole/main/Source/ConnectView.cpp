@@ -22,7 +22,7 @@ constexpr TickType_t LVGL_DEFAULT_LOCK_TIME = 500; // 500 ticks = 500 ms
 
 bool getPreferencesPath(std::string& outPath) {
     char path[128];
-    if (app_paths_get_user_data_path("tactility.serialconsole", "serial_console.properties", path, sizeof(path)) != ERROR_NONE) {
+    if (app_paths_get_user_data_path("flowlab.serialconsole", "serial_console.properties", path, sizeof(path)) != ERROR_NONE) {
         return false;
     }
     outPath = std::string(path);

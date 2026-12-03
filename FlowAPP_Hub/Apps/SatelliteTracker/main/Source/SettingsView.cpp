@@ -130,7 +130,7 @@ void describeDeviceLocation(Context* ctx, char* out, size_t outSize) {
     if (!ctx->settings.useDeviceLocation) {
         snprintf(out, outSize, "The location below is used.");
     } else if (!location_is_enabled()) {
-        snprintf(out, outSize, "Location services are off in Tactility's settings, the location below is used.");
+        snprintf(out, outSize, "Location services are off in FlowLAB-OS settings, the location below is used.");
     } else if (ctx->deviceFixValid) {
         const orbit::Geodetic& fix = ctx->deviceFix;
         snprintf(out, outSize, "Using the device location: %.3f\xC2\xB0%s %.3f\xC2\xB0%s (\xC2\xB1%.0f m, %s).", fix.latDeg < 0 ? -fix.latDeg : fix.latDeg,

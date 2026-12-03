@@ -56,7 +56,7 @@ extern "C" void S_Shutdown(void);
 constexpr auto* TAG = "DoomMain";
 
 /** Must match manifest.properties' app.id */
-static constexpr const char* APP_ID = "tactility.doom";
+static constexpr const char* APP_ID = "flowlab.doom";
 
 // m_misc.c / m_config.c reference this as the save/config directory on ESP32
 // (no real definition is built here, since i_*sound.c / the original main/ are excluded).
@@ -69,7 +69,7 @@ static constexpr const char* APP_ID = "tactility.doom";
 //
 // 128 bytes because the user data path is long: everything Tactility owns now
 // lives under a "tactility" folder, making this
-// "/sdcard/tactility/user/app/tactility.doom/" (46 chars, ~59 once a
+// "/sdcard/flowlab/user/app/tactility.doom/" (46 chars, ~59 once a
 // savegame filename is appended), or "/data/..." on a device with no SD card.
 // The previous char[32] could not hold it.
 //
@@ -458,7 +458,7 @@ extern "C" void doomMain_RequestStop() {
 }
 
 // Returns the volume root, e.g. "/sdcard" or "/data", by taking the first
-// component of the app's user data path (".../tactility/user/app/<id>"). In
+// component of the app's user data path (".../flowlab/user/app/<id>"). In
 // practice this is always "/sdcard" on P4 hardware, which needs an SD card
 // anyway, but "/data" is handled for devices without one.
 static std::string getSdRoot() {

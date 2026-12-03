@@ -14,7 +14,7 @@
 extern "C" {
 
 int main(int argc, char* argv[]) {
-    AppL10nScope l10n("tactility.snake");
+    AppL10nScope l10n("flowlab.snake");
     AppInstanceId app_instance_id = app_scheduler_current_app_id();
 
     Context ctx {};

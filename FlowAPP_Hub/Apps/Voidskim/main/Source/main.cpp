@@ -37,7 +37,7 @@
 constexpr auto* TAG = "Voidskim";
 
 /** Must match manifest.properties' app.id */
-static constexpr const char* APP_ID = "tactility.voidskim";
+static constexpr const char* APP_ID = "flowlab.voidskim";
 
 // Jet's painter sort and the game's own frames need some stack
 constexpr uint32_t GAME_TASK_STACK_SIZE = 32 * 1024;
@@ -191,7 +191,7 @@ static void gameTask(void* arg) {
 extern "C" {
 
 int main(int argc, char* argv[]) {
-    AppL10nScope l10n("tactility.voidskim");
+    AppL10nScope l10n("flowlab.voidskim");
     AppInstanceId appInstanceId = app_scheduler_current_app_id();
 
     Device* display = nullptr;

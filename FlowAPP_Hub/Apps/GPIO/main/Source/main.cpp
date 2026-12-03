@@ -15,7 +15,7 @@ extern "C" {
 
 int main(int argc, char* argv[]) {
     AppInstanceId app_instance_id = app_scheduler_current_app_id();
-    app_l10n_open("tactility.gpio");
+    app_l10n_open("flowlab.gpio");
 
     Context ctx;
     ctx.appInstanceId = app_instance_id;

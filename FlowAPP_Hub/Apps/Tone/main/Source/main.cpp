@@ -18,7 +18,7 @@
 extern "C" {
 
 int main(int argc, char* argv[]) {
-    AppL10nScope l10n("tactility.tone");
+    AppL10nScope l10n("flowlab.tone");
     AppInstanceId appInstanceId = app_scheduler_current_app_id();
 
     Context ctx {};

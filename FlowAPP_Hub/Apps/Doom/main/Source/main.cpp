@@ -93,7 +93,7 @@ static DoomScreen getScreen(Device* display) {
 extern "C" {
 
 int main(int argc, char* argv[]) {
-    AppL10nScope l10n("tactility.doom");
+    AppL10nScope l10n("flowlab.doom");
     AppInstanceId app_instance_id = app_scheduler_current_app_id();
 
     struct Device* display_device;

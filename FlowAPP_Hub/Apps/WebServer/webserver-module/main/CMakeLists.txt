@@ -1,4 +1,4 @@
-include("$ENV{TACTILITY_SDK_PATH}/TactilitySDK.cmake")
+include("$ENV{FLOWLAB_SDK_PATH}/FlowLABSDK.cmake")
 
 file(GLOB_RECURSE SOURCE_FILES Source/*.c*)
 tactility_component_register(

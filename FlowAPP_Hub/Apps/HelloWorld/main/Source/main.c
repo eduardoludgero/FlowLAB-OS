@@ -24,7 +24,7 @@ static void create_widgets(lv_obj_t* parent, void* userData) {
 
 int main(int argc, char* argv[]) {
     AppInstanceId app_instance_id = app_scheduler_current_app_id();
-    app_l10n_open("tactility.helloworld");
+    app_l10n_open("flowlab.helloworld");
 
     struct TaskEventGroup event_group = {0};
     task_event_group_construct(&event_group);

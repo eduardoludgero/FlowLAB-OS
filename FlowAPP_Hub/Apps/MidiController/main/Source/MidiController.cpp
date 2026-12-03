@@ -20,7 +20,7 @@
 static constexpr auto* TAG = "MidiController";
 
 // App-scoped settings: only which transport was chosen, never whether it was running.
-static constexpr auto* APP_ID          = "tactility.midicontroller";
+static constexpr auto* APP_ID          = "flowlab.midicontroller";
 static constexpr auto* SETTINGS_FILE   = "settings.properties";
 static constexpr auto* PREF_TRANSPORT  = "transport"; // 0 = BLE, 1 = USB
 // BLE advertised name. It is also the default BLE identity, whose hash selects the address and

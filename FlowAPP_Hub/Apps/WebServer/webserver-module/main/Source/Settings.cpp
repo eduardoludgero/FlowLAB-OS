@@ -17,7 +17,7 @@
 
 constexpr auto* TAG = "WebServerSettings";
 
-constexpr auto* APP_ID = "tactility.webserver";
+constexpr auto* APP_ID = "flowlab.webserver";
 constexpr auto* FILE_NAME = "webserver.properties";
 
 constexpr auto* KEY_ENABLED = "webServerEnabled";
@@ -95,9 +95,9 @@ std::string generateCredential(size_t length) {
 std::string generateDefaultSsid() {
     uint8_t mac[6];
     if (esp_read_mac(mac, ESP_MAC_BASE) != ESP_OK) {
-        return "Tactility-0000";
+        return "FlowLAB-0000";
     }
-    return util::format("Tactility-%02X%02X", mac[2] ^ mac[3], mac[4] ^ mac[5]);
+    return util::format("FlowLAB-%02X%02X", mac[2] ^ mac[3], mac[4] ^ mac[5]);
 }
 
 int parseInteger(const std::map<std::string, std::string>& properties, const char* key, int minimum, int maximum, int fallback) {

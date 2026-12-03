@@ -494,7 +494,7 @@ _CATEGORY_RULES = [
      "Platforms/platform-esp32/source/module.cpp"),
     (lambda n, d: n.startswith("tt_") or n.startswith("tt::"),
      "Tactility app-facing API",
-     "TactilityC/Source/tt_*.cpp (or the relevant TactilityKernel/source/symbols.c entry)",
+     "TactilityC/Source/tt_*.cpp (or the relevant FlowLABKernel/source/symbols.c entry)",
      ),
 ]
 

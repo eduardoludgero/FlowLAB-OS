@@ -15,7 +15,7 @@
 extern "C" {
 
 int main(int argc, char* argv[]) {
-    AppL10nScope l10n("tactility.mediakeys");
+    AppL10nScope l10n("flowlab.mediakeys");
     AppInstanceId app_instance_id = app_scheduler_current_app_id();
 
     // Heap-allocated: BT event subscription/HID background work holds a raw Context* across the

@@ -36,7 +36,7 @@ const uint16_t difficultyCells[DIFFICULTY_COUNT] = { SNAKE_CELLS_EASY, SNAKE_CEL
 
 bool getPreferencesPath(std::string& outPath) {
     char path[128];
-    if (app_paths_get_user_data_path("tactility.snake", "snake.properties", path, sizeof(path)) != ERROR_NONE) {
+    if (app_paths_get_user_data_path("flowlab.snake", "snake.properties", path, sizeof(path)) != ERROR_NONE) {
         return false;
     }
     outPath = std::string(path);

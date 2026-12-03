@@ -36,7 +36,7 @@
 
 constexpr auto* TAG = "WebServerHandlers";
 
-constexpr auto* PACKAGE_ID = "tactility.webserver";
+constexpr auto* PACKAGE_ID = "flowlab.webserver";
 constexpr size_t MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
 constexpr size_t MAX_APP_UPLOAD_SIZE = 20 * 1024 * 1024;
 
@@ -45,7 +45,7 @@ namespace {
 // region Authentication
 
 error_t sendUnauthorized(HttpServerRequest* request, const char* message) {
-    http_server_request_set_header(request, "WWW-Authenticate", "Basic realm=\"Tactility\"");
+    http_server_request_set_header(request, "WWW-Authenticate", "Basic realm=\"FlowLAB-OS\"");
     http_server_request_send_error(request, 401, message);
     // The response was sent
     return ERROR_NONE;
@@ -594,7 +594,7 @@ error_t handleApiAppsInstall(HttpServerRequest* request) {
         http_server_request_send_error(request, 500, "no data path");
         return ERROR_UNDEFINED;
     }
-    const std::string temporaryPath = std::string(dataPath) + "/tactility/tmp";
+    const std::string temporaryPath = std::string(dataPath) + "/flowlab/tmp";
     if (!util::findOrCreateDirectory(temporaryPath, 0777)) {
         http_server_request_send_error(request, 500, "failed to create temp directory");
         return ERROR_UNDEFINED;
@@ -834,7 +834,7 @@ error_t handleAssets(HttpServerRequest* request, void*) {
     }
 
     // Anything else comes from the SD card
-    const std::string sdPath = "/sdcard/tactility/webserver" + requestedPath;
+    const std::string sdPath = "/sdcard/flowlab/webserver" + requestedPath;
     if (util::isFile(sdPath)) {
         const error_t sdResult = sendAssetFile(request, sdPath, util::getContentType(sdPath));
         if (sdResult != ERROR_NOT_FOUND) {

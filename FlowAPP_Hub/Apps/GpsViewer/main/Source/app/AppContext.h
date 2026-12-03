@@ -13,7 +13,7 @@
 
 namespace gpsviewer {
 
-constexpr const char* APP_ID = "tactility.gpsviewer";
+constexpr const char* APP_ID = "flowlab.gpsviewer";
 constexpr int PATH_LENGTH = 192;
 
 enum class SourceStatus : uint8_t {
