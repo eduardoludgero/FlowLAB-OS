@@ -1,0 +1,13 @@
+{
+  "page": 1,
+  "pageCount": 1,
+  "appCount": 1,
+  "apps": [
+    {
+      "id": "tactility.calculator",
+      "name": "Calculator",
+      "version": 30,
+      "description": "Simple calculator"
+    }
+  ]
+}
