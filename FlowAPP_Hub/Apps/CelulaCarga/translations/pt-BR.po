@@ -19,3 +19,54 @@ msgstr "Modo professor"
 
 msgid "Under construction"
 msgstr "Em construção"
+
+msgid "Student email"
+msgstr "E-mail do aluno"
+
+msgid "name@example.com"
+msgstr "nome@exemplo.com"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Email is required"
+msgstr "Informe o e-mail"
+
+msgid "Choose the test"
+msgstr "Escolha o ensaio"
+
+msgid "Traction test"
+msgstr "Ensaio de Tração"
+
+msgid "Compression test"
+msgstr "Ensaio de Compressão"
+
+msgid "Acquisition rate"
+msgstr "Taxa de aquisição"
+
+msgid "Force"
+msgstr "Força"
+
+msgid "Displacement"
+msgstr "Deslocamento"
+
+msgid "Time"
+msgstr "Tempo"
+
+msgid "Traction"
+msgstr "Tração"
+
+msgid "Compression"
+msgstr "Compressão"
+
+msgid "Start test..."
+msgstr "Iniciar ensaio..."
+
+msgid "Stop test"
+msgstr "Parar ensaio"
+
+msgid "Ready"
+msgstr "Pronto"
+
+msgid "Recording"
+msgstr "Gravando"

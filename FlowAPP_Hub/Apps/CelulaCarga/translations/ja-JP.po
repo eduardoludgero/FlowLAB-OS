@@ -19,3 +19,54 @@ msgstr "教師モード"
 
 msgid "Under construction"
 msgstr "準備中"
+
+msgid "Student email"
+msgstr "学生のメール"
+
+msgid "name@example.com"
+msgstr "name@example.com"
+
+msgid "Continue"
+msgstr "続行"
+
+msgid "Email is required"
+msgstr "メールが必要です"
+
+msgid "Choose the test"
+msgstr "試験を選択"
+
+msgid "Traction test"
+msgstr "引張試験"
+
+msgid "Compression test"
+msgstr "圧縮試験"
+
+msgid "Acquisition rate"
+msgstr "取得レート"
+
+msgid "Force"
+msgstr "力"
+
+msgid "Displacement"
+msgstr "変位"
+
+msgid "Time"
+msgstr "時間"
+
+msgid "Traction"
+msgstr "引張"
+
+msgid "Compression"
+msgstr "圧縮"
+
+msgid "Start test..."
+msgstr "試験を開始..."
+
+msgid "Stop test"
+msgstr "試験を停止"
+
+msgid "Ready"
+msgstr "準備完了"
+
+msgid "Recording"
+msgstr "記録中"

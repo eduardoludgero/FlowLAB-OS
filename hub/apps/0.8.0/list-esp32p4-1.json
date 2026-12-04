@@ -12,8 +12,8 @@
     {
       "id": "flowlab.celulacarga",
       "name": "CelulaCarga",
-      "version": 2,
-      "description": "Modo aluno e modo professor"
+      "version": 4,
+      "description": "Ensaio de tração/compressão"
     },
     {
       "id": "flowlab.gpio",

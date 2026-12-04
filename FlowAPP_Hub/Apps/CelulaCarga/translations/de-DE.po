@@ -19,3 +19,54 @@ msgstr "Lehrmodus"
 
 msgid "Under construction"
 msgstr "Im Aufbau"
+
+msgid "Student email"
+msgstr "Schüler-E-Mail"
+
+msgid "name@example.com"
+msgstr "name@beispiel.de"
+
+msgid "Continue"
+msgstr "Weiter"
+
+msgid "Email is required"
+msgstr "E-Mail erforderlich"
+
+msgid "Choose the test"
+msgstr "Test wählen"
+
+msgid "Traction test"
+msgstr "Zugversuch"
+
+msgid "Compression test"
+msgstr "Druckversuch"
+
+msgid "Acquisition rate"
+msgstr "Abtastrate"
+
+msgid "Force"
+msgstr "Kraft"
+
+msgid "Displacement"
+msgstr "Verschiebung"
+
+msgid "Time"
+msgstr "Zeit"
+
+msgid "Traction"
+msgstr "Zug"
+
+msgid "Compression"
+msgstr "Druck"
+
+msgid "Start test..."
+msgstr "Test starten..."
+
+msgid "Stop test"
+msgstr "Test stoppen"
+
+msgid "Ready"
+msgstr "Bereit"
+
+msgid "Recording"
+msgstr "Aufnahme"

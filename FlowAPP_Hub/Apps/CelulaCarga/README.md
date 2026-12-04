@@ -1,9 +1,13 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (v0.01 compilada):
+App da célula de carga do FlowLAB OS. Estado atual (em desenvolvimento):
 
-- A tela inicial mostra dois botões: **Modo aluno** e **Modo professor**.
-- Cada botão abre a sua própria página (título + "Em construção"), com um botão **Voltar**.
+- **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
+- **Modo professor**: controle total, sem e-mail; o CSV é nomeado `professor_<data>`.
+- **Seleção de ensaio**: "Ensaio de Tração" e "Ensaio de Compressão".
+- **Gráfico** Força (N) × Deformação (mm) desenhado com a lib `gfx` (fora do LVGL), atualizado a ~30 FPS.
+- **Leitura do ADS1261 simulada** (pinos SPI reservados em `SensorAds1261.h`; driver real virá depois).
+- **Combobox** com as taxas de aquisição do ADS (1–5000 S/s) e **gravação CSV** (`;`) iniciada pelo botão "Iniciar ensaio...".
 
 ## Estrutura
 
@@ -15,8 +19,15 @@ CelulaCarga/
 ├── icon_mono.svg           # ícone monocromático
 ├── translations/           # 8 idiomas: de-DE, es-ES, fr-FR, ja-JP, ko-KR, pt-BR, zh-CN, zh-TW
 └── main/
-    ├── CMakeLists.txt      # componente: fontes + AppLocalisation, REQUIRES lvgl-module localisation-module
-    └── Source/main.cpp     # ciclo de vida do app e as duas páginas em LVGL
+    ├── CMakeLists.txt      # fontes + Gfx + AppLocalisation; REQUIRES lvgl/localisation/graphics/esp_driver_ppa
+    └── Source/
+        ├── main.cpp        # ciclo de vida do app (loop de eventos + diretório de dados)
+        ├── Types.h         # APP_ID, enums (modo/ensaio/tela), Sample, escalas
+        ├── AppContext.h    # estado do app (Context) — tudo roda na thread LVGL
+        ├── SensorAds1261.h/.cpp  # ADS1261 simulado + pinos SPI + taxas 1–5000 S/s
+        ├── Plot.h/.cpp     # gráfico leve (lib gfx) Força×Deformação, bins de força
+        ├── CsvWriter.h/.cpp # CSV ";" escrito na file_ops_task (nunca na thread LVGL)
+        └── Ui.h/.cpp       # telas, navegação e timer de ~30 FPS
 ```
 
 Segue o template `gui` do SDK (`~/.flowlab/sdk/0.8.0-dev/tools/NewProject/gui`), com as convenções deste

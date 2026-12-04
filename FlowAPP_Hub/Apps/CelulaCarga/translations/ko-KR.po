@@ -19,3 +19,54 @@ msgstr "교사 모드"
 
 msgid "Under construction"
 msgstr "준비 중"
+
+msgid "Student email"
+msgstr "학생 이메일"
+
+msgid "name@example.com"
+msgstr "name@example.com"
+
+msgid "Continue"
+msgstr "계속"
+
+msgid "Email is required"
+msgstr "이메일이 필요합니다"
+
+msgid "Choose the test"
+msgstr "시험 선택"
+
+msgid "Traction test"
+msgstr "인장 시험"
+
+msgid "Compression test"
+msgstr "압축 시험"
+
+msgid "Acquisition rate"
+msgstr "획득 속도"
+
+msgid "Force"
+msgstr "힘"
+
+msgid "Displacement"
+msgstr "변위"
+
+msgid "Time"
+msgstr "시간"
+
+msgid "Traction"
+msgstr "인장"
+
+msgid "Compression"
+msgstr "압축"
+
+msgid "Start test..."
+msgstr "시험 시작..."
+
+msgid "Stop test"
+msgstr "시험 중지"
+
+msgid "Ready"
+msgstr "준비됨"
+
+msgid "Recording"
+msgstr "기록 중"

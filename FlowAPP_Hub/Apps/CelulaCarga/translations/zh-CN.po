@@ -19,3 +19,54 @@ msgstr "教师模式"
 
 msgid "Under construction"
 msgstr "建设中"
+
+msgid "Student email"
+msgstr "学生邮箱"
+
+msgid "name@example.com"
+msgstr "name@example.com"
+
+msgid "Continue"
+msgstr "继续"
+
+msgid "Email is required"
+msgstr "需要邮箱"
+
+msgid "Choose the test"
+msgstr "选择试验"
+
+msgid "Traction test"
+msgstr "拉伸试验"
+
+msgid "Compression test"
+msgstr "压缩试验"
+
+msgid "Acquisition rate"
+msgstr "采集速率"
+
+msgid "Force"
+msgstr "力"
+
+msgid "Displacement"
+msgstr "位移"
+
+msgid "Time"
+msgstr "时间"
+
+msgid "Traction"
+msgstr "拉伸"
+
+msgid "Compression"
+msgstr "压缩"
+
+msgid "Start test..."
+msgstr "开始试验..."
+
+msgid "Stop test"
+msgstr "停止试验"
+
+msgid "Ready"
+msgstr "就绪"
+
+msgid "Recording"
+msgstr "记录中"

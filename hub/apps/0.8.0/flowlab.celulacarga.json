@@ -1,13 +1,15 @@
 {
   "appId": "flowlab.celulacarga",
-  "appVersionName": "0.02",
-  "appVersionCode": 2,
+  "appVersionName": "0.04",
+  "appVersionCode": 4,
   "appName": "CelulaCarga",
-  "appDescription": "App da célula de carga com dois modos: aluno e professor. Ao abrir, escolha o modo; cada um abre a sua própria tela.",
-  "shortDescription": "Modo aluno e modo professor",
+  "appDescription": "App da célula de carga com modos aluno e professor, ensaio de tração/compressão com gráfico em tempo real e gravação de dados em CSV.",
+  "shortDescription": "Ensaio de tração/compressão",
   "targetSdk": "0.8.0-dev",
-  "targetPlatforms": ["esp32p4"],
+  "targetPlatforms": [
+    "esp32p4"
+  ],
   "requiresDeviceId": [],
   "requiresRam": 0,
-  "file": "flowlab.celulacarga-2.app"
+  "file": "flowlab.celulacarga-4.app"
 }
