@@ -2,6 +2,7 @@
 
 #include <AppLocalisation.h>
 
+#include <lvgl/lvgl.h>
 #include <lvgl/widgets/toolbar.h>
 #include <tactility/device.h>
 #include <tactility/drivers/keyboard.h>
@@ -142,6 +143,17 @@ static bool computeFormula(Context* ctx, double& result) {
 
 /** The index of "=" in the button map */
 static constexpr uint32_t EQUALS_BUTTON = 19;
+
+/**
+ * Style selectors for the coloured keys. LVGL draws a button that carries CUSTOM_1 as
+ * LV_STATE_USER_1 and CUSTOM_2 as LV_STATE_USER_2, so styles set for these selectors reach only
+ * those buttons. The casts keep the C++ compiler quiet: `lv_part_t | lv_state_t` is a deprecated
+ * enum-to-enum conversion under -Werror.
+ */
+constexpr lv_style_selector_t OPERATOR_KEYS =
+    static_cast<lv_style_selector_t>(LV_PART_ITEMS) | static_cast<lv_style_selector_t>(LV_STATE_USER_1);
+constexpr lv_style_selector_t EQUALS_KEY =
+    static_cast<lv_style_selector_t>(LV_PART_ITEMS) | static_cast<lv_style_selector_t>(LV_STATE_USER_2);
 
 /** Shows the input, and the last calculation with its result above it */
 static void updateDisplay(Context* ctx) {
@@ -340,6 +352,31 @@ void calculatorCreateWidgets(lv_obj_t* parent, void* userData) {
 
     lv_obj_t* buttonmatrix = lv_buttonmatrix_create(parent);
     lv_buttonmatrix_set_map(buttonmatrix, btn_map);
+
+    // The operations get their own colours: the four operators are light blue, "=" is orange.
+    // CUSTOM_1/CUSTOM_2 make LVGL draw those buttons with the LV_STATE_USER_1/2 styles below, so
+    // every other key (digits, parentheses, C, RES) keeps the theme's normal look in light/dark.
+    constexpr uint32_t MAX_BUTTONS = 20;
+    lv_buttonmatrix_ctrl_t ctrl_map[MAX_BUTTONS] = {};
+    for (uint32_t i = 0; i < MAX_BUTTONS; i++) {
+        const char* text = lv_buttonmatrix_get_button_text(buttonmatrix, i);
+        if (text == nullptr) break;
+        if (strcmp(text, "=") == 0) {
+            ctrl_map[i] = LV_BUTTONMATRIX_CTRL_CUSTOM_2;
+        } else if (strcmp(text, "+") == 0 || strcmp(text, "-") == 0 || strcmp(text, "*") == 0 ||
+                   strcmp(text, "/") == 0) {
+            ctrl_map[i] = LV_BUTTONMATRIX_CTRL_CUSTOM_1;
+        }
+    }
+    lv_buttonmatrix_set_ctrl_map(buttonmatrix, ctrl_map);
+
+    lv_obj_set_style_bg_color(buttonmatrix, lv_color_hex(0xA8D8F0), OPERATOR_KEYS);
+    lv_obj_set_style_bg_opa(buttonmatrix, LV_OPA_COVER, OPERATOR_KEYS);
+    lv_obj_set_style_text_color(buttonmatrix, lv_color_hex(0x0B2A3A), OPERATOR_KEYS);
+
+    lv_obj_set_style_bg_color(buttonmatrix, lv_color_hex(0xE8710A), EQUALS_KEY);
+    lv_obj_set_style_bg_opa(buttonmatrix, LV_OPA_COVER, EQUALS_KEY);
+    lv_obj_set_style_text_color(buttonmatrix, lv_color_hex(0xFFFFFF), EQUALS_KEY);
 
     lv_obj_set_style_pad_all(buttonmatrix, 5, LV_PART_MAIN);
     lv_obj_set_style_pad_row(buttonmatrix, 10, LV_PART_MAIN);
