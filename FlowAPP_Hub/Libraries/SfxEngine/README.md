@@ -1,6 +1,6 @@
 # SfxEngine Library
 
-Lightweight SFX-only audio engine for ESP32/Tactility apps. A stripped-down alternative to SoundEngine (~1.5KB RAM vs ~66KB).
+Lightweight SFX-only audio engine for ESP32/FlowLAB apps. A stripped-down alternative to SoundEngine (~1.5KB RAM vs ~66KB).
 
 ## Features
 

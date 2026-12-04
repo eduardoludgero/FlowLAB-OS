@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # License: Apache License v2
-"""Runs the Tactility developer tools of the SDK version that an app targets.
+"""Runs the FlowLAB developer tools of the SDK version that an app targets.
 
 "tt <command> [arguments]" runs <command>.py from the tools of that SDK version.
 When FLOWLAB_SDK_PATH is set, its SDK and tools are used instead of downloading them.
@@ -210,7 +210,7 @@ def query_device_info(host):
 
 def print_device_info(info):
     name = f"{info['vendor']} {info['name']}" if info["vendor"] else info["name"]
-    print(f"tt: using device {name} ({info['id']}) with Tactility {info['version']}", file=sys.stderr)
+    print(f"tt: using device {name} ({info['id']}) with FlowLAB {info['version']}", file=sys.stderr)
 
 
 def resolve_device_target():

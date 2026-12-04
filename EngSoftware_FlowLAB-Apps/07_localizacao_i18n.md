@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-O ecossistema FlowLAB-OS (rebrand do Tactility) usa um modelo de localização baseado em **catálogos no formato gettext (`.po`)** e um módulo do SDK chamado **`localisation-module`**, acessado pelos apps por meio da biblioteca compartilhada **`AppLocalisation`**.
+O ecossistema FlowLAB-OS (rebrand do FlowLAB) usa um modelo de localização baseado em **catálogos no formato gettext (`.po`)** e um módulo do SDK chamado **`localisation-module`**, acessado pelos apps por meio da biblioteca compartilhada **`AppLocalisation`**.
 
 Os pontos centrais da convenção são:
 
@@ -65,7 +65,7 @@ struct AppL10nScope {
 };
 ```
 
-> Importante: `localisation/localisation.h` e `localisation/tr.h` **não estão neste checkout** — são headers do módulo `localisation-module` do SDK Tactility/FlowLAB, apontados no build por `$ENV{FLOWLAB_SDK_PATH}/Modules/localisation-module/include` (ou via `REQUIRES localisation-module`, que exporta o include público). A macro `tr`/`tr_noop` e as funções `localisation_domain_open/close` vêm desse módulo; aqui não há fonte local para inspecionar a implementação de `tr`.
+> Importante: `localisation/localisation.h` e `localisation/tr.h` **não estão neste checkout** — são headers do módulo `localisation-module` do SDK FlowLAB, apontados no build por `$ENV{FLOWLAB_SDK_PATH}/Modules/localisation-module/include` (ou via `REQUIRES localisation-module`, que exporta o include público). A macro `tr`/`tr_noop` e as funções `localisation_domain_open/close` vêm desse módulo; aqui não há fonte local para inspecionar a implementação de `tr`.
 
 ### 1.2 Implementação (`Source/AppLocalisation.c`)
 
@@ -111,7 +111,7 @@ Observações de comportamento:
 ```markdown
 # AppLocalisation
 
-Opens the translations of an app package (`translations/<locale>.po`) with Tactility's `localisation-module`.
+Opens the translations of an app package (`translations/<locale>.po`) with the FlowLAB `localisation-module`.
 
 In `main/CMakeLists.txt`, add `Source/AppLocalisation.c` to the sources, `Include` and the SDK's
 `Modules/localisation-module/include` to the include directories and `localisation-module` to `REQUIRES`.
@@ -422,7 +422,7 @@ Motivo (mesma doc, linhas 59-60): o `cmake_parse_arguments` re-parseia os argume
 
 ```
 # build-windows-troubleshooting.md (linhas 97-98)
-__component_set_property(___idf_main REQUIRES "TactilitySDK;localisation-module")
+__component_set_property(___idf_main REQUIRES "FlowLABSDK;localisation-module")
 __component_set_property(___idf_main INCLUDE_DIRS "../../../Libraries/AppLocalisation/Include")
 ```
 

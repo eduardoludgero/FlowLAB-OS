@@ -8,7 +8,7 @@ The package holds two binaries.
 
 The server runs in one of two modes, chosen in the settings app:
 - **Station:** the server uses the WiFi connection of the device. Connect to a network with the WiFi settings first.
-- **Access point:** the device becomes a WiFi network and the server is at `http://192.168.4.1`. The network name (SSID) is `Tactility-XXXX` by default, with a generated password. The password has 8 to 63 characters, unless the network is open.
+- **Access point:** the device becomes a WiFi network and the server is at `http://192.168.4.1`. The network name (SSID) is `FlowLAB-XXXX` by default, with a generated password. The password has 8 to 63 characters, unless the network is open.
 
 The settings are saved in the user data folder of the package, `webserver.properties`. They start disabled. A new mode, port or access point setting applies when the server starts the next time. The settings app restarts a running server when it closes.
 

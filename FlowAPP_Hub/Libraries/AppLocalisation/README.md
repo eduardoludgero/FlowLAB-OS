@@ -1,6 +1,6 @@
 # AppLocalisation
 
-Opens the translations of an app package (`translations/<locale>.po`) with Tactility's `localisation-module`.
+Opens the translations of an app package (`translations/<locale>.po`) with FlowLAB's `localisation-module`.
 
 In `main/CMakeLists.txt`, add `Source/AppLocalisation.c` to the sources, `Include` and the SDK's
 `Modules/localisation-module/include` to the include directories and `localisation-module` to `REQUIRES`.

@@ -6,7 +6,9 @@
   "appDescription": "Mostra o estado ao vivo de todos os pinos GPIO do aparelho. Use para conferir a ligação e ver quais pinos estão em nível alto ou baixo.",
   "shortDescription": "Estado ao vivo dos pinos GPIO",
   "targetSdk": "0.8.0-dev",
-  "targetPlatforms": ["esp32p4"],
+  "targetPlatforms": [
+    "esp32p4"
+  ],
   "requiresDeviceId": [],
   "requiresRam": 0,
   "file": "flowlab.gpio-31.app"

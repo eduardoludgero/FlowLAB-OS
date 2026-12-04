@@ -1,0 +1,4 @@
+# Áreas locais de trabalho — não versionar
+_backup/
+_sdk/
+__pycache__/

@@ -8,7 +8,7 @@ Este catálogo documenta a programação de **todos os 31 aplicativos** da pasta
 
 ## Visão geral
 
-O ecossistema segue o modelo de **pacotes de app do Tactility** (fork/rebrand FlowLAB-OS). Cada app é um diretório com `manifest.properties` (id, nome, binários, SDK alvo, plataformas) e uma árvore `main/Source` (ou `main/Include` + `main/Source`). Os apps são compilados como ELF carregados pelo `elf_loader` e conversam com o núcleo via APIs C (`<app/event.h>`, `<app/scheduler.h>`, `<app/manager.h>`, `<lvgl_window_manager/window_manager.h>`, `<tactility/*>`).
+O ecossistema segue o modelo de **pacotes de app do FlowLAB** (fork/rebrand FlowLAB-OS). Cada app é um diretório com `manifest.properties` (id, nome, binários, SDK alvo, plataformas) e uma árvore `main/Source` (ou `main/Include` + `main/Source`). Os apps são compilados como ELF carregados pelo `elf_loader` e conversam com o núcleo via APIs C (`<app/event.h>`, `<app/scheduler.h>`, `<app/manager.h>`, `<lvgl_window_manager/window_manager.h>`, `<tactility/*>`).
 
 O **esqueleto de `main()` é padronizado** em todos os apps de UI (HelloWorld é o exemplo canônico):
 
@@ -338,7 +338,7 @@ Padrões transversais que se repetem em praticamente todos os apps:
 ### Neatvi — `flowlab.neatvi`
 - **Propósito**: editor de texto `vi` para o app Terminal (headless).
 - **Arquivos**: `main/Source/{vi.c, ex.c, regex.c, syn.c, mot.c, term.c, tactility.c, ...}`.
-- **Padrões**: headless (`app.0.headless=true`, `app.0.binary=vi`); `tactility.c` neutraliza `cmd_exec/lsp_*` (sem fork/exec no Tactility); suporta `:w/:q/:wq/:e/:r/:s/antigo/novo/`.
+- **Padrões**: headless (`app.0.headless=true`, `app.0.binary=vi`); `tactility.c` neutraliza `cmd_exec/lsp_*` (sem fork/exec no FlowLAB); suporta `:w/:q/:wq/:e/:r/:s/antigo/novo/`.
 - **Relevância**: mostra **apps headless** (sem janela) invocados pelo Terminal — útil se o CelulaCarga tiver um modo CLI.
 
 ### Rcc700 — `flowlab.rcc700` / Xcc700 — `flowlab.xcc700`

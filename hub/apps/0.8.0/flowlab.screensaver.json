@@ -6,7 +6,9 @@
   "appDescription": "Inicia um protetor de tela quando a tela fica sem uso por um tempo e desliga a luz de fundo depois de 5 minutos nele.\\n\\nEscolha entre tela preta, Bouncing Balls, Mystify, Matrix Rain e StackChan, e defina o tempo de inatividade. Tocar na tela traz a imagem de volta. O protetor de tela roda desde o boot depois que este pacote é instalado.",
   "shortDescription": "Protetor de tela e timeout",
   "targetSdk": "0.8.0-dev",
-  "targetPlatforms": ["esp32p4"],
+  "targetPlatforms": [
+    "esp32p4"
+  ],
   "requiresDeviceId": [],
   "requiresRam": 0,
   "file": "flowlab.screensaver-4.app"

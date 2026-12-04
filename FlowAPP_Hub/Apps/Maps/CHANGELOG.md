@@ -13,8 +13,8 @@
 
 **Marked trails**
 - Hiking and cycling routes are drawn in the outdoor style (like peaks); the standard style leaves them out.
-- They are always downloaded (the Settings row is gone): Tactility speaks TLS 1.3 since 23 Nov 2026, which the
-  trail server needs. Older Tactility cannot fetch them.
+- They are always downloaded (the Settings row is gone): FlowLAB speaks TLS 1.3 since 23 Nov 2026, which the
+  trail server needs. Older FlowLAB cannot fetch them.
 - They come by themselves while the map is left alone, one query at a time:
   - for the browsed map, a small block (four z12 tiles, about 20 km across), nearest to the screen first;
   - for downloaded regions without them, one region at a time;
@@ -82,7 +82,7 @@
   mouse mode holding the button does it at the pointer. With the controls hidden a long click still opens the menu.
 - Marked hiking and cycling routes (Settings, Marked trails; off by default): a region's actions, Download trails,
   fetches them once from OpenStreetMap through the Overpass API and draws them in their marking colours, side by side
-  where several share a path. **Not usable yet:** the Overpass server needs TLS 1.3, which Tactility's firmware does
+  where several share a path. **Not usable yet:** the Overpass server needs TLS 1.3, which FlowLAB's firmware does
   not have; the download says so.
 
 **Search**
@@ -251,7 +251,7 @@ Leaving the route while navigating is noticed sooner when the GPS is good, and n
 - The first new route is searched at once, later ones at most every 10 s (was 20 s); a new route settles for two
   positions before it is checked.
 - Worse than 50 m accuracy: "Weak GPS" on the navigation bar, the route is followed without recalculating.
-- Fixes without an accuracy count as 30 m (Tactility gives HDOP x 5 m when the GPS reports HDOP).
+- Fixes without an accuracy count as 30 m (FlowLAB gives HDOP x 5 m when the GPS reports HDOP).
 - For testing: the "replay" debug command can add GPS noise and a set accuracy, "offroute" changes the rule's
   values on the device, and the serial log has one line per position while navigating.
 
@@ -282,7 +282,7 @@ preview and turn-by-turn following. Prepared tiles are split into smaller files,
   in a pedestrian zone or on a one-way piece, a short path off the network): such searches read the whole city and
   ended "too long" or "no route". A car may stop up to 500 m from the destination.
 - Key hints (the letters on the buttons, "Enter: change" in lists) only on boards with a keyboard that types:
-  found with Tactility's device discovery, so buttons (Wio Tracker) and a trackball alone no longer count.
+  found with FlowLAB's device discovery, so buttons (Wio Tracker) and a trackball alone no longer count.
 - While navigating your position sits low on the screen; the bar has an X to stop (Esc too), and the menu button is
   below the bar.
 
@@ -300,7 +300,7 @@ preview and turn-by-turn following. Prepared tiles are split into smaller files,
 ## 0.3.0
 
 Points of interest and house numbers, a background work indicator, smoother turned maps, a smaller label font, and
-browsed tiles that move into a download instead of being fetched again. Needs Tactility main from November 2026
+browsed tiles that move into a download instead of being fetched again. Needs FlowLAB main from November 2026
 (app data in `appdata/`).
 
 **Points of interest and house numbers**
@@ -347,8 +347,8 @@ browsed tiles that move into a download instead of being fetched again. Needs Ta
 - The app's label font holds just the characters map names use, plus whole Latin, Greek and Cyrillic alphabets:
   39 KB instead of 80 KB. The sizes on the card are made again once after the update.
 
-**Tactility**
-- App data moved to `/sdcard/tactility/appdata/flowlab.maps` with the new Tactility; the app moves anything
+**FlowLAB**
+- App data moved to `/sdcard/tactility/appdata/flowlab.maps` with the new FlowLAB; the app moves anything
   left in the old folder on first start.
 
 ## 0.2.0
@@ -378,7 +378,7 @@ Labels, map rotation and heading-up, plus menu, list, trackball and download fix
 - On monochrome and e-paper displays turning is not animated.
 
 **Menu and lists**
-- Menu → Location switches Tactility's location service on or off (with a message).
+- Menu → Location switches FlowLAB's location service on or off (with a message).
 - Enter or a tap on a row opens its actions; lists have a back arrow and a check mark in their header,
   swipe right goes back; lists open without a highlight until a key, the trackball or the encoder moves.
 - Menu names: Download map (Choose area, Choose region), Downloaded maps.
@@ -471,7 +471,7 @@ Idle updates, named regions, waypoints, track recording and GPX files, plus smoo
 
 ## 0.0.1 (proof of concept)
 
-The first public version: an offline vector map for Tactility, tested on the LilyGO T-Deck.
+The first public version: an offline vector map for FlowLAB, tested on the LilyGO T-Deck.
 
 **Map**
 - Fullscreen map drawn by the app with LVGL stopped. LVGL comes back on every exit.
@@ -479,7 +479,7 @@ The first public version: an offline vector map for Tactility, tested on the Lil
   waterways, roads with casings, railways, boundaries and airports, anti-aliased.
 - Zoom 0-19. Levels above 14 are drawn from the z14 vectors, so they stay sharp.
 - Pan and zoom by keys (W A S D, I / O), trackball, drag, pinch, double tap and the + / − buttons.
-- Your position from Tactility's location service, with an accuracy circle, a direction arrow while moving and
+- Your position from FlowLAB's location service, with an accuracy circle, a direction arrow while moving and
   follow mode (G or ⌖). The app never changes location settings.
 - Scale bar, and the attribution: shown in full for 5 s, then a © mark that opens it again and leads to
   About and licences.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Build e publicação de um app do FlowAPP Hub (FlowLAB-OS / Tactility).
+"""Build e publicação de um app do FlowAPP Hub (FlowLAB-OS).
 
-Sempre rode a partir da raiz do workspace:  C:\\Users\\Eduardo\\FlowLAB-OS
+Sempre rode a partir da raiz do workspace:  C:\\Users\\Eduardo Ludgero\\FlowLAB OS Configs\\FlowLAB-OS
 
 Uso:
     python build_and_publish.py build    <App> [arch]   # só compila (arch padrão: esp32p4)
@@ -36,9 +36,11 @@ HUB = os.path.join(WORKSPACE, "hub")
 DEFAULT_ARCH = "esp32p4"
 
 # ESP-IDF v6.1.1 (o SDK 0.8.0-dev exige a série 6.1.x; 6.0.3/5.5 não funcionam).
-IDF_PROFILE = r"C:\Espressif\tools\Microsoft.release-v6.1.PowerShell_profile.ps1"
-# g++ do host (scoop), necessário para a ferramenta de fontes do SDK no Windows.
-GCC_BIN = r"C:\Users\Eduardo\scoop\apps\gcc\current\bin"
+IDF_PROFILE = r"C:\Espressif\tools\Microsoft.v6.1.1.PowerShell_profile.ps1"
+# g++ do host, necessário para a ferramenta de fontes do SDK no Windows.
+# (MinGW em caminho sem espaços: o linker do MinGW corta o caminho no primeiro
+# espaço e falha com "file format not recognized".)
+GCC_BIN = r"C:\Users\Public\mingw64\bin"
 
 
 # ── Utilidades ────────────────────────────────────────────────────────────────

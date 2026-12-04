@@ -1,6 +1,6 @@
-# Tactility Maps
+# FlowLAB Maps
 
-Offline vector maps for [Tactility](https://github.com/TactilityProject/Tactility) devices. The device
+Offline vector maps for [FlowLAB](https://github.com/eduardoludgero/FlowLAB-OS) devices. The device
 downloads an area from [OpenFreeMap](https://openfreemap.org/) by itself and draws it fullscreen, with
 anti-aliased roads, water, parks and buildings, from tiles on the SD card.
 
@@ -9,10 +9,10 @@ Version 0.5.0, tested on a LilyGO T-Deck (ESP32-S3, 8 MB PSRAM); it also runs on
 
 ## Install
 
-Needs Tactility 0.8.0 or newer on an ESP32-S3 or ESP32-P4 board with 8 MB PSRAM, a FAT-formatted SD card, and Wi-Fi
-for downloading maps. Tested on Tactility 0.8.0-dev (main, November 2026) on a LilyGO T-Deck.
+Needs FlowLAB 0.8.0 or newer on an ESP32-S3 or ESP32-P4 board with 8 MB PSRAM, a FAT-formatted SD card, and Wi-Fi
+for downloading maps. Tested on FlowLAB 0.8.0-dev (main, November 2026) on a LilyGO T-Deck.
 
-1. Install "Maps" from Tactility's App Hub. Or copy the `.app` file to the SD card, open it in the Files app and
+1. Install "Maps" from FlowLAB's App Hub. Or copy the `.app` file to the SD card, open it in the Files app and
    confirm "Install".
 2. Start "Maps" from the app list. The first time it opens at ESA ESTEC in Noordwijk with no map data yet: move
    to your area, open the menu (M or ☰) and choose Download.
@@ -20,7 +20,7 @@ for downloading maps. Tested on Tactility 0.8.0-dev (main, November 2026) on a L
 ## How it works
 
 - Vector tiles (OpenMapTiles schema) are stored one file per tile in `maps/<region>/<z>/<x>/<y>.pbf` on the SD card.
-- The map stops LVGL and draws with Tactility's `pixel_buffer` API, like the built-in Terminal app.
+- The map stops LVGL and draws with FlowLAB's `pixel_buffer` API, like the built-in Terminal app.
 - Tiles are inflated and decoded as a stream, never held whole in memory, and drawn with an exact-area
   anti-aliasing rasteriser. Two render tasks (one per core) fill a PSRAM cache. Rendered tiles can also be
   cached on the SD card (a setting, off by default).
@@ -30,7 +30,7 @@ for downloading maps. Tested on Tactility 0.8.0-dev (main, November 2026) on a L
   The original `.pbf` is never changed; it keeps names and house numbers for later features.
 - One task does all SD card reads and writes, tiles on screen first. Tiles around the screen are only
   prepared after a second without input, and any input cancels them.
-- The position comes only from Tactility's location service. The app never changes location settings.
+- The position comes only from FlowLAB's location service. The app never changes location settings.
 - Menus, lists and dialogs are drawn by the app as well, LVGL stays stopped while the app runs.
 
 ## Using the app
@@ -117,7 +117,7 @@ Not to be confused with the red ● of track recording.
 download. A place, a waypoint, a house number or a point you hold on the map opens a sheet with **Go**
 (Navigate here; key N or G on a place or waypoint). The route starts at your position when there is a GPS fix.
 Without one the app asks where it starts: **Choose on the map** (tap the start, or move the map and press Enter
-for the crosshair; Esc cancels), **Screen centre**, or **My position** when Tactility has an approximate position
+for the crosshair; Esc cancels), **Screen centre**, or **My position** when FlowLAB has an approximate position
 (Wi-Fi or IP based; its accuracy is shown, e.g. ±25 km). It is searched in the background; the map then shows the whole route,
 a bar with the three modes at the top and a card with its length, time and mode, and **Start** and **Close** (keys
 S, Esc).
@@ -241,9 +241,9 @@ charging or above 40 % battery (boards that report no battery: Wi-Fi alone decid
 outdated region in Downloaded maps offers "Update now". The region "browsed" (tiles fetched while browsing) is
 not updated.
 
-**Position:** comes from Tactility's location service (GPS or approximate). Menu → Location switches
-Tactility's location service on or off, with a message. If it's off, the ⌖ button is crossed out and
-pressing it says how to enable it in Tactility's settings.
+**Position:** comes from FlowLAB's location service (GPS or approximate). Menu → Location switches
+FlowLAB's location service on or off, with a message. If it's off, the ⌖ button is crossed out and
+pressing it says how to enable it in FlowLAB's settings.
 
 **Waypoints:** P, or holding ⌖, saves a waypoint at your position; Menu → Waypoints → Add waypoint here saves one at the
 map centre; on touch screens holding the map saves one where you hold. A sheet asks for the name of a
@@ -259,7 +259,7 @@ from the position when you moved more than 5 m (or more than the GPS accuracy), 
 moving; approximate positions (from the network) are skipped. The track is drawn on the map as a red
 line. It is written to `tracks/YYYYMMDD-HHMM.gpx` every 30 s, so a crash loses at most 30 s, and a file
 left open is closed the next time the app starts. Recording only runs while the app is open (background
-recording would need Tactility support; that is a question for later). "Recorded tracks" in the same menu
+recording would need FlowLAB support; that is a question for later). "Recorded tracks" in the same menu
 lists the files with their folder, so they can be copied off the card.
 
 **GPX files:** copy `.gpx` files into the folder `gpx` at the top of the SD card (`/sdcard/gpx`). Menu →
@@ -289,11 +289,11 @@ app. The tile URL is read from OpenFreeMap's TileJSON. openstreetmap.org tile se
   monochrome or e-paper displays are untested.
 - 1-bit displays get their own black-and-white style, so far checked only in renders on the PC, not on a 1-bit device.
 - The trackball in mouse mode is only lightly tested.
-- Recording stops when the app closes (background recording would need Tactility support).
+- Recording stops when the app closes (background recording would need FlowLAB support).
 - Long routes on the T-Deck: car routes across Slovakia (about 400 km) work both ways; a bike route of that length
   needs more memory than the T-Deck has. Between towns the map must be
   downloaded zoomed out (z10).
-- Marked trails cannot be downloaded yet: overpass-api.de accepts only TLS 1.3, which Tactility's firmware leaves
+- Marked trails cannot be downloaded yet: overpass-api.de accepts only TLS 1.3, which FlowLAB's firmware leaves
   out. Heights and contour lines work (AWS Terrain Tiles).
 - Vibration on turns needs a board with a motor (T-Deck Max, T-LoRa Pager); it was not tried on one.
 
@@ -305,7 +305,7 @@ app. The tile URL is read from OpenFreeMap's TileJSON. openstreetmap.org tile se
 - Tiles served free of charge by [OpenFreeMap](https://openfreemap.org/), see its
   [terms](https://openfreemap.org/tos/).
 - Region outlines © OpenStreetMap contributors, from Geofabrik GmbH (download.geofabrik.de), ODbL 1.0.
-- Built for [Tactility](https://github.com/TactilityProject/Tactility).
+- Built for [FlowLAB](https://github.com/eduardoludgero/FlowLAB-OS).
 - Label font: Adwaita Sans, under the SIL Open Font License 1.1; see [THIRD_PARTY.md](THIRD_PARTY.md).
 - Place icons: [Maki](https://github.com/mapbox/maki) by Mapbox, CC0 1.0.
 - Elevation: AWS Terrain Tiles (tilezen/joerd). Europe terrain data produced using Copernicus data and information
@@ -322,12 +322,12 @@ attribution guidelines for small screens.
 
 ## Building
 
-Needs ESP-IDF 6.1 and the Tactility SDK matching the firmware on the device.
+Needs ESP-IDF 6.1 and the FlowLAB SDK matching the firmware on the device.
 
 ```
-python <Tactility>/tt.py app build
-python <Tactility>/tt.py app install --host <device ip>
-python <Tactility>/tt.py app run --host <device ip>
+python <firmware>/tt.py app build
+python <firmware>/tt.py app install --host <device ip>
+python <firmware>/tt.py app run --host <device ip>
 ```
 
 The PC build (`host/`, CMake) renders tiles to PNG and runs the unit tests:
@@ -350,5 +350,5 @@ copies it to a device through the development server.
 
 ## Licence
 
-GPL-3.0-or-later, the same as Tactility; see [LICENSE](LICENSE). Third-party code and data are listed in [THIRD_PARTY.md](THIRD_PARTY.md). No code was copied from
+GPL-3.0-or-later, the same as FlowLAB; see [LICENSE](LICENSE). Third-party code and data are listed in [THIRD_PARTY.md](THIRD_PARTY.md). No code was copied from
 the projects listed as prior art in the plan.

@@ -1,6 +1,6 @@
 # M5UnitModules
 
-Drivers for M5Stack Unit peripheral modules, for use with [Tactility OS](https://github.com/tactility) on ESP32 devices.
+Drivers for M5Stack Unit peripheral modules, for use with [FlowLAB OS](https://github.com/eduardoludgero/FlowLAB-OS) on ESP32 devices.
 
 ## Available drivers
 
@@ -87,7 +87,7 @@ enc.readAll(deltas, buttons);
 
 ### GPIO unit (DualButton)
 
-`UnitDualButton` uses the Tactility GPIO controller rather than raw ESP-IDF GPIO:
+`UnitDualButton` uses the FlowLAB GPIO controller rather than raw ESP-IDF GPIO:
 
 ```cpp
 #include <tactility/device.h>
@@ -143,7 +143,7 @@ The driver tracks Aa (caps lock / one-shot shift), Sym (symbol mode), and Fn int
 
 **I2C mode:** Fn+1 and Fn+D/X/Z/C produce no output. The firmware's I2C slave queue only holds regular ASCII; the Fn-combo branch routes directly to BLE HID and does not push to the I2C queue.
 
-**BLE HID mode:** Standard USB HID keycodes are sent (ESC=0x29, Up=0x52, Down=0x51, Left=0x50, Right=0x4F). The Tactility `BluetoothHidHost` maps all five to the correct `LV_KEY_*` values.
+**BLE HID mode:** Standard USB HID keycodes are sent (ESC=0x29, Up=0x52, Down=0x51, Left=0x50, Right=0x4F). The FlowLAB `BluetoothHidHost` maps all five to the correct `LV_KEY_*` values.
 
 ## I2C protocol note
 

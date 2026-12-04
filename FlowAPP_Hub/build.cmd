@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem Builds a FlowAPP Hub app with ESP-IDF 6.1.1 and the Tactility SDK.
+rem Builds a FlowAPP Hub app with ESP-IDF 6.1.1 and the FlowLAB SDK.
 rem Runs from cmd.exe or PowerShell, and is not subject to the PowerShell execution policy.
 rem Usage: build.cmd <App> [architecture]
 rem Example: build.cmd Calculator esp32p4

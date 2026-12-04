@@ -1,7 +1,7 @@
 # Engenharia de Software — Apps do FlowLAB-OS
 
 Documentação produzida por um **painel de 10 especialistas em programação para sistemas
-embarcados** (ESP32-P4 · FreeRTOS · LVGL · framework Tactility/FlowLAB), com o objetivo de
+embarcados** (ESP32-P4 · FreeRTOS · LVGL · framework FlowLAB), com o objetivo de
 analisar detalhadamente o ecossistema de aplicativos do **FlowLAB-OS** e fornecer as bases para a
 criação do app **CelulaCarga** (célula de carga / balança).
 
@@ -27,7 +27,7 @@ criação do app **CelulaCarga** (célula de carga / balança).
 
 ## Visão geral em 30 segundos
 
-- O FlowLAB-OS é um fork/rebrand do **Tactility**, rodando em **ESP32-P4** (placa Guition
+- O FlowLAB-OS é um fork/rebrand do **FlowLAB**, rodando em **ESP32-P4** (placa Guition
   JC8012P4A1C). Cada app é um pacote independente com `CMakeLists.txt`, `manifest.properties`,
   ícones SVG e `translations/` em 8 idiomas.
 - O ciclo de vida de todo app segue o mesmo padrão (`app_scheduler` → `app_l10n` → eventos →

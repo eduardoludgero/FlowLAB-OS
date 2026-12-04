@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-    Compila um app do FlowAPP Hub com o ESP-IDF 6.1.1 e o Tactility SDK.
+    Compila um app do FlowAPP Hub com o ESP-IDF 6.1.1 e o FlowLAB SDK.
 
 .DESCRIPTION
     Ativa o ESP-IDF 6.1.1 na sessao atual (a mesma que roda o build) e chama o tt.py.
-    Assim o idf.py fica no PATH e o IDF_PATH definido, que e o que o build do Tactility exige.
+    Assim o idf.py fica no PATH e o IDF_PATH definido, que e o que o build do FlowLAB exige.
 
 .EXAMPLE
     .\build.ps1 -App HelloWorld -Arch esp32s3

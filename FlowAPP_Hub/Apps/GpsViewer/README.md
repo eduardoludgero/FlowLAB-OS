@@ -1,6 +1,6 @@
 # GPS Viewer
 
-A GNSS status app for [Tactility](https://github.com/TactilityProject/Tactility) devices, like the "GPS Test"
+A GNSS status app for [FlowLAB](https://github.com/eduardoludgero/FlowLAB-OS) devices, like the "GPS Test"
 apps on Android. It shows the fix, the satellites in view and used, their signal strength and sky position,
 and the position, speed and time. It is not a map.
 
@@ -9,27 +9,27 @@ code is listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Install
 
-Needs Tactility firmware with the GPS API exported to apps. For satellite systems the NMEA talker ID must also
-be in `GpsEvent`. That change is the Tactility PR "gps: add NMEA talker ID to GpsEvent and export GPS API to
+Needs FlowLAB firmware with the GPS API exported to apps. For satellite systems the NMEA talker ID must also
+be in `GpsEvent`. That change is the FlowLAB PR "gps: add NMEA talker ID to GpsEvent and export GPS API to
 apps", not merged yet.
 
-TODO: Tactility main after that PR, version to be filled in.
+TODO: FlowLAB main after that PR, version to be filled in.
 
 Without the talker ID the app still builds and runs. It then groups satellites by NMEA ID ranges only (see
 [Known limits](#known-limits)).
 
-1. Set up a GPS receiver in Tactility's GPS settings and turn on location.
+1. Set up a GPS receiver in FlowLAB's GPS settings and turn on location.
 2. Copy the `.app` file to the SD card, open it in the Files app and confirm "Install".
 3. Start "GPS Viewer" from the app list.
 
-The app subscribes to Tactility's location service, which starts the receiver, and reads the first started
+The app subscribes to FlowLAB's location service, which starts the receiver, and reads the first started
 GPS receiver. It never changes GPS settings. With no receiver it says so on the screen.
 
 ## Screen
 
-Tactility's toolbar with the close button, the title, the fix state (for example `3D FIX  3.5m`, prefixed with
+FlowLAB's toolbar with the close button, the title, the fix state (for example `3D FIX  3.5m`, prefixed with
 REC while recording, tap it for the Status tab) and the menu button. Below it four tabs: Position, Sky, Signal and Status.
-The content is laid out flat, with thin dividers, in the colours of the Tactility theme (light or dark, and the
+The content is laid out flat, with thin dividers, in the colours of the FlowLAB theme (light or dark, and the
 primary colour from Appearance). The monochrome theme drops the colours and keeps the marker shapes.
 
 Colours per system: GPS blue, GLONASS orange, Galileo cyan, BeiDou purple. Night mode draws everything in
@@ -38,7 +38,7 @@ reds on black.
 - **Position:** two tiles. Left: latitude and longitude in the chosen format (the font gets smaller when they do
   not fit), altitude and course over ground (only above 1 m/s). Right: speed, the maximum and average since
   start or the last reset, and sunrise and sunset for today at the position, computed offline with the NOAA
-  algorithm. Below: UTC date and time from the RMC sentence, local time from Tactility's time zone, and REC
+  algorithm. Below: UTC date and time from the RMC sentence, local time from FlowLAB's time zone, and REC
   while recording.
 - **Sky:** polar plot, north up, rings at 0, 30 and 60 degrees elevation. The marker shape and colour show the
   system: circle GPS, triangle GLONASS, pentagon Galileo, star BeiDou, square QZSS and SBAS, diamond NavIC and
@@ -53,7 +53,7 @@ reds on black.
   figure is labelled as an estimate. Time to first fix is counted from when the app started listening.
 
 With no receiver, or with location turned off, a message says so, with an "Open settings" button that opens
-Tactility's location settings.
+FlowLAB's location settings.
 
 ## Controls
 
@@ -110,23 +110,23 @@ parsed again. The satellite database, NMEA writer, settings and formatting have 
 - Without the NMEA talker ID (see [Install](#install)), Galileo and BeiDou satellites are shown as GPS.
 - NMEA has no accuracy value. The accuracy shown is HDOP x 5 m, an estimate only.
 - Only tested on the LilyGO T-Deck, and with one receiver (L76K).
-- Tactility starts the receiver when the app opens and stops it when the app closes. With "Auto-detect" in the
+- FlowLAB starts the receiver when the app opens and stops it when the app closes. With "Auto-detect" in the
   GPS settings, the driver first tries other receiver types, which took about 4.4 s for the L76K. Choosing the
   model in the GPS settings skips that.
-- Fonts are Tactility's three text sizes: there is no bold font.
+- Fonts are FlowLAB's three text sizes: there is no bold font.
 
 ## Building
 
-Needs ESP-IDF 6.1 and the Tactility SDK matching the firmware on the device. Set `FLOWLAB_SDK_PATH` to the
+Needs ESP-IDF 6.1 and the FlowLAB SDK matching the firmware on the device. Set `FLOWLAB_SDK_PATH` to the
 SDK folder, then:
 
 ```
-python <Tactility>/tt.py app build
-python <Tactility>/tt.py app install --host <device ip>
-python <Tactility>/tt.py app run --host <device ip>
+python <firmware>/tt.py app build
+python <firmware>/tt.py app install --host <device ip>
+python <firmware>/tt.py app run --host <device ip>
 ```
 
 ## Licence
 
-GPL-3.0-or-later, the same as Tactility; see [LICENSE](LICENSE). Third-party code is listed in
+GPL-3.0-or-later, the same as FlowLAB; see [LICENSE](LICENSE). Third-party code is listed in
 [THIRD_PARTY.md](THIRD_PARTY.md).

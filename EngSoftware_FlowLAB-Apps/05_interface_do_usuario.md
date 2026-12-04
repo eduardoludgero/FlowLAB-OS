@@ -1,6 +1,6 @@
 # Padrões de Interface do Usuário — FlowLAB-OS (Apps)
 
-> Especialidade: **Padrões de interface do usuário** — análise do código real dos apps e bibliotecas do ecossistema FlowLAB-OS (fork/rebrand do framework Tactility), rodando em ESP32-P4 na placa Guition JC8012P4A1C.
+> Especialidade: **Padrões de interface do usuário** — análise do código real dos apps e bibliotecas do ecossistema FlowLAB-OS (fork/rebrand do framework FlowLAB), rodando em ESP32-P4 na placa Guition JC8012P4A1C.
 >
 > Fontes analisadas: `C:/Users/Eduardo/FlowLAB-OS/FlowAPP_Hub/Apps` e `C:/Users/Eduardo/FlowLAB-OS/FlowAPP_Hub/Libraries`. O app-alvo **CelulaCarga** foi excluído da análise (citado apenas pelo nome). Todos os caminhos e trechos citados abaixo são reais, lidos diretamente dos arquivos.
 
@@ -8,7 +8,7 @@
 
 ## Visão geral
 
-Cada app do FlowAPP_Hub é um processo FreeRTOS independente, cujo ponto de entrada é `main(int argc, char* argv[])`. A UI é construída sobre **LVGL** (versão fornecida pelo SDK do FlowLAB, que empacota também o "window manager" do Tactility). A estrutura canônica de um app está em `FlowAPP_Hub/Apps/Calculator/main/Source/main.cpp`:
+Cada app do FlowAPP_Hub é um processo FreeRTOS independente, cujo ponto de entrada é `main(int argc, char* argv[])`. A UI é construída sobre **LVGL** (versão fornecida pelo SDK do FlowLAB, que empacota também o "window manager" do próprio framework). A estrutura canônica de um app está em `FlowAPP_Hub/Apps/Calculator/main/Source/main.cpp`:
 
 ```cpp
 int main(int argc, char* argv[]) {

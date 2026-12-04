@@ -6,7 +6,7 @@
 
 ## Visão geral
 
-Os apps do FlowLAB-OS seguem uma estrutura de projeto única, herdada do Tactility:
+Os apps do FlowLAB-OS seguem uma estrutura de projeto única, herdada do FlowLAB:
 
 ```
 <App>/

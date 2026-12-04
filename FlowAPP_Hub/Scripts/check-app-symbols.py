@@ -14,9 +14,9 @@ warns about the "funky" cases (mangled C++ names, symbols that exist in the sour
 owning module is never started on the currently-built board).
 
 Usage:
-    python Scripts/check-app-symbols.py <path/to/App.app.elf> [--sdk <Tactility path>]
+    python Scripts/check-app-symbols.py <path/to/App.app.elf> [--sdk <firmware path>]
     python Scripts/check-app-symbols.py <path/to/App.app.elf> --out report.txt
-    python Scripts/check-app-symbols.py --list-exports [--sdk <Tactility path>]
+    python Scripts/check-app-symbols.py --list-exports [--sdk <firmware path>]
 
 Exit status is 1 when symbols are missing (or resolve only through an inactive module), so this can
 gate a build.
@@ -35,11 +35,11 @@ from pathlib import Path
 # ---------------------------------------------------------------------------------------------
 
 def find_firmware_root(explicit):
-    """Locates the Tactility checkout holding the export tables."""
+    """Locates the FlowLAB checkout holding the export tables."""
     if explicit:
         root = Path(explicit)
-        if not (root / "TactilityKernel").is_dir():
-            raise SystemExit(f"{root} does not look like a Tactility checkout (no TactilityKernel/)")
+        if not (root / "FlowLABKernel").is_dir():
+            raise SystemExit(f"{root} does not look like a FlowLAB checkout (no FlowLABKernel/)")
         return root
 
     here = Path(__file__).resolve()
@@ -48,9 +48,9 @@ def find_firmware_root(explicit):
         here.parent.parent,
     ]
     for candidate in candidates:
-        if (candidate / "TactilityKernel" / "source" / "module.cpp").is_file():
+        if (candidate / "FlowLABKernel" / "source" / "module.cpp").is_file():
             return candidate
-    raise SystemExit("Could not locate Tactility next to this repo. Pass --sdk <path> explicitly.")
+    raise SystemExit("Could not locate the firmware checkout next to this repo. Pass --sdk <path> explicitly.")
 
 
 # Directories under the SDK checkout that are never worth scanning for exports: build output
@@ -190,10 +190,10 @@ def collect_exports(root):
 # Figuring out which modules are actually started on the currently-built board
 # ---------------------------------------------------------------------------------------------
 
-# Modules Tactility.cpp starts unconditionally (or near-unconditionally) on every board, in
+# Modules the firmware starts unconditionally (or near-unconditionally) on every board, in
 # addition to kernel_module (always, via kernel_init) and whatever kernel_init's dts_modules[]
-# argument names for the specific board that was last built. See Tactility::run() in
-# Tactility/Source/Tactility.cpp - kept as a literal list here because it's a handful of fixed
+# argument names for the specific board that was last built. See tt::init() in
+# FlowLAB/Source/Main.cpp - kept as a literal list here because it's a handful of fixed
 # names, not something worth re-deriving by parsing that function's body every run.
 ALWAYS_STARTED_MODULES = {
     "kernel_module",
@@ -223,10 +223,10 @@ IDENTIFIER_RE = re.compile(r"&?([A-Za-z_][A-Za-z_0-9]*)")
 
 def collect_active_modules(sdk_root):
     """Returns (active_module_names, board_name) describing the board that was last built into
-    Tactility/build, by reading its generated devicetree.c. Returns (None, None) if the
+    the firmware's build tree, by reading its generated devicetree.c. Returns (None, None) if the
     firmware hasn't been built yet (no build/ present) - the caller then skips this check
     entirely rather than falsely reporting every module as inactive."""
-    devicetree_c = sdk_root / "build" / "esp-idf" / "Tactility" / "Generated" / "devicetree.c"
+    devicetree_c = sdk_root / "build" / "esp-idf" / "FlowLAB" / "Generated" / "devicetree.c"
     if not devicetree_c.is_file():
         return None, None
 
@@ -248,7 +248,7 @@ def collect_active_modules(sdk_root):
     return ALWAYS_STARTED_MODULES | dts_names, board_name
 
 
-# ELF e_machine values for the chip families Tactility targets - EM_XTENSA covers esp32/esp32s3
+# ELF e_machine values for the chip families FlowLAB targets - EM_XTENSA covers esp32/esp32s3
 # (can't tell those two apart from this field alone), EM_RISCV covers esp32c6/esp32p4.
 _EM_XTENSA = 0x5E
 _EM_RISCV = 0xF3
@@ -260,7 +260,7 @@ _TARGET_FAMILY = {
 
 
 def get_built_target(sdk_root):
-    """Returns the IDF_TARGET (e.g. 'esp32s3') Tactility/build was last configured for, or
+    """Returns the IDF_TARGET (e.g. 'esp32s3') the firmware's build tree was last configured for, or
     None if it hasn't been built. The active-module cross-check above is only meaningful when the
     app ELF was built for the SAME chip as this firmware build - a module active on an esp32s3
     board tells you nothing about what's active on an esp32p4 one."""
@@ -493,8 +493,8 @@ _CATEGORY_RULES = [
      "ESP-IDF driver/HAL API",
      "Platforms/platform-esp32/source/module.cpp"),
     (lambda n, d: n.startswith("tt_") or n.startswith("tt::"),
-     "Tactility app-facing API",
-     "TactilityC/Source/tt_*.cpp (or the relevant FlowLABKernel/source/symbols.c entry)",
+     "FlowLAB app-facing API",
+     "FlowLABKernel/source/symbols.c",
      ),
 ]
 
@@ -549,9 +549,9 @@ def render_report(elf_path, exports_by_name, entry_array, array_owner, module_fi
     if board_name:
         w(f"Built board      : {board_name}")
     if active_modules is not None:
-        w(f"Active modules   : {len(active_modules)} (from Tactility/build's devicetree.c)")
+        w(f"Active modules   : {len(active_modules)} (from the build tree's devicetree.c)")
     else:
-        w("Active modules   : unknown (Tactility hasn't been built yet - skipping the "
+        w("Active modules   : unknown (the firmware hasn't been built yet - skipping the "
           "inactive-module check; build the firmware once for a fully accurate report)")
     w(f"App references   : {len(undefined)} externally-resolved symbols")
     w(f"Resolved         : {len(resolved_active)}")
@@ -569,11 +569,11 @@ def render_report(elf_path, exports_by_name, entry_array, array_owner, module_fi
         w("\n" + "=" * 78)
         w("SYMBOLS THAT RESOLVE IN SOURCE BUT WON'T LOAD ON THIS BOARD")
         w("=" * 78)
-        w("These are declared in a ModuleSymbol table somewhere in Tactility, but that")
-        w("module is never started for the board currently built into Tactility/build.")
+        w("These are declared in a ModuleSymbol table somewhere in the firmware, but that")
+        w("module is never started for the board currently built into the firmware's build tree.")
         w("They will fail to load with the exact same \"Can't find <symbol>\" error as a")
         w("truly-missing symbol. Either the app shouldn't need them on this board, or the")
-        w("module needs to be added to this board's device tree / Tactility::run().")
+        w("module needs to be added to this board's device tree / tt::init().")
         for name, owning_module in resolved_inactive:
             owner_file = module_file.get(owning_module, "?")
             w(f"\n  {name}")
@@ -611,7 +611,7 @@ def render_report(elf_path, exports_by_name, entry_array, array_owner, module_fi
 
         w("\n" + "-" * 78)
         w("After adding the export(s):")
-        w("  1. Rebuild the firmware (Tactility) so the new export table is compiled in.")
+        w("  1. Rebuild the firmware (FlowLAB) so the new export table is compiled in.")
         w("  2. Reflash, or just re-run the app if you're side-loading the ELF.")
         w("  3. Re-run this script against the freshly-built app ELF to confirm.")
     else:
@@ -629,7 +629,7 @@ def main():
                      "where to add them, and whether they'd even be active on the built board."
     )
     parser.add_argument("elf", nargs="?", help="path to the built <App>.app.elf")
-    parser.add_argument("--sdk", help="path to the Tactility checkout")
+    parser.add_argument("--sdk", help="path to the FlowLAB checkout")
     parser.add_argument("--out", help="also write the full report to this text file")
     parser.add_argument(
         "--list-exports",
@@ -669,7 +669,7 @@ def main():
 
     active_modules, board_name = collect_active_modules(root)
 
-    # The active-module list reflects whatever chip Tactility/build was last configured for.
+    # The active-module list reflects whatever chip the firmware's build tree was last configured for.
     # If the app ELF was built for a different chip, that list says nothing useful about it - e.g.
     # an esp32p4 app checked while the firmware's last build was esp32s3. Drop the check rather
     # than silently mis-reporting inactive-but-actually-fine (or vice versa) modules.
@@ -690,7 +690,7 @@ def main():
         report = (
             f"NOTE: firmware was last built for {built_target} ({built_family}), but this ELF "
             f"looks like a {elf_family} build - skipping the active-module check since it would "
-            f"be checked against the wrong board. Build Tactility for this app's target chip "
+            f"be checked against the wrong board. Build FlowLAB for this app's target chip "
             f"first if you want that check.\n\n" + report
         )
     print(report)

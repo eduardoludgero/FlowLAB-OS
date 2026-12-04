@@ -1,12 +1,12 @@
 # Bleep
 
-A small chiptune format and player for Tactility apps, shared by Voidskim (which plays it) and BleepMixer (which writes it).
+A small chiptune format and player for FlowLAB apps, shared by Voidskim (which plays it) and BleepMixer (which writes it).
 
 - `Song.h`: the `.bleep` text format: parse, write, cell helpers
 - `Synth.h`: up to 8 voices of pulse, triangle, saw and noise waves with pitch slides and fades, mixed to mono at 22050 Hz. Integer maths only.
 - `Sequencer.h`: plays a `Song` on four voices of a `Synth`
 - `Player.h`: a ready-made, thread-safe music player (song, loop, mutes, single notes)
-- `AudioSource.h`, `AudioOutput.h`: plays anything that renders samples through Tactility's audio stream, on a task of its own
+- `AudioSource.h`, `AudioOutput.h`: plays anything that renders samples through FlowLAB's audio stream, on a task of its own
 
 Everything except `AudioOutput` is plain C++17, so it also builds and runs on a desktop (for tests or tools).
 

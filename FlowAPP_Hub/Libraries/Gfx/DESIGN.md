@@ -135,7 +135,7 @@ target.render([](gfx::Surface& s) {
 
 ## Device-agnostic presentation
 
-`Target` is tied to a Tactility display `Device`. The drawing layer is not:
+`Target` is tied to a FlowLAB display `Device`. The drawing layer is not:
 
 - `Surface(PixelBuffer*)` works on any buffer, including one an app allocates itself.
 - Apps that drive a non-display panel (an I2C LCD unit, a headless bitmap, an image export) can
@@ -148,7 +148,7 @@ The generic presentation path is implemented by `SinkTarget`, which is not tied 
   `frame_buffer_policy()` lets a backend ask for DMA-capable memory.
 - `SinkTarget` owns one full-frame `PixelBuffer`, exposes the usual `Info`/`Stats` and render
   callback, and presents dirty regions to the sink. The buffer persists between frames.
-- `DisplaySink` adapts a Tactility display device (whole-row `display_draw_bitmap()`); `gfx::Target`
+- `DisplaySink` adapts a FlowLAB display device (whole-row `display_draw_bitmap()`); `gfx::Target`
   remains the optimized display path with flip/banded/PPA modes.
 - `UnitLcdSink` adapts an M5Stack LCD Unit over I2C; it lives in `Libraries/UnitLcdGfx`, outside
   `M5UnitModules`. It takes an origin, so it can present a sub-frame while static chrome is drawn

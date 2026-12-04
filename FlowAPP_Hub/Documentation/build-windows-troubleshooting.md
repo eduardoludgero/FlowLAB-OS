@@ -1,4 +1,4 @@
-# Build de apps Tactility no Windows — três falhas, três correções
+# Build de apps FlowLAB no Windows — três falhas, três correções
 
 Notas de campo de uma sessão de build/instalação do app **Calculator** no Windows, com o projeto e o SDK em
 caminhos que contêm espaço (`C:\Users\Eduardo Ludgero\...`), ESP-IDF 6.1.1 e uma placa ESP32-P4 **eco2** (revisão < 3).
@@ -11,7 +11,7 @@ e uma era o app compilado para uma revisão de silício mais nova que a da placa
 | Item | Valor |
 |---|---|
 | Projeto | `C:\Users\Eduardo Ludgero\FlowLAB OS Configs\FlowLAB-OS\FlowAPP_Hub` |
-| SDK | Tactility `0.8.0-dev`, plataforma `esp32p4` (`~/.tactility/sdk/...`) |
+| SDK | FlowLAB `0.8.0-dev`, plataforma `esp32p4` (`~/.flowlab/sdk/...`) |
 | ESP-IDF | `v6.1.1` em `C:\esp\v6.1.1\esp-idf` |
 | CMake | `3.30.2` (`C:\Espressif\tools\cmake\3.30.2`) |
 | Toolchain | `riscv32-esp-elf esp-15.2.0_20251204` |
@@ -22,8 +22,8 @@ e uma era o app compilado para uma revisão de silício mais nova que a da placa
 
 | # | Sintoma | Causa raiz | Correção | Onde |
 |---|---|---|---|---|
-| 1 | Configure: `Invalid character escape '\U'` em `TactilitySDK.cmake:147` | `$ENV{TACTILITY_SDK_PATH}` (com `\`) passado ao `cmake_parse_arguments`, que re-parseia os argumentos como código CMake | Não passar caminho absoluto do SDK no `INCLUDE_DIRS` (o `REQUIRES` do módulo já exporta) | **No repositório**: `Apps/Calculator/main/CMakeLists.txt` |
-| 2 | Compile: `cannot specify '-o' with '-c', '-S' or '-E' with multiple files` | `SHELL:-include ${TACTILITY_SDK_PATH}/...` é dividido por `separate_arguments(UNIX_COMMAND)` e o espaço em "Eduardo Ludgero" quebra o argumento em três | Citar o caminho dentro da string `SHELL:` | **Na SDK**: `TactilitySDK.cmake:42-43` |
+| 1 | Configure: `Invalid character escape '\U'` em `FlowLABSDK.cmake:147` | `$ENV{FLOWLAB_SDK_PATH}` (com `\`) passado ao `cmake_parse_arguments`, que re-parseia os argumentos como código CMake | Não passar caminho absoluto do SDK no `INCLUDE_DIRS` (o `REQUIRES` do módulo já exporta) | **No repositório**: `Apps/Calculator/main/CMakeLists.txt` |
+| 2 | Compile: `cannot specify '-o' with '-c', '-S' or '-E' with multiple files` | `SHELL:-include ${FLOWLAB_SDK_PATH}/...` é dividido por `separate_arguments(UNIX_COMMAND)` e o espaço em "Eduardo Ludgero" quebra o argumento em três | Citar o caminho dentro da string `SHELL:` | **Na SDK**: `FlowLABSDK.cmake:42-43` |
 | 3 | Runtime: `Guru Meditation ... Illegal instruction` ao calcular | App compilado com `-march=rv32imafcb_...` (bitmanip) porque o `sdkconfig` de app não fixava a revisão do chip; a placa eco2 não decodifica `sh2add` | Fixar `CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y` (rev < 3) no `sdkconfig` de app | **Na SDK**: `sdkconfig.app.esp32p4` |
 | 4 | Ativação: `tool ... has no installed versions` e depois `'idf.py' não é reconhecido` | `IDF_TOOLS_PATH` em `C:\Espressif\tools` (o `idf_tools` anexa `tools\` de novo → `C:\Espressif\tools\tools\...`) e, com o caminho certo, falta `C:\Espressif\espidf.constraints.v6.1.txt` | `IDF_TOOLS_PATH=C:\Espressif` no `build.cmd` + copiar o `constraints` da versão para `C:\Espressif` | **Repo** (`build.cmd`) e **fora** (`C:\Espressif`) |
 
@@ -34,10 +34,10 @@ e uma era o app compilado para uma revisão de silício mais nova que a da placa
 ### Sintoma
 
 ```
-CMake Error at .../TactilitySDK/TactilitySDK.cmake:147 (cmake_parse_arguments):
-  Syntax error in cmake code at .../TactilitySDK.cmake:147
+CMake Error at .../FlowLABSDK/FlowLABSDK.cmake:147 (cmake_parse_arguments):
+  Syntax error in cmake code at .../FlowLABSDK.cmake:147
   when parsing string
-    SRCS;../../../Libraries/AppLocalisation/Source/AppLocalisation.c;INCLUDE_DIRS;...;C:\Users\Eduardo Ludgero\.tactility\...\localisation-module\include;REQUIRES;localisation-module
+    SRCS;../../../Libraries/AppLocalisation/Source/AppLocalisation.c;INCLUDE_DIRS;...;C:\Users\Eduardo Ludgero\.flowlab\...\localisation-module\include;REQUIRES;localisation-module
   Invalid character escape '\U'.
 ```
 
@@ -52,7 +52,7 @@ todos os argumentos unidos por `;`. Nesse reparse, `\U` de `C:\Users` é um esca
 `cmake_minimum_required(VERSION 3.20)`, a política CMP0010 fica em `NEW` e a mensagem vira erro fatal
 (nos scripts internos do IDF, que rodam com políticas antigas, ela aparece só como warning).
 
-O valor vinha de `$ENV{TACTILITY_SDK_PATH}`, exportado pelo `tt` como `C:\Users\...\platform-esp32p4\TactilitySDK`.
+O valor vinha de `$ENV{FLOWLAB_SDK_PATH}`, exportado pelo `tt` como `C:\Users\...\platform-esp32p4\FlowLABSDK`.
 
 ### Correção (no repositório)
 
@@ -60,7 +60,7 @@ O valor vinha de `$ENV{TACTILITY_SDK_PATH}`, exportado pelo `tt` como `C:\Users\
 já exporta o `include` público do módulo (`___idf_localisation-module INCLUDE_DIRS "include"`).
 
 ```cmake
-include("$ENV{TACTILITY_SDK_PATH}/TactilitySDK.cmake")
+include("$ENV{FLOWLAB_SDK_PATH}/FlowLABSDK.cmake")
 
 file(GLOB_RECURSE SOURCE_FILES Source/*.c*)
 set(L10N_DIR ../../../Libraries/AppLocalisation)
@@ -77,7 +77,7 @@ tactility_component_register(
 O IDF roda a coleta de requirements num processo CMake separado. Com um build dir que já tenha os arquivos temporários:
 
 ```powershell
-$env:TACTILITY_SDK_PATH = "C:\Users\Eduardo Ludgero\.tactility\sdk\0.8.0-dev\platform-esp32p4\TactilitySDK"
+$env:FLOWLAB_SDK_PATH = "C:\Users\Eduardo Ludgero\.flowlab\sdk\0.8.0-dev\platform-esp32p4\FlowLABSDK"
 $env:ESP_IDF_VERSION   = "v6.1.1"
 $b = "Apps\Calculator\build\cmake-build-esp32p4"
 
@@ -94,13 +94,13 @@ Código de saída `0` e o arquivo gerado com os includes corretos:
 
 ```powershell
 Select-String "$b\component_requires.temp.cmake" -Pattern '___idf_main'
-# __component_set_property(___idf_main REQUIRES "TactilitySDK;localisation-module")
+# __component_set_property(___idf_main REQUIRES "FlowLABSDK;localisation-module")
 # __component_set_property(___idf_main INCLUDE_DIRS "../../../Libraries/AppLocalisation/Include")
 ```
 
 ### Vale para os outros apps
 
-Praticamente todos os apps do hub passam `$ENV{TACTILITY_SDK_PATH}/Modules/<x>/include` no `INCLUDE_DIRS` **e** listam
+Praticamente todos os apps do hub passam `$ENV{FLOWLAB_SDK_PATH}/Modules/<x>/include` no `INCLUDE_DIRS` **e** listam
 o mesmo módulo no `REQUIRES` (verificado em MystifyDemo, GpsViewer e Snake), então vão falhar igual no configure.
 A mesma remoção resolve — dá para automatizar comparando os módulos citados no caminho com o `REQUIRES` de cada app.
 
@@ -120,10 +120,10 @@ O erro aparece num arquivo qualquer do IDF (aqui, `esp_driver_i2s/i2s_etm.c`), p
 
 ### Causa
 
-`TactilitySDK.cmake:42-43` fazia:
+`FlowLABSDK.cmake:42-43` fazia:
 
 ```cmake
-idf_build_set_property(C_COMPILE_OPTIONS "SHELL:-include ${TACTILITY_SDK_PATH}/Modules/app-module/include/sys/ioctl.h" APPEND)
+idf_build_set_property(C_COMPILE_OPTIONS "SHELL:-include ${FLOWLAB_SDK_PATH}/Modules/app-module/include/sys/ioctl.h" APPEND)
 ```
 
 O prefixo `SHELL:` é dividido com as regras do `separate_arguments(UNIX_COMMAND)` — espaço separa argumentos e `\` escapa.
@@ -132,7 +132,7 @@ Com o caminho contendo `Eduardo Ludgero`, o gcc recebia **três** argumentos:
 ```
 -include
 C:/Users/Eduardo
-Ludgero/.tactility/sdk/.../sys/ioctl.h
+Ludgero/.flowlab/sdk/.../sys/ioctl.h
 ```
 
 O segundo token vira um arquivo de entrada → dois inputs com `-c -o` → erro.
@@ -140,16 +140,16 @@ O segundo token vira um arquivo de entrada → dois inputs com `-c -o` → erro.
 Era visível no `compile_commands.json`:
 
 ```
-... -include C:/Users/Eduardo Ludgero/.tactility/sdk/.../sys/ioctl.h -o ...i2s_etm.c.obj -c ...i2s_etm.c
+... -include C:/Users/Eduardo Ludgero/.flowlab/sdk/.../sys/ioctl.h -o ...i2s_etm.c.obj -c ...i2s_etm.c
 ```
 
 ### Correção (na SDK)
 
-`~/.tactility/sdk/0.8.0-dev/platform-esp32p4/TactilitySDK/TactilitySDK.cmake` (backup em `TactilitySDK.cmake.bak`):
+`~/.flowlab/sdk/0.8.0-dev/platform-esp32p4/FlowLABSDK/FlowLABSDK.cmake` (backup em `FlowLABSDK.cmake.bak`):
 
 ```cmake
-idf_build_set_property(C_COMPILE_OPTIONS "SHELL:-include \"${TACTILITY_SDK_PATH}/Modules/app-module/include/sys/ioctl.h\"" APPEND)
-idf_build_set_property(CXX_COMPILE_OPTIONS "SHELL:-include \"${TACTILITY_SDK_PATH}/Modules/app-module/include/sys/ioctl.h\"" APPEND)
+idf_build_set_property(C_COMPILE_OPTIONS "SHELL:-include \"${FLOWLAB_SDK_PATH}/Modules/app-module/include/sys/ioctl.h\"" APPEND)
+idf_build_set_property(CXX_COMPILE_OPTIONS "SHELL:-include \"${FLOWLAB_SDK_PATH}/Modules/app-module/include/sys/ioctl.h\"" APPEND)
 ```
 
 Detalhe de sintaxe: as aspas internas precisam ser `\"` **e** a string CMake precisa ser fechada depois delas
@@ -161,20 +161,20 @@ Um script de 3 linhas valida a sintaxe e a expansão sem compilar nada. `check.c
 
 ```cmake
 cmake_minimum_required(VERSION 3.20)
-include("C:/Users/Eduardo Ludgero/.tactility/sdk/0.8.0-dev/platform-esp32p4/TactilitySDK/TactilitySDK.cmake")
-message(STATUS "TactilitySDK.cmake parsed OK")
+include("C:/Users/Eduardo Ludgero/.flowlab/sdk/0.8.0-dev/platform-esp32p4/FlowLABSDK/FlowLABSDK.cmake")
+message(STATUS "FlowLABSDK.cmake parsed OK")
 ```
 
 ```powershell
 & "C:\Espressif\tools\cmake\3.30.2\bin\cmake.exe" -P check.cmake
-# esperado: "TactilitySDK.cmake parsed OK" e nenhum "Syntax Warning"
+# esperado: "FlowLABSDK.cmake parsed OK" e nenhum "Syntax Warning"
 ```
 
 E, na expansão:
 
 ```
 -include
-C:/Users/Eduardo Ludgero/.tactility/sdk/.../app-module/include/sys/ioctl.h
+C:/Users/Eduardo Ludgero/.flowlab/sdk/.../app-module/include/sys/ioctl.h
 ```
 
 (dois argumentos, caminho inteiro preservado).
@@ -248,7 +248,7 @@ faz esse tipo de indexação.
 
 ### Correção (na SDK)
 
-`~/.tactility/sdk/0.8.0-dev/platform-esp32p4/TactilitySDK/sdkconfig.app.esp32p4` (backup em `.bak`), acrescentando:
+`~/.flowlab/sdk/0.8.0-dev/platform-esp32p4/FlowLABSDK/sdkconfig.app.esp32p4` (backup em `.bak`), acrescentando:
 
 ```ini
 CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y

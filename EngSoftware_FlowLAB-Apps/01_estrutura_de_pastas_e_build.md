@@ -7,7 +7,7 @@
 
 ## Visão geral
 
-O repositório `FlowLAB-OS` contém, dentro de `FlowAPP_Hub`, um **hub de apps** para o framework rebatizado de Tactility (ESP32-P4, placa Guition JC8012P4A1C). Cada app é um *pacote* independente com seu próprio `CMakeLists.txt`, seu `manifest.properties`, seus ícones e seu código-fonte. O build é feito pelo utilitário `tt.py` (wrappers `tt`, `tt.ps1`, `build.cmd`, `build.ps1`), que baixa/usa o SDK do FlowLAB (`FLOWLAB_SDK_PATH`) e delega a compilação ao ESP-IDF 6.1.1.
+O repositório `FlowLAB-OS` contém, dentro de `FlowAPP_Hub`, um **hub de apps** para o framework rebatizado de FlowLAB (ESP32-P4, placa Guition JC8012P4A1C). Cada app é um *pacote* independente com seu próprio `CMakeLists.txt`, seu `manifest.properties`, seus ícones e seu código-fonte. O build é feito pelo utilitário `tt.py` (wrappers `tt`, `tt.ps1`, `build.cmd`, `build.ps1`), que baixa/usa o SDK do FlowLAB (`FLOWLAB_SDK_PATH`) e delega a compilação ao ESP-IDF 6.1.1.
 
 A árvore relevante (nível superior):
 
@@ -269,7 +269,7 @@ Campos e significados (todos confirmados no código real):
 | Campo | Significado |
 |---|---|
 | `manifest.version` | versão do *formato* do manifesto (sempre `0.3` em todos os apps) |
-| `target.sdk` | versão do SDK FlowLAB/Tactility (todos `0.8.0-dev`) |
+| `target.sdk` | versão do SDK FlowLAB (todos `0.8.0-dev`) |
 | `target.platforms` | arquiteturas-alvo: `all`, ou lista `esp32,esp32s3,esp32p4,esp32s31`, `esp32s3,esp32p4`, `esp32p4` etc. |
 | `id` | identificador global do pacote (`flowlab.<nome>`) |
 | `version.name` | versão legível exibida na UI |

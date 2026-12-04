@@ -2,10 +2,10 @@
 
 ## Visão geral
 
-O FlowLAB-OS (fork/rebrand do framework **Tactility**, rodando em ESP32-P4 na placa Guition JC8012P4A1C) expõe aos apps **duas camadas de API** sobre o LVGL:
+O FlowLAB-OS (fork/rebrand do framework **FlowLAB**, rodando em ESP32-P4 na placa Guition JC8012P4A1C) expõe aos apps **duas camadas de API** sobre o LVGL:
 
-1. **LVGL base (v9.6.0)** — as funções `lv_*` padrão (`lv_obj_create`, `lv_label_create`, `lv_obj_set_flex_flow`, etc.). A versão foi confirmada em `C:\Users\Eduardo\Tactility\Libraries\lvgl\include\lvgl\lv_version.h` (`LVGL_VERSION_MAJOR 9 / MINOR 6 / PATCH 0`). O Tactility empacota o LVGL 9 e ainda mantém mapas de compatibilidade com a v8 (ex.: `lv_obj_set_floating()` usado em `ClockUi.cpp` vem de `lv_api_map_v8.h`).
-2. **Widgets e serviços do framework (Tactility/FlowLAB)** — funções com prefixo `lvgl_*` (toolbar, tabs, list, card, chip, etc.) e o gerenciador de janelas `window_manager_*`. Os headers são incluídos pelos apps assim:
+1. **LVGL base (v9.6.0)** — as funções `lv_*` padrão (`lv_obj_create`, `lv_label_create`, `lv_obj_set_flex_flow`, etc.). A versão foi confirmada em `C:\Users\Eduardo Ludgero\FlowLAB OS\Tactility\Libraries\lvgl\include\lvgl\lv_version.h` (`LVGL_VERSION_MAJOR 9 / MINOR 6 / PATCH 0`). O FlowLAB empacota o LVGL 9 e ainda mantém mapas de compatibilidade com a v8 (ex.: `lv_obj_set_floating()` usado em `ClockUi.cpp` vem de `lv_api_map_v8.h`).
+2. **Widgets e serviços do framework (FlowLAB)** — funções com prefixo `lvgl_*` (toolbar, tabs, list, card, chip, etc.) e o gerenciador de janelas `window_manager_*`. Os headers são incluídos pelos apps assim:
 
    ```c
    #include <lvgl_window_manager/window_manager.h>
@@ -14,13 +14,13 @@ O FlowLAB-OS (fork/rebrand do framework **Tactility**, rodando em ESP32-P4 na pl
    #include <lvgl.h>
    ```
 
-Os headers do framework **não estão extraídos dentro do repositório FlowLAB-OS** (ficam no SDK zipado em `hub/sdk/0.8.0-dev/FlowLABSDK-esp32p4.zip`). As assinaturas exatas citadas neste documento foram conferidas no checkout upstream do Tactility em `C:\Users\Eduardo\Tactility` (mesmos paths de include usados pelos apps), notadamente:
+Os headers do framework **não estão extraídos dentro do repositório FlowLAB-OS** (ficam no SDK zipado em `hub/sdk/0.8.0-dev/FlowLABSDK-esp32p4.zip`). As assinaturas exatas citadas neste documento foram conferidas no checkout do firmware em `C:\Users\Eduardo Ludgero\FlowLAB OS\Tactility` (mesmos paths de include usados pelos apps), notadamente:
 
-- `C:\Users\Eduardo\Tactility\Modules\lvgl-window-manager-module\include\lvgl_window_manager\window_manager.h`
-- `C:\Users\Eduardo\Tactility\Modules\lvgl-window-manager-module\include\lvgl_window_manager\dialog.h`
-- `C:\Users\Eduardo\Tactility\Modules\lvgl-window-manager-module\include\lvgl_window_manager\system_bars.h`
-- `C:\Users\Eduardo\Tactility\Modules\lvgl-module\include\lvgl\widgets\*.h` (toolbar, tabs, list, card, chip, icon_button, sliderbox, focus_container, text_button, etc.)
-- `C:\Users\Eduardo\Tactility\Modules\lvgl-module\include\lvgl\theme.h`, `fonts.h`, `insets.h`, `grid_navigation.h`, `devices/keyboard.h`
+- `C:\Users\Eduardo Ludgero\FlowLAB OS\Tactility\Modules\lvgl-window-manager-module\include\lvgl_window_manager\window_manager.h`
+- `C:\Users\Eduardo Ludgero\FlowLAB OS\Tactility\Modules\lvgl-window-manager-module\include\lvgl_window_manager\dialog.h`
+- `C:\Users\Eduardo Ludgero\FlowLAB OS\Tactility\Modules\lvgl-window-manager-module\include\lvgl_window_manager\system_bars.h`
+- `C:\Users\Eduardo Ludgero\FlowLAB OS\Tactility\Modules\lvgl-module\include\lvgl\widgets\*.h` (toolbar, tabs, list, card, chip, icon_button, sliderbox, focus_container, text_button, etc.)
+- `C:\Users\Eduardo Ludgero\FlowLAB OS\Tactility\Modules\lvgl-module\include\lvgl\theme.h`, `fonts.h`, `insets.h`, `grid_navigation.h`, `devices/keyboard.h`
 
 ### Anatomia típica de um `main()`
 

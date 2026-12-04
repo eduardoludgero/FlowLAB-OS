@@ -3,7 +3,7 @@
 ## Visão geral
 
 Este documento analisa os protocolos de comunicação usados pelos apps e bibliotecas do
-ecossistema **FlowLAB-OS** (fork/rebrand do framework Tactility, ESP32-P4, placa Guition
+ecossistema **FlowLAB-OS** (fork/rebrand do framework FlowLAB, ESP32-P4, placa Guition
 JC8012P4A1C). A análise foi feita **exclusivamente sobre o código-fonte real** em
 `FlowAPP_Hub/Apps` e `FlowAPP_Hub/Libraries`; nenhuma API nem nome de arquivo foi inventado.
 O app-alvo **CelulaCarga** (`FlowAPP_Hub/Apps/CelulaCarga`) **não foi lido** — é citado apenas
@@ -357,7 +357,7 @@ O parsing de NMEA **não é feito pelo app**: ele consome sentenças **já parse
 GPS do SDK. O app subscreve `gps_event_subscribe(found, &subscription)` e recebe um `GpsEvent`
 com campos `minmea_sentence_rmc/gga/gsv/gsa` (a biblioteca **minmea** é o parser do SDK — o app
 inclui `<minmea.h>` em `GnssTypes.h:4`). O README (`GpsViewer/README.md:12-13`) confirma que o
-app depende de `GpsEvent` com o *talker ID* (PR do Tactility).
+app depende de `GpsEvent` com o *talker ID* (PR do FlowLAB).
 
 Conversão de `GpsEvent` → `GnssEvent` do app em `Sources.cpp:33-56` (RMC/GGA/GSV/GSA; outras
 sentenças são descartadas).

@@ -1,13 +1,15 @@
 {
   "appId": "flowlab.calculator",
-  "appVersionName": "0.30.3",
-  "appVersionCode": 33,
+  "appVersionName": "0.31.0",
+  "appVersionCode": 34,
   "appName": "Calculator",
   "appDescription": "Calculadora básica com teclado na tela para contas do dia a dia. Funciona com toque e com teclado.",
   "shortDescription": "Calculadora simples",
   "targetSdk": "0.8.0-dev",
-  "targetPlatforms": ["esp32p4"],
+  "targetPlatforms": [
+    "esp32p4"
+  ],
   "requiresDeviceId": [],
   "requiresRam": 0,
-  "file": "flowlab.calculator-33.app"
+  "file": "flowlab.calculator-34.app"
 }

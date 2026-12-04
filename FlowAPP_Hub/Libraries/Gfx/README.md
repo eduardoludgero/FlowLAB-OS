@@ -1,6 +1,6 @@
 # Gfx
 
-Direct-to-display rendering for Tactility apps, outside LVGL.
+Direct-to-display rendering for FlowLAB apps, outside LVGL.
 
 `gfx::Target` takes a display device and picks the cheapest way to get pixels onto the panel:
 
@@ -208,7 +208,7 @@ bounding box dirty once, like the other compound primitives.
 ## Off-screen surfaces
 
 A `Surface` does not need a `Target`. Wrap any `PixelBuffer` directly to compose sprites, render
-into an app-owned canvas, or drive a panel that is not a Tactility display device:
+into an app-owned canvas, or drive a panel that is not a FlowLAB display device:
 
 ```cpp
 #include <gfx/Gfx.h>
@@ -274,7 +274,7 @@ if (target.valid()) {
   `Sink::present()` for each changed rect. The buffer persists between frames.
 - Override `frame_buffer_policy()` when the backend needs DMA-capable memory; otherwise the frame
   buffer prefers external RAM.
-- `gfx::DisplaySink` adapts a Tactility display device using `display_draw_bitmap()` (whole rows).
+- `gfx::DisplaySink` adapts a FlowLAB display device using `display_draw_bitmap()` (whole rows).
   `gfx::Target` remains the better choice for displays because it adds flip, banded rendering and
   hardware transform support.
 - When memory is tight, `Target::release()` frees the primary render buffers; the panel keeps its

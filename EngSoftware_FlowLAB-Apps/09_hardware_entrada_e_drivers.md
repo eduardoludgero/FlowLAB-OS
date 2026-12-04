@@ -1,7 +1,7 @@
 # Hardware, entrada e drivers no FlowLAB-OS
 
 > Especialidade: **Hardware, entrada e drivers**.
-> Análise baseada no código real de `FlowAPP_Hub/Apps`, `FlowAPP_Hub/Libraries` e dos headers do kernel Tactility (rebrand "FlowLABKernel") empacotados no SDK.
+> Análise baseada no código real de `FlowAPP_Hub/Apps`, `FlowAPP_Hub/Libraries` e dos headers do kernel FlowLAB (`FlowLABKernel`) empacotados no SDK.
 > **Nota de método:** os headers do kernel (`tactility/*.h`) não estão extraídos no repositório; eles são distribuídos dentro do SDK em
 > `C:/Users/Eduardo/FlowLAB-OS/hub/sdk/0.8.0-dev/FlowLABSDK-esp32p4.zip` (prefixo `FlowLABSDK/Libraries/FlowLABKernel/include/` e `FlowLABSDK/Modules/...`).
 > Nos apps, eles são incluídos como `<tactility/...>` / `<lvgl/...>`. Neste documento, quando eu citar um header do kernel, indico o caminho dentro do zip.
@@ -12,7 +12,7 @@
 
 ## Visão geral
 
-O FlowLAB-OS é um fork/rebrand do framework **Tactility** rodando em ESP32-P4 (placa Guition JC8012P4A1C). O acesso a hardware segue o modelo de **dispositivos + drivers** do kernel:
+O FlowLAB-OS é um fork/rebrand do framework **FlowLAB** rodando em ESP32-P4 (placa Guition JC8012P4A1C). O acesso a hardware segue o modelo de **dispositivos + drivers** do kernel:
 
 - Um **`struct Device`** representa um periférico (controlador GPIO, I2C, SPI, UART, display, touch, teclado, etc.).
 - Um **`struct DeviceType`** (ex.: `GPIO_CONTROLLER_TYPE`, `I2C_CONTROLLER_TYPE`, `SPI_CONTROLLER_TYPE`, `KEYBOARD_TYPE`, `TOUCH_TYPE`, `DISPLAY_TYPE`, `ADC_CONTROLLER_TYPE`) identifica a "classe" do dispositivo.
@@ -74,7 +74,7 @@ Arquivos: `FlowAPP_Hub/Apps/GPIO/main/Source/{main.cpp, Gpio.h, Gpio.cpp}` e `Fl
 
 É um app **somente leitura** que mostra o estado lógico de todos os pinos do controlador GPIO ativo. Não escreve em nenhum pino (o README é explícito: *"Pins are only read, never changed."*).
 
-Fluxo de vida (padrão de app Tactility):
+Fluxo de vida (padrão de app FlowLAB):
 
 ```cpp
 // GPIO/main/Source/main.cpp
@@ -602,7 +602,7 @@ Os códigos seguem o numbering do Linux input, em `tactility/drivers/input_codes
 
 ### 7.4 Teclado CardKB2
 
-`UnitCardKB2` opera em I2C (0x5F) e também em modo UART (`beginUart`, `getKey()`), traduzindo `Fn+setas` para `0x1E/0x1F/0x1D/0x1C`. Em modo BLE HID, o `BluetoothHidHost` do Tactility mapeia os keycodes para `LV_KEY_*`.
+`UnitCardKB2` opera em I2C (0x5F) e também em modo UART (`beginUart`, `getKey()`), traduzindo `Fn+setas` para `0x1E/0x1F/0x1D/0x1C`. Em modo BLE HID, o `BluetoothHidHost` do FlowLAB mapeia os keycodes para `LV_KEY_*`.
 
 ---
 

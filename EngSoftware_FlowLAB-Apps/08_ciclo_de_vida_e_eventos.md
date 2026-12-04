@@ -1,14 +1,14 @@
 # Ciclo de Vida, Eventos e Concorrência no FlowLAB-OS
 
 > Especialidade: ciclo de vida dos apps, modelo de eventos e concorrência.
-> Fonte: código real dos apps (`FlowAPP_Hub/Apps`) e das bibliotecas (`FlowAPP_Hub/Libraries`), além dos headers do SDK FlowLAB/Tactility (extraídos de `hub/sdk/0.8.0-dev/FlowLABSDK-esp32p4.zip` para conferir as assinaturas reais).
+> Fonte: código real dos apps (`FlowAPP_Hub/Apps`) e das bibliotecas (`FlowAPP_Hub/Libraries`), além dos headers do SDK FlowLAB (extraídos de `hub/sdk/0.8.0-dev/FlowLABSDK-esp32p4.zip` para conferir as assinaturas reais).
 > O app **CelulaCarga** é citado apenas como alvo (não foi lido).
 
 ---
 
 ## Visão geral
 
-O FlowLAB-OS (rebrand do framework **Tactility**) roda cada app em uma **tarefa FreeRTOS própria**. O ponto de entrada é uma função `main(int argc, char* argv[])` (C ou C++), e o tempo de vida do app coincide com o tempo de vida dessa tarefa.
+O FlowLAB-OS (rebrand do framework **FlowLAB**) roda cada app em uma **tarefa FreeRTOS própria**. O ponto de entrada é uma função `main(int argc, char* argv[])` (C ou C++), e o tempo de vida do app coincide com o tempo de vida dessa tarefa.
 
 O modelo de concorrência é baseado em três pilares:
 

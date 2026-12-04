@@ -10,7 +10,7 @@ tactility_component_register(
 )
 
 # Mach-O links shared libraries with undefined-symbol errors by default, but posix apps are
-# dlopen()ed into a running Tactility process (app-posix-module) and resolve Tactility's own
+# dlopen()ed into a running FlowLAB process (app-posix-module) and resolve FlowLAB's own
 # symbols at load time
 if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     target_link_options(${PROJECT_NAME} PRIVATE -Wl,-undefined,dynamic_lookup)

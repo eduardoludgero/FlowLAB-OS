@@ -1,6 +1,6 @@
 # Estruturas de dados nos apps do FlowLAB-OS
 
-> Análise das estruturas de dados usadas nos apps do ecossistema **FlowLAB-OS** (fork/rebrand do framework Tactility, rodando em ESP32-P4 na placa Guition JC8012P4A1C). Baseada exclusivamente no código-fonte real de `FlowAPP_Hub/Apps` e `FlowAPP_Hub/Libraries`. O app-alvo **CelulaCarga** foi citado apenas pelo nome (não analisado), conforme regra da tarefa.
+> Análise das estruturas de dados usadas nos apps do ecossistema **FlowLAB-OS** (fork/rebrand do framework FlowLAB, rodando em ESP32-P4 na placa Guition JC8012P4A1C). Baseada exclusivamente no código-fonte real de `FlowAPP_Hub/Apps` e `FlowAPP_Hub/Libraries`. O app-alvo **CelulaCarga** foi citado apenas pelo nome (não analisado), conforme regra da tarefa.
 
 ## Visão geral
 
