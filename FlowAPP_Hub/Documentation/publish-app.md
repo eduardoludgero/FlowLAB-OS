@@ -133,13 +133,49 @@ git commit -m "hub: Calculator 0.30.3 (v33) para esp32p4"
 git push origin main
 ```
 
-O `raw.githubusercontent.com` pode continuar servindo a versão antiga por alguns minutos (cache). Se o hub do
-aparelho não mostrar a atualização logo, espere ~5 min e reabra a tela.
+O `raw.githubusercontent.com` pode continuar servindo a versão antiga por alguns minutos (cache). Logo depois do
+push, o hub do aparelho ainda pode estar com o catálogo velho: force um refresh nele (seção
+[Se o app não aparecer no hub](#se-o-app-não-aparecer-no-hub)).
 
 ### 9. Testar no aparelho
 
-Abra o **FlowApp Hub** no P4, atualize a lista e instale/atualize o app. Teste o caminho que quebrava antes (no
-Calculator, uma conta com `=`), porque é ali que o bitmanip aparecia.
+No **FlowApp Hub** do P4, use a ação de **atualizar/refresh** (reabrir a tela não baixa o catálogo de novo), depois
+instale/atualize o app. Teste o caminho que quebrava antes (no Calculator, uma conta com `=`), porque é ali que o
+bitmanip aparecia.
+
+## Se o app não aparecer no hub
+
+Aconteceu com o CelulaCarga: GitHub servindo a lista com 4 apps (conferido), e o hub do aparelho ainda com 3.
+
+**Causa**: o catálogo é baixado e **guardado no aparelho**; ele só é substituído por um refresh bem-sucedido, e um
+refresh que falha mantém o catálogo anterior. Reabrir o app do hub não força o download.
+
+Diagnóstico, nesta ordem:
+
+1. **Servidor** — abra a URL da lista com um parâmetro qualquer, para furar o cache, e confira o `appCount`:
+   ```
+   https://raw.githubusercontent.com/eduardoludgero/FlowLAB-OS/main/hub/apps/0.8.0/list-esp32p4-1.json?cachebust=<commit>
+   ```
+   Também vale conferir que `<id>.json`, `<id>-<code>.app` e os dois ícones respondem 200.
+
+2. **Aparelho** — force o refresh e veja o que ele pensa do app:
+   ```
+   apphub refresh
+   apphub search <id>
+   apphub info <id>
+   ```
+   O `info` mostra a versão do catálogo e `compatible: true/false`.
+
+3. **Se `compatible: false`**, o problema é metadado do `<id>.json`, não cache: `targetPlatforms` (tem que conter
+   `esp32p4`), `targetSdk` (comparado **sem** o sufixo `-dev`), `requiresRam` (`0` = sem exigência) e
+   `requiresDeviceId` (vazio = qualquer aparelho).
+
+O que o firmware faz, para não confundir com cache do GitHub (módulo `app-hub-module`):
+
+- A URL da página é `<base>/<versão>/list-<plataforma>-<página>.json` — hoje `.../0.8.0/list-esp32p4-1.json`.
+- O catálogo fica no diretório de dados do serviço e continua disponível offline depois do primeiro refresh.
+- Refresh que falha mantém o catálogo anterior.
+- Com mais de um repositório cadastrado, vale o app do primeiro repositório da lista.
 
 ## Checklist
 
@@ -154,7 +190,8 @@ Calculator, uma conta com `=`), porque é ali que o bitmanip aparecia.
 | 7 | `<id>.json` bate com o pacote | `tar -xOf ... manifest.properties` |
 | 8 | Lista com `version` novo | `list-esp32p4-1.json` |
 | 9 | Push em `main` | `git log origin/main -1` |
-| 10 | Instalação no aparelho | FlowApp Hub no P4 |
+| 10 | Refresh no aparelho | `apphub refresh` (reabrir a tela não baixa o catálogo) |
+| 11 | Instalação no aparelho | FlowApp Hub no P4 |
 
 ## Alternativa: usar o AppPublisher
 
@@ -179,7 +216,8 @@ repositório Git, porque grava o commit de origem).
 - **SDK reinstalada** (`tt update-sdk`): volta a compilar com bitmanip e o app reinicia na placa — confira o passo 3
   sempre.
 - **Manifesto mudou, pacote não**: o `.app` guarda uma cópia do manifesto; recompile depois de mexer nele.
-- **Versão que não aparece**: quase sempre `version.code` igual ao publicado, ou `file` do `<id>.json` diferente do
-  nome real do `.app`.
+- **Versão que não aparece**: quase sempre `version.code` igual ao publicado, `file` do `<id>.json` diferente do
+  nome real do `.app`, ou o catálogo do aparelho sem refresh — inclusive para app novo, que não aparece só por ter
+  sido publicado. O `apphub info <id>` diz qual dos casos é.
 - **Descrição do app**: o catálogo tem **uma** descrição (`description`/`description.short` do manifesto), sem
   variantes por idioma; todas estão em pt-BR. As traduções em `translations/*.po` valem só para textos dentro do app.
