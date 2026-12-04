@@ -64,6 +64,53 @@ def manifest_of(app):
     return read_properties(path)
 
 
+# Bloco que fixa a revisão do chip no sdkconfig de app. A placa P4 "eco2" (rev < 3)
+# NÃO decodifica bitmanip (Zba); sem isto o IDF 6.1 assume rev >= 3.01 e compila com
+# -march=rv32imafcb_... (bitmanip), que trava o app com "Illegal instruction" no boot.
+ISA_FIX_BLOCK = (
+    "\n"
+    "# Chip revision: P4 'eco2' (rev < 3) does NOT decode bitmanip (Zba).\n"
+    "# Fix the revision so the app is compiled without -march=rv32imafcb_... .\n"
+    "CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y\n"
+    "# CONFIG_ESP32P4_REV_MIN_0 is not set\n"
+    "# CONFIG_ESP32P4_REV_MIN_1 is not set\n"
+    "CONFIG_ESP32P4_REV_MIN_100=y\n"
+    "CONFIG_ESP32P4_REV_MIN_FULL=100\n"
+    "CONFIG_ESP_REV_MIN_FULL=100\n"
+)
+
+
+def ensure_isa_fix(app):
+    """Garante que o SDK compile o app SEM bitmanip (placa P4 eco2, rev < 3).
+
+    Edita ~/.flowlab/sdk/<sdk>/platform-<platform>/FlowLABSDK/sdkconfig.app.<platform>
+    (o `tt app build` copia esse arquivo para o sdkconfig do app a cada build, então
+    editar o sdkconfig do app não adianta). Sobrevive a `tt update-sdk`, que reinstala
+    a SDK e apaga o patch.
+    """
+    manifest = manifest_of(app)
+    if manifest is None:
+        return
+    sdk = manifest.get("target.sdk", "0.8.0-dev")
+    platforms = [p.strip() for p in manifest.get("target.platforms", "esp32p4").split(",") if p.strip()]
+    for platform in platforms:
+        sdkconfig = os.path.join(
+            os.path.expanduser("~"), ".flowlab", "sdk", sdk,
+            f"platform-{platform}", "FlowLABSDK", f"sdkconfig.app.{platform}",
+        )
+        if not os.path.isfile(sdkconfig):
+            print(f"[isa] SDK ainda não baixada ({sdkconfig}); rode o build uma vez e depois de novo para aplicar o fix.")
+            continue
+        with open(sdkconfig, encoding="utf-8") as f:
+            content = f.read()
+        if "CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y" in content:
+            print(f"[isa] ok: revisão < 3 já fixada em {sdkconfig}")
+            continue
+        with open(sdkconfig, "a", encoding="utf-8") as f:
+            f.write(ISA_FIX_BLOCK)
+        print(f"[isa] fix aplicado (rev < 3) em: {sdkconfig}")
+
+
 # ── Build ─────────────────────────────────────────────────────────────────────
 def build(app, arch=DEFAULT_ARCH):
     """Compila o app. Retorna o código de saída (0 = sucesso)."""
@@ -74,6 +121,9 @@ def build(app, arch=DEFAULT_ARCH):
     if not os.path.isfile(IDF_PROFILE):
         print(f"[build] perfil do ESP-IDF não encontrado: {IDF_PROFILE}", file=sys.stderr)
         return 1
+
+    # Placa P4 eco2 (rev < 3): garante que o app compile sem bitmanip.
+    ensure_isa_fix(app)
 
     # Mesma receita do EXECUTION_LOG.md: ativar o IDF, pôr o g++ host no PATH e
     # chamar o tt.py (que baixa/prepara o SDK 0.8.0-dev na 1ª execução).
