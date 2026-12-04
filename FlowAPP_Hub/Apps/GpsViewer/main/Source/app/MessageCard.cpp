@@ -100,11 +100,11 @@ bool MessageCard::update(SourceStatus status, const char* dataDirectory) {
     switch (status) {
         case SourceStatus::NoReceiver:
             title = tr("No GPS receiver");
-            snprintf(help, sizeof(help), tr("Set one up in Tactility's GPS settings."));
+            snprintf(help, sizeof(help), tr("Set one up in FlowLAB's GPS settings."));
             break;
         case SourceStatus::LocationOff:
             title = tr("Location is off");
-            snprintf(help, sizeof(help), tr("Turn it on in Tactility's location settings."));
+            snprintf(help, sizeof(help), tr("Turn it on in FlowLAB's location settings."));
             break;
         case SourceStatus::ReceiverStarting:
             title = tr("Starting GPS receiver...");

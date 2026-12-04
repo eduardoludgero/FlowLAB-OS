@@ -1,7 +1,7 @@
 {
   "page": 1,
   "pageCount": 1,
-  "appCount": 4,
+  "appCount": 10,
   "apps": [
     {
       "id": "flowlab.calculator",
@@ -26,6 +26,42 @@
       "name": "Screensaver",
       "version": 4,
       "description": "Protetor de tela e timeout"
+    },
+    {
+      "id": "flowlab.midicontroller",
+      "name": "Midi Controller",
+      "version": 11,
+      "description": "Controlador MIDI"
+    },
+    {
+      "id": "flowlab.airmouse",
+      "name": "Air Mouse",
+      "version": 13,
+      "description": "Mouse Bluetooth por inclinação"
+    },
+    {
+      "id": "flowlab.mediakeys",
+      "name": "Media Keys",
+      "version": 28,
+      "description": "Teclas de mídia Bluetooth"
+    },
+    {
+      "id": "flowlab.maps",
+      "name": "Maps",
+      "version": 14,
+      "description": "Mapas vetoriais offline"
+    },
+    {
+      "id": "flowlab.webserver",
+      "name": "Web Server",
+      "version": 12,
+      "description": "Painel web e arquivos"
+    },
+    {
+      "id": "flowlab.gpsviewer",
+      "name": "GPS Viewer",
+      "version": 7,
+      "description": "Status GNSS e mapa do céu"
     }
   ]
 }

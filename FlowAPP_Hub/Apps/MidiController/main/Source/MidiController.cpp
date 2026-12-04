@@ -25,7 +25,7 @@ static constexpr auto* SETTINGS_FILE   = "settings.properties";
 static constexpr auto* PREF_TRANSPORT  = "transport"; // 0 = BLE, 1 = USB
 // BLE advertised name. It is also the default BLE identity, whose hash selects the address and
 // bond slot, so it must stay stable across releases or hosts have to pair again.
-static constexpr auto* BLE_DEVICE_NAME = "Tactility MIDI";
+static constexpr auto* BLE_DEVICE_NAME = "FlowLAB MIDI";
 
 MidiController* MidiController::s_instance = nullptr;
 
@@ -139,7 +139,7 @@ void MidiController::startUsbMidi() {
         failTransportStart();
         return;
     }
-    usb_midi_device_set_name(dev, "Tactility MIDI");
+    usb_midi_device_set_name(dev, "FlowLAB MIDI");
     error_t err = usb_midi_device_start(dev);
     device_put(dev);
     if (err != ERROR_NONE) {

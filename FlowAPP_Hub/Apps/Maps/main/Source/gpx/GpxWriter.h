@@ -12,7 +12,7 @@ namespace maps {
 void formatGpxTime(int64_t seconds, char* out, size_t size);
 /** XML-escapes text (& < > " ') into out, cut to fit, always NUL-terminated. */
 void escapeXml(const char* text, char* out, size_t size);
-/** The opening of a GPX 1.1 file up to and including <gpx ...> with creator="TactilityMaps <version>". */
+/** The opening of a GPX 1.1 file up to and including <gpx ...> with creator="FlowLABMaps <version>". */
 int gpxHeader(char* out, size_t size, const char* version);
 /** "</gpx>\n" */
 int gpxFooter(char* out, size_t size);

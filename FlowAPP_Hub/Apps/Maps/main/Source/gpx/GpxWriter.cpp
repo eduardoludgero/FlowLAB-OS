@@ -180,7 +180,7 @@ int gpxHeader(char* out, size_t size, const char* version) {
     escapeXml(version, escaped, sizeof(escaped));
     builder.add("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
     builder.addf(
-        "<gpx version=\"1.1\" creator=\"TactilityMaps %s\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n",
+        "<gpx version=\"1.1\" creator=\"FlowLABMaps %s\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n",
         escaped);
     return builder.result();
 }

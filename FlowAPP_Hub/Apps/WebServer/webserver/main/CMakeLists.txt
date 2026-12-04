@@ -5,6 +5,8 @@ set(L10N_DIR ../../../../Libraries/AppLocalisation)
 
 tactility_component_register(
     SRCS ${SOURCE_FILES} ${L10N_DIR}/Source/AppLocalisation.c
-    INCLUDE_DIRS ../../common ${L10N_DIR}/Include $ENV{FLOWLAB_SDK_PATH}/Modules/localisation-module/include
+# Absolute SDK paths are not listed here: REQUIRES exports those includes, and a Windows path
+# with a space ("Eduardo Ludgero") breaks cmake_parse_arguments() inside the macro.
+    INCLUDE_DIRS ../../common ${L10N_DIR}/Include
     REQUIRES lvgl-module wifi-module localisation-module
 )

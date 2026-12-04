@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tactility Dashboard</title>
+    <title>FlowLAB Dashboard</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -442,7 +442,7 @@
     <div class="container">
         <header>
             <div class="header-left">
-                <h1>Tactility Dashboard</h1>
+                <h1>FlowLAB Dashboard</h1>
                 <p class="subtitle" id="version">Loading...</p>
             </div>
             <div class="header-controls">
@@ -522,7 +522,7 @@
         </div>
 
         <footer>
-            Tactility WebServer
+            FlowLAB WebServer
         </footer>
     </div>
 
@@ -620,7 +620,7 @@ function renderDashboard(data) {
     const sdUsed = sdcard.mounted ? (sdcard.total - sdcard.free) : 0;
     const sdPercent = sdcard.mounted && sdcard.total > 0 ? (sdUsed / sdcard.total) * 100 : 0;
 
-    versionEl.textContent = `Tactility v${data.firmware.version} | ESP-IDF v${data.firmware.idf_version}`;
+    versionEl.textContent = `FlowLAB v${data.firmware.version} | ESP-IDF v${data.firmware.idf_version}`;
 
     // Build features HTML
     const featuresHtml = data.chip.features && data.chip.features.length > 0

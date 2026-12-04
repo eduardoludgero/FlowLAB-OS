@@ -19,7 +19,7 @@
 namespace {
 
 const char* TAG = "AirMouse";
-const char* DEVICE_NAME = "Tactility Air Mouse";
+const char* DEVICE_NAME = "FlowLAB Air Mouse";
 
 /** Must match manifest.properties' app.id */
 constexpr const char* APP_ID = "flowlab.airmouse";

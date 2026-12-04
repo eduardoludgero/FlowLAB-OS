@@ -1,0 +1,15 @@
+{
+  "appId": "flowlab.webserver",
+  "appVersionName": "0.11.1",
+  "appVersionCode": 12,
+  "appName": "Web Server",
+  "appDescription": "Painel web para o aparelho, com navegador de arquivos, gerenciador de apps e informações de Wi-Fi e do sistema.\\n\\nO servidor roda na rede Wi-Fi à qual o aparelho está conectado, ou o aparelho vira um ponto de acesso Wi-Fi e serve em http://192.168.4.1. O app de ajustes liga e desliga o servidor, mostra o endereço e define a autenticação.",
+  "shortDescription": "Painel web e arquivos",
+  "targetSdk": "0.8.0-dev",
+  "targetPlatforms": [
+    "esp32p4"
+  ],
+  "requiresDeviceId": [],
+  "requiresRam": 0,
+  "file": "flowlab.webserver-12.app"
+}

@@ -46,7 +46,7 @@ const char* PositionTracker::unavailableMessage() const {
     if (currentState == PositionState::Off) {
         return "Location is off. Menu, Location turns it on.";
     }
-    return "No position yet. Check Location in Tactility's Settings.";
+    return "No position yet. Check Location in FlowLAB's Settings.";
 }
 
 } // namespace maps

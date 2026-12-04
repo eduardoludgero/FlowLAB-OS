@@ -51,9 +51,9 @@ constexpr char ABOUT_HEADING_LINE = '\x01';
 const char* const ABOUT_SCROLL_HINT = "W/S or drag to scroll. Esc, Backspace, < or a swipe to the right go back.";
 
 const char* const ABOUT_PARAGRAPHS[] = {
-    "#Tactility Maps " APP_VERSION,
+    "#FlowLAB Maps " APP_VERSION,
     "Designed by Adam Szilv\xC3\xA1" "si",
-    "Offline vector maps for Tactility.",
+    "Offline vector maps for FlowLAB.",
     "",
     "#Map data and licences",
     "\xC2\xA9 OpenMapTiles \xC2\xA9 OpenStreetMap contributors",

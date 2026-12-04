@@ -13,7 +13,7 @@
 namespace {
 
 const char* TAG = "MediaKeys";
-const char* DEVICE_NAME = "Tactility Media Keys";
+const char* DEVICE_NAME = "FlowLAB Media Keys";
 
 // Button layout: two rows of three media-control buttons
 const char* BTN_MAP[] = {
