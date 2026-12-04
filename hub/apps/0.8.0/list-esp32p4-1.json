@@ -1,13 +1,25 @@
 {
   "page": 1,
   "pageCount": 1,
-  "appCount": 1,
+  "appCount": 3,
   "apps": [
     {
       "id": "flowlab.calculator",
       "name": "Calculator",
       "version": 33,
       "description": "Calculadora simples"
+    },
+    {
+      "id": "flowlab.gpio",
+      "name": "GPIO",
+      "version": 31,
+      "description": "Estado ao vivo dos pinos GPIO"
+    },
+    {
+      "id": "flowlab.screensaver",
+      "name": "Screensaver",
+      "version": 4,
+      "description": "Protetor de tela e timeout"
     }
   ]
 }
