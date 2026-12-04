@@ -5,6 +5,11 @@ set(L10N_DIR ../../../Libraries/AppLocalisation)
 
 tactility_component_register(
     SRCS ${SOURCE_FILES} ${L10N_DIR}/Source/AppLocalisation.c
-    INCLUDE_DIRS $ENV{FLOWLAB_SDK_PATH}/Libraries/FlowLABFreeRtos/Include ${L10N_DIR}/Include $ENV{FLOWLAB_SDK_PATH}/Modules/localisation-module/include
+    INCLUDE_DIRS ${L10N_DIR}/Include
     REQUIRES localisation-module
 )
+
+
+# <sdk>/Libraries nao e diretorio de componente: estes includes vao direto, entre
+# aspas, para nunca passarem por cmake_parse_arguments().
+target_include_directories(${COMPONENT_LIB} PUBLIC "$ENV{FLOWLAB_SDK_PATH}/Libraries/FlowLABFreeRtos/Include")

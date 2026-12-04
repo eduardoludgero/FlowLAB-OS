@@ -493,7 +493,7 @@ void MidiController::sendMidi(uint8_t cmd, uint8_t d1, uint8_t d2) {
 ```
 
 - **USB MIDI** (`MidiController.cpp:135-164`): `usb_midi_device_get()` →
-  `usb_midi_device_set_name(dev, "Tactility MIDI")` → `usb_midi_device_start(dev)`; parada com
+  `usb_midi_device_set_name(dev, "FlowLAB MIDI")` → `usb_midi_device_start(dev)`; parada com
   `usb_midi_device_stop`. Cabeçalhos: `tactility/drivers/usb_midi_device.h` (ver include em
   `MidiController.h:9`). O comentário `"slot busy?"` indica que só uma classe pode segurar o slot
   USB de cada vez.
