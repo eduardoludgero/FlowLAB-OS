@@ -24,6 +24,7 @@ criação do app **CelulaCarga** (célula de carga / balança).
 | 09 | [hardware_entrada_e_drivers](09_hardware_entrada_e_drivers.md) | Hardware e drivers | GPIO, I2C, SPI, teclado, M5 units, padrões de driver |
 | 10 | [catalogo_de_aplicativos](10_catalogo_de_aplicativos.md) | Catálogo de apps | inventário dos 31 apps + bibliotecas, com relevância para o CelulaCarga |
 | 11 | [guia_desenvolvimento_celulacarga](11_guia_desenvolvimento_celulacarga.md) | **Síntese (roteiro)** | passo a passo para construir o app CelulaCarga |
+| 12 | [build_e_publicacao](12_build_e_publicacao.md) | **Runbook de build** | compilar e publicar em outra máquina: o que trocar, validações, erros conhecidos |
 
 ## Visão geral em 30 segundos
 
@@ -44,3 +45,5 @@ criação do app **CelulaCarga** (célula de carga / balança).
    mais próximo de cada necessidade.
 3. Aprofunde cada tema nos documentos `01`–`09`, todos com referências a arquivos e trechos de
    código reais, e uma seção final de **recomendações específicas para o CelulaCarga**.
+4. Para **compilar e publicar** — inclusive ao trocar de máquina — use o
+   [runbook de build e publicação](12_build_e_publicacao.md).
