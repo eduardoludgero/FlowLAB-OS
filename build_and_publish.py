@@ -41,20 +41,46 @@ APPS = os.path.join(FLOWAPP_HUB, "Apps")
 TT_PY = os.path.join(FLOWAPP_HUB, "tt.py")
 HUB = os.path.join(WORKSPACE, "hub")
 SYMBOL_CHECK = os.path.join(FLOWAPP_HUB, "Scripts", "check-app-symbols.py")
+LOCAL_ENV = os.path.join(FLOWAPP_HUB, "env.local.cmd")
 
 DEFAULT_ARCH = "esp32p4"
 
-# Checkout do firmware (FlowLAB-OS). Usado só para conferir se o app referencia algum símbolo que
-# o firmware não exporta — um app assim compila, empacota e "publica", mas o ELF loader recusa em
-# tempo de execução ("Can't find <symbol>"). Aponte para outro checkout com FLOWLAB_FIRMWARE_PATH.
+
+# ── Configuracao da maquina ───────────────────────────────────────────────────
+def load_local_env(path=LOCAL_ENV):
+    """Aplica as variaveis de env.local.cmd (nao versionado) no processo.
+
+    O arquivo usa a sintaxe do cmd — `set "NOME=VALOR"` — para que build.cmd, build.ps1 e
+    este script compartilhem a mesma configuracao de maquina. Devolve True quando leu algo.
+    """
+    if not os.path.isfile(path):
+        print(f"[env] {os.path.basename(path)} nao encontrado; usando os padroes desta maquina.")
+        return False
+    pattern = re.compile(r'^\s*set\s+"([^=]+)=(.*)"\s*$', re.IGNORECASE)
+    found = False
+    with open(path, encoding="utf-8", errors="replace") as file:
+        for line in file:
+            match = pattern.match(line)
+            if match:
+                os.environ[match.group(1).strip()] = match.group(2)
+                found = True
+    return found
+
+
+load_local_env()
+
+# Checkout do firmware (FlowLAB-OS). Usado so para conferir se o app referencia algum simbolo que
+# o firmware nao exporta — um app assim compila, empacota e "publica", mas o ELF loader recusa em
+# tempo de execucao ("Can't find <symbol>").
 FIRMWARE = os.environ.get("FLOWLAB_FIRMWARE_PATH", r"C:\Users\Eduardo Ludgero\FlowLAB OS\Tactility")
 
-# ESP-IDF v6.1.1 (o SDK 0.8.0-dev exige a série 6.1.x; 6.0.3/5.5 não funcionam).
-IDF_PROFILE = r"C:\Espressif\tools\Microsoft.v6.1.1.PowerShell_profile.ps1"
-# g++ do host, necessário para a ferramenta de fontes do SDK no Windows.
-# (MinGW em caminho sem espaços: o linker do MinGW corta o caminho no primeiro
-# espaço e falha com "file format not recognized".)
-GCC_BIN = r"C:\Users\Public\mingw64\bin"
+# ESP-IDF 6.1.x (o SDK 0.8.0-dev exige a serie 6.1.x; 6.0.3/5.5 nao funcionam).
+IDF_PROFILE = os.environ.get(
+    "IDF_PROFILE", r"C:\Espressif\tools\Microsoft.v6.1.1.PowerShell_profile.ps1")
+# g++ do host, necessario para a ferramenta de fontes do SDK no Windows.
+# (MinGW em caminho sem espacos: o linker do MinGW corta o caminho no primeiro
+# espaco e falha com "file format not recognized".)
+GCC_BIN = os.environ.get("GCC_BIN", os.environ.get("HOST_GCC_BIN", r"C:\Users\Public\mingw64\bin"))
 
 
 # ── Utilidades ────────────────────────────────────────────────────────────────

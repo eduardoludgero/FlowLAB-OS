@@ -14,7 +14,10 @@ sdkconfig.old
 .gitpod.yml
 
 .tactility/
+.flowlab/
 
 dependencies.lock
 
 __pycache__
+
+env.local.cmd

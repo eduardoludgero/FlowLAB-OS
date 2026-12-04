@@ -95,36 +95,58 @@ SDK válido (ou o SDK padrão em `~/.flowlab`).
 Este é o ponto que mais quebra ao migrar. São **cinco** lugares, e todos são caminho absoluto
 de máquina.
 
-### 4.1 `build_and_publish.py` (raiz do workspace)
+### 4.1 Um único arquivo: `FlowAPP_Hub\env.local.cmd`
 
-| Constante | Valor nesta máquina | Como descobrir na nova |
-|---|---|---|
-| `IDF_PROFILE` | `C:\Espressif\tools\Microsoft.v6.1.1.PowerShell_profile.ps1` | `Get-ChildItem C:\Espressif\tools -Filter '*PowerShell_profile*'` |
-| `GCC_BIN` | `C:\Users\Public\mingw64\bin` | `(Get-Command g++).Source` e conferir que o caminho **não tem espaço** |
-| `FIRMWARE` | `C:\Users\Eduardo Ludgero\FlowLAB OS\Tactility` | onde está o checkout do FlowLAB-OS (tem `FlowLABKernel/` dentro) |
-
-`FIRMWARE` também pode vir da variável de ambiente `FLOWLAB_FIRMWARE_PATH`, sem editar o
-arquivo:
+Toda a configuração de máquina vive em **um arquivo não versionado**, lido pelos três caminhos
+de build (`build.cmd`, `build.ps1` e `build_and_publish.py`). Não se edita código para trocar
+de máquina:
 
 ```powershell
-$env:FLOWLAB_FIRMWARE_PATH = "D:\FlowLAB-OS"
+cd "C:\Users\Eduardo Ludgero\FlowLAB OS Configs\FlowLAB-OS\FlowAPP_Hub"
+Copy-Item env.local.example.cmd env.local.cmd   # só na primeira vez, em cada máquina
+notepad env.local.cmd                           # ajuste os caminhos
 ```
 
-Se esse caminho não existir, o `publish` **avisa e segue** sem a checagem de símbolos — não
-trava, mas você perde a rede de proteção.
+O arquivo usa sintaxe de `cmd` (`set "NOME=VALOR"`), e é por isso que serve aos três:
 
-### 4.2 `FlowAPP_Hub\build.cmd`
+| Variável | Para que serve | Valor nesta máquina |
+|---|---|---|
+| `IDF_PATH` | pasta do esp-idf (tem `export.bat`) | `C:\esp\v6.1.1\esp-idf` |
+| `IDF_PROFILE` | perfil PowerShell do IDF | `C:\Espressif\tools\Microsoft.v6.1.1.PowerShell_profile.ps1` |
+| `IDF_TOOLS_PATH` | pasta que **contém** `tools/` e `dist/` | `C:\Espressif` |
+| `IDF_PYTHON_ENV_PATH` | venv Python do IDF | `C:\Espressif\tools\python\v6.1.1\venv` |
+| `ESP_ROM_ELF_DIR` | ROM ELFs | `C:\Espressif\tools\esp-rom-elfs\20260528` |
+| `OPENOCD_SCRIPTS` | scripts do OpenOCD | `C:\Espressif\tools\openocd-esp32\...\scripts` |
+| `HOST_GCC_BIN` | g++ **sem espaço** no caminho | `C:\Users\Public\mingw64\bin` |
+| `FLOWLAB_FIRMWARE_PATH` | checkout do firmware (checagem de símbolos) | `C:\Users\Eduardo Ludgero\FlowLAB OS\Tactility` |
+| `FLOWLAB_SDK_PATH` | SDK local, opcional | *(comentado)* |
+| `TT_CDN` | base do catálogo, opcional | *(comentado)* |
 
-| Variável | Valor nesta máquina |
-|---|---|
-| `IDF_PATH` | `C:\esp\v6.1.1\esp-idf` |
-| `IDF_TOOLS_PATH` | `C:\Espressif` |
-| `IDF_PYTHON_ENV_PATH` | `C:\Espressif\tools\python\v6.1.1\venv` |
-| `ESP_ROM_ELF_DIR` | `C:\Espressif\tools\esp-rom-elfs\20260528` |
-| `OPENOCD_SCRIPTS` | `C:\Espressif\tools\openocd-esp32\v0.12.0-esp32-20260831\openocd-esp32\share\openocd\scripts` |
+Como descobrir cada valor na máquina nova:
 
-Detalhe que já custou tempo: `IDF_TOOLS_PATH` é a pasta que **contém** `tools/` e `dist/`
-(ou seja, `C:\Espressif`), não `C:\Espressif\tools`. Errado, todo tool aparece "not installed".
+```powershell
+Get-ChildItem C:\Espressif\tools -Filter '*PowerShell_profile*'   # IDF_PROFILE
+(Get-Command g++).Source                                          # HOST_GCC_BIN
+Get-ChildItem C:\esp -Directory                                   # IDF_PATH (v6.1.x)
+Get-ChildItem C:\Espressif                                       # IDF_TOOLS_PATH
+Test-Path "D:\FlowLAB-OS\FlowLABKernel\source\module.cpp"         # FLOWLAB_FIRMWARE_PATH
+```
+
+Sem o `env.local.cmd`, os scripts usam os padrões da máquina original e **avisam** no console.
+Funciona aqui, mas não em outra instalação.
+
+> `IDF_TOOLS_PATH` é a pasta que **contém** `tools/` e `dist/` (ou seja, `C:\Espressif`), não
+> `C:\Espressif\tools`. Errado, toda ferramenta aparece como "not installed".
+
+> O arquivo é `cmd`, então: **mantenha ASCII** e **não use `)` nos comentários** quando o
+> conteúdo for chamado dentro de um bloco `( ... )` — o parêntese fecha o bloco e o cmd passa a
+> executar o resto do arquivo como comando.
+
+### 4.2 `build.ps1` e ativação do IDF
+
+O `build.ps1` ativa o IDF quando `idf.py` **não responde** — não basta o `IDF_PATH` existir, ele
+já vem do `env.local.cmd` e o `PATH` continuaria sem as ferramentas. Se aparecer
+`'idf.py' não é reconhecido`, a ativação foi pulada por engano.
 
 ### 4.3 Caminho do projeto
 
@@ -242,6 +264,9 @@ aparelho é `ELF: Can't find common <símbolo>` seguido de `Failed to load app: 
 | `... .ps1 não está assinado digitalmente` | execution policy | `pwsh -ExecutionPolicy Bypass -File ...` (no `pwsh`, não no `powershell.exe`) |
 | app não aparece no hub | catálogo em cache no aparelho, ou `version.code` não subiu | `apphub refresh`, `apphub info <id>`; conferir `version.code` e o `file` do JSON |
 | `Activating ESP-IDF` falha / tools "not installed" | `IDF_TOOLS_PATH` errado | deve ser `C:\Espressif` (contém `tools/`), não `C:\Espressif\tools` |
+| `[build.cmd] env.local.cmd nao encontrado` | arquivo de configuração ausente | copiar `env.local.example.cmd` para `env.local.cmd` e ajustar |
+| `'idf.py' não é reconhecido` no `build.ps1` | ativação do IDF pulada | o script ativa quando `idf.py` não responde; se persistir, conferir `IDF_PROFILE` no `env.local.cmd` |
+| `tt: using SDK --help` ou versão estranha de SDK | `tt.py sdk <valor>` grava a versão em `.flowlab\sdk_version` | apagar `FlowAPP_Hub\.flowlab\sdk_version` (a versão volta a vir do `manifest.properties`) |
 | build ok mas `populate` não acha o `.app` | build de outra arch, ou build não rodou | o pacote fica em `Apps\<App>\build\flowlab.<app>.app`; conferir |
 
 ---
@@ -251,12 +276,11 @@ aparelho é `ELF: Can't find common <símbolo>` seguido de `Failed to load app: 
 1. ESP-IDF 6.1.x instalado; `export.bat` funciona.
 2. MinGW g++ em caminho **sem espaço** (`g++ --version` responde).
 3. Python no `PATH` (`python --version`).
-4. `build_and_publish.py`: `IDF_PROFILE`, `GCC_BIN`, `FIRMWARE` ajustados.
-5. `build.cmd`: `IDF_PATH`, `IDF_TOOLS_PATH`, `IDF_PYTHON_ENV_PATH`, `ESP_ROM_ELF_DIR`, `OPENOCD_SCRIPTS` ajustados.
-6. `python build_and_publish.py build Calculator esp32p4` → `✅ Building package`.
-7. `python build_and_publish.py check Calculator` → `Missing : 0`.
-8. `pwsh -File FlowAPP_Hub\Scripts\check-elf-isa.ps1 -Elf <elf>` → `bitmanip (Zba) words : 0`.
-9. Primeira publicação: `python build_and_publish.py publish Calculator esp32p4` e conferir o JSON no catálogo.
+4. `Copy-Item FlowAPP_Hub\env.local.example.cmd FlowAPP_Hub\env.local.cmd` e ajustar os caminhos (§4.1).
+5. `cd FlowAPP_Hub; .\build.cmd Calculator esp32p4` → `✅ Building package`.
+6. `python build_and_publish.py check Calculator` → `Missing : 0`.
+7. `pwsh -File FlowAPP_Hub\Scripts\check-elf-isa.ps1 -Elf <elf>` → `bitmanip (Zba) words : 0`.
+8. Primeira publicação: `python build_and_publish.py publish Calculator esp32p4` e conferir o JSON no catálogo.
 
 ---
 
