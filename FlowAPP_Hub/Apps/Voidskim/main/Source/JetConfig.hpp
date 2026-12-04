@@ -288,7 +288,7 @@
 // Define ESP32 only when building for an Espressif target. Detected via
 // ESP_PLATFORM (injected by the ESP-IDF CMake toolchain) so desktop builds
 // never pull in esp_attr.h / IRAM_ATTR / FreeRTOS headers.
-// Voidskim: ESP32 is deliberately NOT defined. Tactility apps are ELF-loaded, and Jet's ESP32
+// Voidskim: ESP32 is deliberately NOT defined. FlowLAB apps are ELF-loaded, and Jet's ESP32
 // mode places hot functions in IRAM (IRAM_ATTR), which the app loader doesn't provide.
 // Without it Jet builds its portable C++ paths.
 

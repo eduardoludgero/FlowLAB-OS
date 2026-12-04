@@ -276,7 +276,7 @@ bool takeExit(struct AppEventSubscription& subscription, AnyInput& input) {
  * `MALLOC_CAP_DMA` on ESP32-P4 even though the SPI DMA engine can read from it (with
  * `SPI_TRANS_DMA_USE_PSRAM`, which the ILI9341 driver sets). Requiring internal RAM for a
  * 320x240 frame (153.6 KB) would waste most of it, so this sink asks for PSRAM first and lets
- * Tactility fall back to any suitable memory when there is none.
+ * FlowLAB fall back to any suitable memory when there is none.
  */
 class ExternalFirstDisplaySink : public gfx::DisplaySink {
 public:

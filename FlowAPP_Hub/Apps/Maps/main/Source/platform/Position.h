@@ -28,7 +28,7 @@ enum class PositionRead : uint8_t {
 };
 
 /**
- * Where the position comes from. On the device this is Tactility's location module and nothing else,
+ * Where the position comes from. On the device this is FlowLAB's location module and nothing else,
  * on the PC a fake that tests feed with fixes. The app only reads, it never changes location settings.
  */
 class PositionSource {

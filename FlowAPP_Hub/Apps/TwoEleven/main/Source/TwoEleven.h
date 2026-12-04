@@ -1,6 +1,6 @@
 /**
  * @file TwoEleven.h
- * @brief 2048 game app for Tactility
+ * @brief 2048 game app for FlowLAB
  */
 #pragma once
 

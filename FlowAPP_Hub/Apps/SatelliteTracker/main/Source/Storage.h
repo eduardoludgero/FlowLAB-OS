@@ -22,7 +22,7 @@ struct Settings {
     bool tracksForAll = false;
     bool autoSelectPass = true;
     bool hideToolbar = false;
-    /** Follow Tactility's location service (GPS or network) when it has a fix. */
+    /** Follow FlowLAB's location service (GPS or network) when it has a fix. */
     bool useDeviceLocation = true;
     /** Last device location, used at the start until the location service has a fix, so the passes do not change then. */
     bool lastDeviceSet = false;

@@ -8,7 +8,7 @@
 
 namespace maps {
 
-/** Key code points, the same values as Tactility's CodePoint (tactility/drivers/keyboard.h). */
+/** Key code points, the same values as FlowLAB's CodePoint (tactility/drivers/keyboard.h). */
 namespace keys {
 constexpr uint32_t ENTER = 10;
 constexpr uint32_t ESCAPE = 0x1B;

@@ -6,7 +6,7 @@
 namespace gfx {
 
 /**
- * A Sink that presents to a Tactility display Device with display_draw_bitmap().
+ * A Sink that presents to a FlowLAB display Device with display_draw_bitmap().
  *
  * This is the generic full-frame path: it presents whole rows, so it works with every display
  * colour format, including monochrome. For flip/full-frame/banded policy and hardware

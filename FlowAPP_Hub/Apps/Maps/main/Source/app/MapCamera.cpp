@@ -239,7 +239,7 @@ void MapView::updateSmooth(uint32_t now) {
 
 void MapView::startFollowing() {
     if (!position.hasFix()) {
-        // Location is the user's to switch on, in the menu or in Tactility's settings
+        // Location is the user's to switch on, in the menu or in FlowLAB's settings
         following = false;
         showToast(position.unavailableMessage());
         return;

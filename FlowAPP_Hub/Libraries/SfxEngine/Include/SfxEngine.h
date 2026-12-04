@@ -1,6 +1,6 @@
 /**
  * @file SfxEngine.h
- * @brief Lightweight SFX-only audio engine for ESP32/Tactility apps (~1.5KB RAM)
+ * @brief Lightweight SFX-only audio engine for ESP32/FlowLAB apps (~1.5KB RAM)
  *
  * A stripped-down version of SoundEngine focused on sound effects only.
  * No background music, no advanced synthesis (FM, filters, pluck, delay).

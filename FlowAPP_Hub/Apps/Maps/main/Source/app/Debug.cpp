@@ -173,7 +173,7 @@ DebugScript::Step DebugScript::next(uint32_t now) {
             return step;
         }
         if (strcmp(command, "restart") == 0) {
-            // "restart": the board restarts (a failed app load leaves Tactility with less memory until it does)
+            // "restart": the board restarts (a failed app load leaves FlowLAB with less memory until it does)
             step.action = Action::Restart;
             return step;
         }

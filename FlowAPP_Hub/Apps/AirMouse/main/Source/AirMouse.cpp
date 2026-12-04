@@ -293,7 +293,7 @@ void onMotionTimer(lv_timer_t* t) {
 
 // ── Toolbar callbacks ─────────────────────────────────────────────────────────
 
-// Toolbar action callbacks: the Tactility toolbar registers these for
+// Toolbar action callbacks: the FlowLAB toolbar registers these for
 // LV_EVENT_SHORT_CLICKED, so they must not filter on the event code.
 void onSettingsClicked(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));

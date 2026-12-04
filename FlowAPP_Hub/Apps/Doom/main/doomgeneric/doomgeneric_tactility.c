@@ -8,7 +8,7 @@ extern void doom_draw_frame(const uint32_t *buffer);
 extern int doom_get_key(int* pressed, unsigned char* key);
 
 void DG_Init() {
-    // Initialization of hardware is done by the Tactility app before the doom loop starts
+    // Initialization of hardware is done by the FlowLAB app before the doom loop starts
 }
 
 void DG_DrawFrame() {

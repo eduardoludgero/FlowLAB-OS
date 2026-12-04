@@ -23,7 +23,7 @@ namespace maps {
  * Rows come in pages: setRows gives the first page, the sheet raises WantMore when the selection or the scroll position
  * nears the end of a list that has more, and the caller answers with appendRows. At most MAX_ROWS rows are kept.
  *
- * Keys: typing edits the field (UTF-8, code points as Tactility sends them), Backspace deletes, Backspace on an empty
+ * Keys: typing edits the field (UTF-8, code points as FlowLAB sends them), Backspace deletes, Backspace on an empty
  * field closes (in the category list: back), Esc closes (in the category list: back), Enter opens the selected row,
  * Up/Down (the trackball) and focus keys move the selection, Tab moves the focus between the field and the list.
  * Touch: a tap on a row opens it, dragging scrolls, a tap on the field asks for the keyboard (FocusField), < closes.

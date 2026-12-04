@@ -67,7 +67,7 @@ static constexpr const char* APP_ID = "flowlab.doom";
 // running the bundled shareware WAD) every config and savegame write silently
 // failed.
 //
-// 128 bytes because the user data path is long: everything Tactility owns now
+// 128 bytes because the user data path is long: everything FlowLAB owns now
 // lives under a "tactility" folder, making this
 // "/sdcard/flowlab/user/app/tactility.doom/" (46 chars, ~59 once a
 // savegame filename is appended), or "/data/..." on a device with no SD card.

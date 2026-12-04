@@ -1,6 +1,6 @@
 #pragma once
 
-// Shared between the engine (C) and the Tactility glue (C++), so both agree on the render path.
+// Shared between the engine (C) and the FlowLAB glue (C++), so both agree on the render path.
 
 #ifdef ESP_PLATFORM
 #include <soc/soc_caps.h>

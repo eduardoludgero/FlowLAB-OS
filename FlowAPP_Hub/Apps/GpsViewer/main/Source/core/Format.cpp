@@ -10,7 +10,7 @@ namespace gpsviewer {
 
 namespace {
 
-// llround() is not exported to Tactility apps
+// llround() is not exported to FlowLAB apps
 long long lroundExported(double value) {
     return static_cast<long long>(std::round(value));
 }

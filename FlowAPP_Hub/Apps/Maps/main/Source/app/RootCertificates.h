@@ -6,7 +6,7 @@ namespace maps {
 /**
  * Root certificates for the HTTPS connections to OpenFreeMap, which is served through Cloudflare with
  * certificates from Google Trust Services. Let's Encrypt is included in case the tile host changes CA.
- * Tactility's certificate bundle is not used, because OpenFreeMap sends GTS Root R4 cross-signed by an
+ * FlowLAB's certificate bundle is not used, because OpenFreeMap sends GTS Root R4 cross-signed by an
  * older GlobalSign root, and the bundle only checks the top of the chain it receives.
  */
 constexpr const char ROOT_CERTIFICATES[] =

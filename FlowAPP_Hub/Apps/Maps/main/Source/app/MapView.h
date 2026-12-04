@@ -310,7 +310,7 @@ private:
     void showToast(const char* text);
     /** The position button and G: not following, following north up, following with the direction of travel up. */
     void startFollowing();
-    /** Menu, Location: switches Tactility's location service on or off, the one setting the app changes. */
+    /** Menu, Location: switches FlowLAB's location service on or off, the one setting the app changes. */
     void toggleLocation();
     bool markerScreenPosition(int& x, int& y) const;
     void saveShot(const char* name);
@@ -520,7 +520,7 @@ private:
     BinFontText largeFont;
     /** Label fonts made from the app's assets, with Latin Extended-A (the system fonts stop at Latin-1). */
     BinFontText labelFonts[3];
-    /** The waypoint and place sheet shows names: in the app's label font once it is made (Tactility's UI font stops at Latin-1). */
+    /** The waypoint and place sheet shows names: in the app's label font once it is made (FlowLAB's UI font stops at Latin-1). */
     Font& sheetFont() { return labelFonts[1].isOpen() ? static_cast<Font&>(labelFonts[1]) : overlay.font(); }
     LabelFontMaker fontMaker;
     /** Browsed tiles inside the download frame, for its estimate. */

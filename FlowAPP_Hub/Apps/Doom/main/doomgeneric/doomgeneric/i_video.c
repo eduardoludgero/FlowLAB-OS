@@ -84,7 +84,7 @@ struct color colors[256];
 
 #else  // CMAP256
 
-// Not static: the Tactility renderer (DoomMain.cpp) reads the palette directly.
+// Not static: the FlowLAB renderer (DoomMain.cpp) reads the palette directly.
 struct color colors[256];
 
 
@@ -321,7 +321,7 @@ void I_UpdateNoBlit (void)
 
 void I_FinishUpdate (void)
 {
-    // The Tactility renderer (DoomMain.cpp) reads I_VideoBuffer and the palette
+    // The FlowLAB renderer (DoomMain.cpp) reads I_VideoBuffer and the palette
     // directly: it adds the touch overlay and converts to the panel's format in
     // its own pass, so the RGB565 conversion below is skipped.
     DG_DrawFrame();

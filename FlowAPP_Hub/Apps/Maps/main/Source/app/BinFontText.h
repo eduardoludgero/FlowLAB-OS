@@ -12,7 +12,7 @@ struct PixelBuffer;
 namespace maps {
 
 /**
- * Text in one of Tactility's cached fonts (<data>/cache/fonts), drawn with the binfont-module. As a LabelFont it gives
+ * Text in one of FlowLAB's cached fonts (<data>/cache/fonts), drawn with the binfont-module. As a LabelFont it gives
  * glyph masks for map labels.
  */
 class BinFontText final : public Font, public LabelFont {
@@ -27,7 +27,7 @@ public:
     /** Opens one font file (read whole into PSRAM, so on the I/O task). */
     bool openFile(const char* path);
     /**
-     * Uses the text font Tactility's UI uses (an LvglFontSize), without a copy. Firmware builds with the fonts inside
+     * Uses the text font FlowLAB's UI uses (an LvglFontSize), without a copy. Firmware builds with the fonts inside
      * have no font files on the card, so this comes first. Fails when that font is not a BinFont.
      */
     bool borrow(int lvglFontSize);
@@ -43,13 +43,13 @@ public:
 
 private:
     /**
-     * The text to draw: letters the font has no glyph for (Tactility's UI font covers ASCII and Latin-1, so "Spisska"
+     * The text to draw: letters the font has no glyph for (FlowLAB's UI font covers ASCII and Latin-1, so "Spisska"
      * would lose its s with caron) become their base letter, keeping upper case. The text itself when nothing is missing.
      */
     const char* withFallback(const char* text);
     char fallbackText[256] {};
     BinFont* font = nullptr;
-    /** Borrowed fonts belong to Tactility and are not closed. */
+    /** Borrowed fonts belong to FlowLAB and are not closed. */
     bool owned = false;
     int height = 0;
     int ascentPixels = 0;

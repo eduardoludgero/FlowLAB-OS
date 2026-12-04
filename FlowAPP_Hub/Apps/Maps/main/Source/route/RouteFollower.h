@@ -42,7 +42,7 @@ struct OffRouteTuning {
     float accuracyAddM = 5.0f;
     float minOffM = 15.0f;
     float maxOffM = 60.0f;
-    /** The accuracy of a fix that reports none (Tactility gives HDOP x 5 m when the GPS sends HDOP). */
+    /** The accuracy of a fix that reports none (FlowLAB gives HDOP x 5 m when the GPS sends HDOP). */
     float noAccuracyM = 30.0f;
     float weakAccuracyM = 50.0f;
     uint32_t windowMs = 10000;

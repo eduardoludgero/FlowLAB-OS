@@ -149,7 +149,7 @@ struct Context {
     lv_obj_t* textArea = nullptr;
     bool keyboardBound = false;
 
-    /** Latest fix of Tactility's location service, set on the main task with the LVGL lock held. */
+    /** Latest fix of FlowLAB's location service, set on the main task with the LVGL lock held. */
     bool deviceFixValid = false;
     orbit::Geodetic deviceFix {};
     float deviceAccuracyM = 0.0f;

@@ -1,6 +1,6 @@
 /**
  * @file TwoEleven.cpp
- * @brief 2048 game app implementation for Tactility
+ * @brief 2048 game app implementation for FlowLAB
  */
 #include "TwoEleven.h"
 

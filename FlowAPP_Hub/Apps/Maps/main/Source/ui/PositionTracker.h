@@ -18,7 +18,7 @@ enum class PositionState : uint8_t {
 /** The current position as the map draws it, read from a PositionSource. */
 class PositionTracker {
 public:
-    /** Fixes at least this coarse count as approximate. Tactility reports 3,000 m for approximate fixes. */
+    /** Fixes at least this coarse count as approximate. FlowLAB reports 3,000 m for approximate fixes. */
     static constexpr float APPROXIMATE_ACCURACY_METRES = 1500.0f;
     /** The direction arrow shows only above this speed. */
     static constexpr float MOVING_SPEED = 1.0f;

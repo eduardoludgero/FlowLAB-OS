@@ -8,7 +8,7 @@
 namespace bleep {
 
 /**
- * Plays an AudioSource through the device's audio stream (Tactility), on a task of its own, as
+ * Plays an AudioSource through the device's audio stream (FlowLAB), on a task of its own, as
  * 16-bit stereo at SAMPLE_RATE. Does nothing on devices without audio output.
  */
 class AudioOutput {

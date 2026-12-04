@@ -4,7 +4,7 @@
 #include <location/location.h>
 #else
 
-// Declarations from Tactility's location-module (Modules/location-module/include/location/location.h, Apache-2.0),
+// Declarations from FlowLAB's location-module (Modules/location-module/include/location/location.h, Apache-2.0),
 // used while the app SDK does not ship that header yet. They must match the firmware.
 
 #include <stdbool.h>

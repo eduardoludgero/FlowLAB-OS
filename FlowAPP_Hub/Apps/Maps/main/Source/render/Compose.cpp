@@ -314,7 +314,7 @@ int snapZoom(int zoom, float scale, int maxZoom) {
     if (scale <= 0.0f) {
         return zoom;
     }
-    // The nearest power of two, without log2f, which Tactility does not export to apps
+    // The nearest power of two, without log2f, which FlowLAB does not export to apps
     int steps = 0;
     while (scale >= 1.41421356f) {
         scale *= 0.5f;

@@ -73,7 +73,7 @@ def main(argv):
 
     font = TTFont(source)
     if "fvar" in font:
-        # The generator reads the default glyph outlines only: pin the variable font to the weight Tactility's own text font has (550)
+        # The generator reads the default glyph outlines only: pin the variable font to the weight FlowLAB's own text font has (550)
         font = instancer.instantiateVariableFont(font, {"opsz": 14, "wght": 550}, inplace=False)
     subsetter = subset.Subsetter(options)
     subsetter.populate(unicodes=codepoints)

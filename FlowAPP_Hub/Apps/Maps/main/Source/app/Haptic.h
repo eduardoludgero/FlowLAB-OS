@@ -6,7 +6,7 @@ struct Device;
 namespace maps {
 
 /**
- * The board's vibration motor (Tactility HAPTIC_TYPE, e.g. a DRV2605 on the T-Deck Max or T-LoRa Pager), if it has
+ * The board's vibration motor (FlowLAB HAPTIC_TYPE, e.g. a DRV2605 on the T-Deck Max or T-LoRa Pager), if it has
  * one. Boards without a motor (the T-Deck) do nothing.
  */
 class Haptic {

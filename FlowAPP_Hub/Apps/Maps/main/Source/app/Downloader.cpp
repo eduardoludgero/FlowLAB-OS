@@ -1494,7 +1494,7 @@ bool storeTrailJob(IoTask& io, void* context) {
 }
 
 /**
- * The main public instance. It speaks TLS 1.3 only and has no plain HTTP (checked 15 Nov 2026), while Tactility's
+ * The main public instance. It speaks TLS 1.3 only and has no plain HTTP (checked 15 Nov 2026), while FlowLAB's
  * mbedTLS build leaves TLS 1.3 out (CONFIG_MBEDTLS_SSL_PROTO_TLS1_3 is not set): until the firmware has it, the
  * handshake fails (docs/upstream/mbedtls-tls13.md). The TLS 1.2 instances (kumi.systems, private.coffee) did not
  * answer a region's query within 150 s.

@@ -3,7 +3,7 @@
 // Force-included into Jet's sources (see main/CMakeLists.txt).
 //
 // Jet's ESP32 fast paths place hot code and tables in internal RAM (IRAM_ATTR, DRAM_ATTR). A
-// Tactility app is ELF-loaded, where those placement sections aren't something to rely on, so
+// FlowLAB app is ELF-loaded, where those placement sections aren't something to rely on, so
 // they're made no-ops: everything lands in the app's normal sections. esp_attr.h is included first
 // so its include guard keeps later includes from redefining them.
 

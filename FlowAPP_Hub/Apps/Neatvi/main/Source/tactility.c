@@ -1,6 +1,6 @@
 /*
- * Tactility replacements for neatvi's cmd.c and lsp.c: both start other processes (fork/exec),
- * which Tactility doesn't have. Shell commands (:!, filters, pipes) and LSP support report failure.
+ * FlowLAB replacements for neatvi's cmd.c and lsp.c: both start other processes (fork/exec),
+ * which FlowLAB doesn't have. Shell commands (:!, filters, pipes) and LSP support report failure.
  */
 #include <stddef.h>
 #include "vi.h"

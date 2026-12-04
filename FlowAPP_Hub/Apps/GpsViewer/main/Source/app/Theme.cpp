@@ -38,7 +38,7 @@ Theme makeTheme(bool night) {
         theme.grid = lv_color_hex(0x4A1212);
         return theme;
     }
-    // The theme's own tones (Material 3 neutrals of the Tactility theme), for what the app draws itself
+    // The theme's own tones (Material 3 neutrals of the FlowLAB theme), for what the app draws itself
     LvglThemeSettings settings;
     lvgl_theme_get_settings(&settings);
     const bool dark = settings.is_dark;

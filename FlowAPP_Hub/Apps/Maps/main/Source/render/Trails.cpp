@@ -13,7 +13,7 @@ namespace maps {
 
 namespace {
 
-/** strnlen, which Tactility does not export (host/check_symbols.py). */
+/** strnlen, which FlowLAB does not export (host/check_symbols.py). */
 int boundedLength(const char* text, size_t size) {
     size_t length = 0;
     while (length < size && text[length] != '\0') {

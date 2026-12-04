@@ -475,7 +475,7 @@ void I_Error (char *error, ...)
 
     exit(-1);
 #else
-    // Tactility: return to the app instead of exit(), which would abort the whole device.
+    // FlowLAB: return to the app instead of exit(), which would abort the whole device.
     // Reset so the next run's errors aren't treated as recursive.
     already_quitting = false;
     doomMain_FatalError(msgbuf);
@@ -587,4 +587,3 @@ boolean I_GetMemoryValue(unsigned int offset, void *value, int size)
 
     return false;
 }
-

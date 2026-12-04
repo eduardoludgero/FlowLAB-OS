@@ -26,7 +26,7 @@ struct Canvas {
     void blendPixel(int x, int y, uint16_t color, uint32_t alpha32);
 };
 
-/** Text drawing, from Tactility's fonts on the device and a stand-in on the PC. */
+/** Text drawing, from FlowLAB's fonts on the device and a stand-in on the PC. */
 class Font {
 public:
     virtual ~Font() = default;

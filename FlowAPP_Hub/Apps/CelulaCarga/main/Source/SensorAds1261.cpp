@@ -8,7 +8,7 @@ namespace celulacarga {
 
 const char* SensorAds1261::rateOptions() {
     // String literal on purpose: a function-local `static std::string` has a non-trivial
-    // destructor, which pulls in `__dso_handle` — unavailable in a Tactility relocatable
+    // destructor, which pulls in `__dso_handle` — unavailable in a FlowLAB relocatable
     // app ELF (linked with -nostdlib). Keep this in sync with RATES[].
     return "1\n2.5\n5\n10\n20\n50\n100\n200\n400\n800\n1200\n2400\n4800\n5000";
 }

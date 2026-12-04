@@ -13,7 +13,7 @@ namespace maps {
 
 /**
  * The query side of offline search (M6 study, sections 5 and 6): a set of open region indexes, the ranking of a typed
- * text over all of them, "nearby" lists by category and the recent searches. No Tactility, no file API: the indexes
+ * text over all of them, "nearby" lists by category and the recent searches. No FlowLAB, no file API: the indexes
  * are read through SearchFile objects that the caller provides and keeps alive.
  */
 

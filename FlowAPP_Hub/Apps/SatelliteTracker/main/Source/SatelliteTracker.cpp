@@ -187,7 +187,7 @@ void onTextAreaFocused(lv_event_t* event) {
 }
 
 /**
- * Tactility hides the on-screen keyboard when its text area is deleted, but the keyboard keeps a pointer to it.
+ * FlowLAB hides the on-screen keyboard when its text area is deleted, but the keyboard keeps a pointer to it.
  * Focusing the next text area then touches the deleted one, so the keyboard is detached before our widgets go.
  */
 void releaseKeyboard(Context* ctx) {

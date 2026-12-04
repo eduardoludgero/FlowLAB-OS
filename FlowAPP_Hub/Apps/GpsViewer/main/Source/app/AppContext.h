@@ -28,7 +28,7 @@ enum class SourceStatus : uint8_t {
 enum Request : uint32_t {
     REQUEST_SAVE_SETTINGS = 1U << 0,
     REQUEST_RESET_SPEED = 1U << 1,
-    // Opens Tactility's location settings, where GPS receivers are set up and location is turned on
+    // Opens FlowLAB's location settings, where GPS receivers are set up and location is turned on
     REQUEST_OPEN_LOCATION_SETTINGS = 1U << 4,
 };
 

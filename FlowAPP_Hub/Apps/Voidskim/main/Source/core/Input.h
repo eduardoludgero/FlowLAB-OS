@@ -30,7 +30,7 @@ constexpr int ACTION_COUNT = 12;
 
 /**
  * Key codes: Unicode code points, with letters in lower case. Special keys use the code points
- * Tactility uses for them, so platform key codes pass through unchanged.
+ * FlowLAB uses for them, so platform key codes pass through unchanged.
  */
 enum Key : uint32_t {
     KeyNone = 0,

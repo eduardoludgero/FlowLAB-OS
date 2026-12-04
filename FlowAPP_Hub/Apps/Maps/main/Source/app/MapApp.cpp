@@ -103,7 +103,7 @@ bool pathExists(const char* path) {
 }
 
 /**
- * Tactility moved app data from <data>/user/app/<id> to <data>/appdata/<id> (Tactility main 2ae9194c). The OS moves the
+ * FlowLAB moved app data from <data>/user/app/<id> to <data>/appdata/<id> (FlowLAB main 2ae9194c). The OS moves the
  * whole user/app folder once, but only when appdata/ does not exist yet. If the Maps folder was left behind, move its
  * entries here: same card, so a rename each. An entry whose name already exists at the destination stays where it is
  * and is reported; nothing is ever deleted except the old folder itself once it is empty.

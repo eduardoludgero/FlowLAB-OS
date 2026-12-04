@@ -75,7 +75,7 @@ namespace {
 
 /**
  * The log mirror of debug scripts (setLogMirror): lines with the word, in PSRAM, under a mutex (made with the buffer;
- * a spinlock needs xPortEnterCriticalTimeout, which Tactility does not export).
+ * a spinlock needs xPortEnterCriticalTimeout, which FlowLAB does not export).
  */
 constexpr size_t MIRROR_BYTES = 8 * 1024;
 /** Set once, after the buffer (release), read by every task that logs (acquire). */

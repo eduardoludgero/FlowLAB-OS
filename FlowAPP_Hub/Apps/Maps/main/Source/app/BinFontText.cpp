@@ -97,7 +97,7 @@ bool BinFontText::openFile(const char* path) {
 
 bool BinFontText::borrow(int lvglFontSize) {
     const lv_font_t* lvFont = lvgl_get_text_font(static_cast<LvglFontSize>(lvglFontSize));
-    // Tactility's fonts come from lvgl_binfont_create(), which keeps the BinFont in dsc. Without a registered font
+    // FlowLAB's fonts come from lvgl_binfont_create(), which keeps the BinFont in dsc. Without a registered font
     // LVGL's built-in one comes back, whose dsc is something else.
     if (lvFont == nullptr || lvFont->dsc == nullptr || lvFont->get_glyph_dsc == lv_font_get_glyph_dsc_fmt_txt) {
         return false;

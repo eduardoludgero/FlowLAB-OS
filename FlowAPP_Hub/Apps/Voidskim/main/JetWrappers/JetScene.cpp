@@ -1,7 +1,7 @@
 // Compiles Jet's Scene.cpp without a static constructor.
 //
 // Scene.cpp has a global `static Material s_bakedMat;`. Its constructor would run from .ctors /
-// .init_array, which Tactility's ELF loader never runs, and on Xtensa an image with relocations into
+// .init_array, which FlowLAB's ELF loader never runs, and on Xtensa an image with relocations into
 // those sections is rejected outright ("Invalid ELF image"). The macro below turns that declaration
 // into a redeclaration of the accessor defined here, so every use reaches storage that is
 // constructed on first access instead.

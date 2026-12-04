@@ -58,7 +58,7 @@ public:
  * A display-independent Target for a Sink.
  *
  * The target owns one full-frame PixelBuffer and presents changed rectangles to the sink. It is
- * the generic path for I2C LCD units, headless bitmaps, or any backend that is not a Tactility
+ * the generic path for I2C LCD units, headless bitmaps, or any backend that is not a FlowLAB
  * display device. Use gfx::Target for displays: it adds frame-buffer flipping, banded rendering
  * and hardware rotation/scaling.
  *

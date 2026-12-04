@@ -1,6 +1,6 @@
 /**
  * @file Snake.cpp
- * @brief Snake game app implementation for Tactility
+ * @brief Snake game app implementation for FlowLAB
  */
 #include "Snake.h"
 

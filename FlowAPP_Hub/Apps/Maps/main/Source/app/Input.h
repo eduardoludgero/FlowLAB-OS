@@ -44,7 +44,7 @@ public:
     /**
      * A keyboard that types text, so key hints make sense. Keys are read from every keyboard device, but buttons
      * (button-control) and a trackball also register as one: only a started keyboard device that reports itself
-     * present counts, as for Tactility's software keyboard.
+     * present counts, as for FlowLAB's software keyboard.
      */
     bool hasKeyboard() const { return typingKeyboard && !touchOnly; }
     /** A trackball (in either mode): only then do hints say "Roll". */

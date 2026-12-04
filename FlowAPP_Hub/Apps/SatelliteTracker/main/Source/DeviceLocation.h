@@ -4,7 +4,7 @@
 
 #include <cstdint>
 
-/** Follows Tactility's location service. Only used on the app's main task. */
+/** Follows FlowLAB's location service. Only used on the app's main task. */
 class DeviceLocation {
 
 public:

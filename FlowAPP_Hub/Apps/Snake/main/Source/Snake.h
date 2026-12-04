@@ -1,6 +1,6 @@
 /**
  * @file Snake.h
- * @brief Snake game app for Tactility
+ * @brief Snake game app for FlowLAB
  */
 #pragma once
 

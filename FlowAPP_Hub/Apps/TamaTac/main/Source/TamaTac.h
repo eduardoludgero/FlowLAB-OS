@@ -1,6 +1,6 @@
 /**
  * @file TamaTac.h
- * @brief TamaTac virtual pet app for Tactility
+ * @brief TamaTac virtual pet app for FlowLAB
  */
 #pragma once
 
