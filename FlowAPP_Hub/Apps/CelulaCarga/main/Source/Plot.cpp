@@ -32,7 +32,9 @@ bool Plot::attach(lv_obj_t* parent, int w, int h) {
     image_ = lv_image_create(parent);
     lv_obj_set_size(image_, LV_PCT(100), LV_PCT(100));
     lv_obj_remove_flag(image_, LV_OBJ_FLAG_SCROLLABLE);
-    lv_image_set_inner_align(image_, LV_IMAGE_ALIGN_TOP_LEFT);
+    // lv_image_set_inner_align() is NOT exported by the firmware (see
+    // lvgl-module/source/symbols.c), so it can't be used by apps. The canvas is
+    // resized 1:1 to the widget, so the default alignment is fine.
     resize(w, h);
     return canvas_ != nullptr;
 }
