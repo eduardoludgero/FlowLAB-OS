@@ -174,11 +174,10 @@ static void onButtonDrawTask(lv_event_t* e) {
     lv_draw_task_t* task = lv_event_get_draw_task(e);
     if (task == nullptr) return;
 
-    const lv_draw_task_type_t type = lv_draw_task_get_type(task);
-    if (type != LV_DRAW_TASK_TYPE_FILL && type != LV_DRAW_TASK_TYPE_LABEL) return;
-
-    lv_draw_fill_dsc_t* fill = (type == LV_DRAW_TASK_TYPE_FILL) ? lv_draw_task_get_fill_dsc(task) : nullptr;
-    lv_draw_label_dsc_t* label = (type == LV_DRAW_TASK_TYPE_LABEL) ? lv_draw_task_get_label_dsc(task) : nullptr;
+    // The getters return NULL when the task is of another type, so this also tells the types apart:
+    // lv_draw_task_get_type() is not exported to apps (the ELF loader refuses the app).
+    lv_draw_fill_dsc_t* fill = lv_draw_task_get_fill_dsc(task);
+    lv_draw_label_dsc_t* label = (fill == nullptr) ? lv_draw_task_get_label_dsc(task) : nullptr;
     if (fill == nullptr && label == nullptr) return;
 
     // The base descriptor is the first member of both descriptor types.
