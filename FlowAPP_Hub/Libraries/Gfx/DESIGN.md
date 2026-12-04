@@ -158,7 +158,7 @@ The generic presentation path is implemented by `SinkTarget`, which is not tied 
 
 Order: **3 (fonts/layout) → 4 (presentation sinks) → 5 (pixel_buffer helpers)**. Steps 3 and 4 stay
 inside `Gfx`/new Gfx-side code; step 5 is deliberately last because it changes
-`TactilityWork/Modules/graphics-module` and requires a firmware rebuild. The helper set in step 5 is
+`Modules/graphics-module` (do checkout do firmware) and requires a firmware rebuild. The helper set in step 5 is
 a proposal to discuss with ByteWelder before starting it. Fonts/layout goes first because it is
 self-contained and improves every screen; sinks follow because they are the last Gfx-only
 architectural change and their present path can inform the pixel_buffer discussion.
@@ -215,7 +215,7 @@ architectural change and their present path can inform the pixel_buffer discussi
 ### Step 5 - pixel_buffer helpers (graphics-module, deferred)
 
 Deferred until after a discussion with ByteWelder. It requires a change to
-`TactilityWork/Modules/graphics-module` and its module symbol table, so it needs a firmware rebuild;
+`Modules/graphics-module` (do checkout do firmware) and its module symbol table, so it needs a firmware rebuild;
 `Surface` keeps its own implementations until then. Proposed helpers:
 
 - `pixel_buffer_fill_rect()`

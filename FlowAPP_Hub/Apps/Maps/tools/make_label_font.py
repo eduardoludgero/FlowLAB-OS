@@ -4,8 +4,9 @@
 Usage:
     python tools/make_label_font.py [AdwaitaSans-Regular.ttf] [LabelSans.ttf]
 
-The defaults are reference/Tactility/Tactility/Fonts/AdwaitaSans-Regular.ttf and assets/fonts/LabelSans.ttf.
-Needs fontTools (pip install --user fonttools).
+The source font defaults to <firmware checkout>/FlowLAB/Fonts/AdwaitaSans-Regular.ttf, taking the
+checkout from FLOWLAB_FIRMWARE_PATH (the same variable the build scripts use). The output defaults
+to assets/fonts/LabelSans.ttf. Needs fontTools (pip install --user fonttools).
 
 FlowLAB's own fonts leave out Latin Extended-A and more, so labels lose letters such as S with caron, l with caron,
 L with stroke, S with acute, O with double acute, and all Greek and Cyrillic. The app generates its label fonts from this subset on the device, with
@@ -26,8 +27,23 @@ from fontTools.varLib import instancer
 from fontTools.ttLib import TTFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-DEFAULT_SOURCE = os.path.join(ROOT, "reference", "Tactility", "Tactility", "Fonts", "AdwaitaSans-Regular.ttf")
 DEFAULT_OUTPUT = os.path.join(ROOT, "assets", "fonts", "LabelSans.ttf")
+
+# The font ships with the firmware checkout, in FlowLAB/Fonts. FLOWLAB_FIRMWARE_PATH is the same
+# variable that the build scripts read from env.local.cmd.
+FIRMWARE = os.environ.get("FLOWLAB_FIRMWARE_PATH", "")
+
+
+def default_source():
+    """AdwaitaSans-Regular.ttf: from the firmware checkout when available, else a local reference copy."""
+    candidates = []
+    if FIRMWARE:
+        candidates.append(os.path.join(FIRMWARE, "FlowLAB", "Fonts", "AdwaitaSans-Regular.ttf"))
+    candidates.append(os.path.join(ROOT, "reference", "FlowLAB", "Fonts", "AdwaitaSans-Regular.ttf"))
+    for candidate in candidates:
+        if os.path.isfile(candidate):
+            return candidate
+    return candidates[0]
 
 CODEPOINT_LIST = os.path.join(ROOT, "tools", "label_codepoints.txt")
 
@@ -56,8 +72,13 @@ def wanted_codepoints():
 
 
 def main(argv):
-    source = argv[1] if len(argv) > 1 else DEFAULT_SOURCE
+    source = argv[1] if len(argv) > 1 else default_source()
     output = argv[2] if len(argv) > 2 else DEFAULT_OUTPUT
+    if not os.path.isfile(source):
+        print("Source font not found: " + source, file=sys.stderr)
+        print("Pass it as the first argument, or set FLOWLAB_FIRMWARE_PATH to the firmware checkout", file=sys.stderr)
+        print("(the font lives in <checkout>/FlowLAB/Fonts/AdwaitaSans-Regular.ttf).", file=sys.stderr)
+        return 2
     codepoints = wanted_codepoints()
 
     options = subset.Options()
