@@ -144,16 +144,55 @@ static bool computeFormula(Context* ctx, double& result) {
 /** The index of "=" in the button map */
 static constexpr uint32_t EQUALS_BUTTON = 19;
 
+/** Background and text colour of a key, or false when the key keeps the theme's colours. */
+static bool buttonColors(const char* text, lv_color_t& background, lv_color_t& foreground) {
+    if (text == nullptr) return false;
+    if (strcmp(text, "=") == 0) {
+        background = lv_color_hex(0xE8710A); // orange
+        foreground = lv_color_hex(0xFFFFFF);
+        return true;
+    }
+    if (strcmp(text, "+") == 0 || strcmp(text, "-") == 0 || strcmp(text, "*") == 0 ||
+        strcmp(text, "/") == 0) {
+        background = lv_color_hex(0xA8D8F0); // light blue
+        foreground = lv_color_hex(0x0B2A3A);
+        return true;
+    }
+    return false;
+}
+
 /**
- * Style selectors for the coloured keys. LVGL draws a button that carries CUSTOM_1 as
- * LV_STATE_USER_1 and CUSTOM_2 as LV_STATE_USER_2, so styles set for these selectors reach only
- * those buttons. The casts keep the C++ compiler quiet: `lv_part_t | lv_state_t` is a deprecated
- * enum-to-enum conversion under -Werror.
+ * Recolours the operation keys as LVGL emits their draw tasks.
+ *
+ * A button matrix draws every key itself, so style selectors cannot single a key out: a style on
+ * LV_PART_ITEMS reaches all of them. What each task does carry is the key index, in `base.id1`
+ * (see draw_main() in lv_buttonmatrix.c). This hook rewrites only the fill colour and the label
+ * colour of the keys chosen by buttonColors(); every other key, and the rest of the theme, is
+ * untouched. Requires LV_OBJ_FLAG_SEND_DRAW_TASK_EVENTS on the matrix.
  */
-constexpr lv_style_selector_t OPERATOR_KEYS =
-    static_cast<lv_style_selector_t>(LV_PART_ITEMS) | static_cast<lv_style_selector_t>(LV_STATE_USER_1);
-constexpr lv_style_selector_t EQUALS_KEY =
-    static_cast<lv_style_selector_t>(LV_PART_ITEMS) | static_cast<lv_style_selector_t>(LV_STATE_USER_2);
+static void onButtonDrawTask(lv_event_t* e) {
+    lv_draw_task_t* task = lv_event_get_draw_task(e);
+    if (task == nullptr) return;
+
+    const lv_draw_task_type_t type = lv_draw_task_get_type(task);
+    if (type != LV_DRAW_TASK_TYPE_FILL && type != LV_DRAW_TASK_TYPE_LABEL) return;
+
+    lv_draw_fill_dsc_t* fill = (type == LV_DRAW_TASK_TYPE_FILL) ? lv_draw_task_get_fill_dsc(task) : nullptr;
+    lv_draw_label_dsc_t* label = (type == LV_DRAW_TASK_TYPE_LABEL) ? lv_draw_task_get_label_dsc(task) : nullptr;
+    if (fill == nullptr && label == nullptr) return;
+
+    // The base descriptor is the first member of both descriptor types.
+    const lv_draw_dsc_base_t* base = (fill != nullptr) ? &fill->base : &label->base;
+    lv_obj_t* buttonmatrix = lv_event_get_current_target_obj(e);
+    if (base->obj != buttonmatrix || base->part != LV_PART_ITEMS) return;
+
+    lv_color_t background;
+    lv_color_t foreground;
+    if (!buttonColors(lv_buttonmatrix_get_button_text(buttonmatrix, base->id1), background, foreground)) return;
+
+    if (fill != nullptr) fill->color = background;
+    if (label != nullptr) label->color = foreground;
+}
 
 /** Shows the input, and the last calculation with its result above it */
 static void updateDisplay(Context* ctx) {
@@ -353,30 +392,11 @@ void calculatorCreateWidgets(lv_obj_t* parent, void* userData) {
     lv_obj_t* buttonmatrix = lv_buttonmatrix_create(parent);
     lv_buttonmatrix_set_map(buttonmatrix, btn_map);
 
-    // The operations get their own colours: the four operators are light blue, "=" is orange.
-    // CUSTOM_1/CUSTOM_2 make LVGL draw those buttons with the LV_STATE_USER_1/2 styles below, so
-    // every other key (digits, parentheses, C, RES) keeps the theme's normal look in light/dark.
-    constexpr uint32_t MAX_BUTTONS = 20;
-    lv_buttonmatrix_ctrl_t ctrl_map[MAX_BUTTONS] = {};
-    for (uint32_t i = 0; i < MAX_BUTTONS; i++) {
-        const char* text = lv_buttonmatrix_get_button_text(buttonmatrix, i);
-        if (text == nullptr) break;
-        if (strcmp(text, "=") == 0) {
-            ctrl_map[i] = LV_BUTTONMATRIX_CTRL_CUSTOM_2;
-        } else if (strcmp(text, "+") == 0 || strcmp(text, "-") == 0 || strcmp(text, "*") == 0 ||
-                   strcmp(text, "/") == 0) {
-            ctrl_map[i] = LV_BUTTONMATRIX_CTRL_CUSTOM_1;
-        }
-    }
-    lv_buttonmatrix_set_ctrl_map(buttonmatrix, ctrl_map);
-
-    lv_obj_set_style_bg_color(buttonmatrix, lv_color_hex(0xA8D8F0), OPERATOR_KEYS);
-    lv_obj_set_style_bg_opa(buttonmatrix, LV_OPA_COVER, OPERATOR_KEYS);
-    lv_obj_set_style_text_color(buttonmatrix, lv_color_hex(0x0B2A3A), OPERATOR_KEYS);
-
-    lv_obj_set_style_bg_color(buttonmatrix, lv_color_hex(0xE8710A), EQUALS_KEY);
-    lv_obj_set_style_bg_opa(buttonmatrix, LV_OPA_COVER, EQUALS_KEY);
-    lv_obj_set_style_text_color(buttonmatrix, lv_color_hex(0xFFFFFF), EQUALS_KEY);
+    // The operations get their own colours: the four operators light blue, "=" orange. The matrix
+    // draws its keys itself, so the colours are applied per draw task in onButtonDrawTask();
+    // LV_OBJ_FLAG_SEND_DRAW_TASK_EVENTS is what makes LVGL call it. Every other key keeps the theme.
+    lv_obj_add_flag(buttonmatrix, LV_OBJ_FLAG_SEND_DRAW_TASK_EVENTS);
+    lv_obj_add_event_cb(buttonmatrix, onButtonDrawTask, LV_EVENT_DRAW_TASK_ADDED, nullptr);
 
     lv_obj_set_style_pad_all(buttonmatrix, 5, LV_PART_MAIN);
     lv_obj_set_style_pad_row(buttonmatrix, 10, LV_PART_MAIN);
