@@ -1,0 +1,21 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Back"
+msgstr "Volver"
+
+msgid "Choose the mode"
+msgstr "Elige el modo"
+
+msgid "Load Cell"
+msgstr "Celda de carga"
+
+msgid "Student mode"
+msgstr "Modo alumno"
+
+msgid "Teacher mode"
+msgstr "Modo profesor"
+
+msgid "Under construction"
+msgstr "En construcción"

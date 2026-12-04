@@ -1,13 +1,19 @@
 {
   "page": 1,
   "pageCount": 1,
-  "appCount": 3,
+  "appCount": 4,
   "apps": [
     {
       "id": "flowlab.calculator",
       "name": "Calculator",
       "version": 33,
       "description": "Calculadora simples"
+    },
+    {
+      "id": "flowlab.celulacarga",
+      "name": "CelulaCarga",
+      "version": 2,
+      "description": "Modo aluno e modo professor"
     },
     {
       "id": "flowlab.gpio",

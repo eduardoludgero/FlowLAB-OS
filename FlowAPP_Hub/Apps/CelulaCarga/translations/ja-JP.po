@@ -1,0 +1,21 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Back"
+msgstr "戻る"
+
+msgid "Choose the mode"
+msgstr "モードを選択"
+
+msgid "Load Cell"
+msgstr "ロードセル"
+
+msgid "Student mode"
+msgstr "生徒モード"
+
+msgid "Teacher mode"
+msgstr "教師モード"
+
+msgid "Under construction"
+msgstr "準備中"

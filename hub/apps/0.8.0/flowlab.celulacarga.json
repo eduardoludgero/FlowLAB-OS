@@ -1,0 +1,13 @@
+{
+  "appId": "flowlab.celulacarga",
+  "appVersionName": "0.02",
+  "appVersionCode": 2,
+  "appName": "CelulaCarga",
+  "appDescription": "App da célula de carga com dois modos: aluno e professor. Ao abrir, escolha o modo; cada um abre a sua própria tela.",
+  "shortDescription": "Modo aluno e modo professor",
+  "targetSdk": "0.8.0-dev",
+  "targetPlatforms": ["esp32p4"],
+  "requiresDeviceId": [],
+  "requiresRam": 0,
+  "file": "flowlab.celulacarga-2.app"
+}

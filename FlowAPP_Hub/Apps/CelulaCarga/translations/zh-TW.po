@@ -1,0 +1,21 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Back"
+msgstr "返回"
+
+msgid "Choose the mode"
+msgstr "選擇模式"
+
+msgid "Load Cell"
+msgstr "稱重感測器"
+
+msgid "Student mode"
+msgstr "學生模式"
+
+msgid "Teacher mode"
+msgstr "教師模式"
+
+msgid "Under construction"
+msgstr "建置中"
