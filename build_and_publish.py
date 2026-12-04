@@ -7,7 +7,8 @@ Sempre rode a partir da raiz do workspace:  C:\\Users\\Eduardo Ludgero\\FlowLAB 
 Uso:
     python build_and_publish.py build    <App> [arch]   # só compila (arch padrão: esp32p4)
     python build_and_publish.py populate <App>          # copia .app + ícones e atualiza os JSONs em hub/apps
-    python build_and_publish.py publish  <App> [arch]   # build + populate
+    python build_and_publish.py publish  <App> [arch]   # build + confere símbolos + populate
+    python build_and_publish.py check    <App> [arch]   # só a checagem de símbolos
 
 Exemplo:
     python build_and_publish.py publish CelulaCarga esp32p4
@@ -17,14 +18,21 @@ adiciona o g++ do host (usado pelas fontes embutidas do SDK) e chama
 `python tt.py app build`. O populate lê o manifest.properties e escreve em
 `hub/apps/<sdk>/` os arquivos que o FlowApp Hub lê: <id>-<code>.app, os ícones
 `-icon.svg`/`-icon-mono.svg`, <id>.json e list-<arch>-1.json.
+
+Entre o build e o populate, o publish roda Scripts/check-app-symbols.py contra o
+checkout do firmware (FLOWLAB_FIRMWARE_PATH, com padrão nesta máquina). Um app que
+referencia símbolo não exportado compila e empacota sem erro, mas o ELF loader
+recusa na hora de abrir; essa etapa barra isso antes de o catálogo ser atualizado.
 """
 
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 # ── Caminhos ──────────────────────────────────────────────────────────────────
 WORKSPACE = os.path.dirname(os.path.abspath(__file__))  # raiz do repo (tem FlowAPP_Hub/ e hub/)
@@ -32,8 +40,14 @@ FLOWAPP_HUB = os.path.join(WORKSPACE, "FlowAPP_Hub")
 APPS = os.path.join(FLOWAPP_HUB, "Apps")
 TT_PY = os.path.join(FLOWAPP_HUB, "tt.py")
 HUB = os.path.join(WORKSPACE, "hub")
+SYMBOL_CHECK = os.path.join(FLOWAPP_HUB, "Scripts", "check-app-symbols.py")
 
 DEFAULT_ARCH = "esp32p4"
+
+# Checkout do firmware (FlowLAB-OS). Usado só para conferir se o app referencia algum símbolo que
+# o firmware não exporta — um app assim compila, empacota e "publica", mas o ELF loader recusa em
+# tempo de execução ("Can't find <symbol>"). Aponte para outro checkout com FLOWLAB_FIRMWARE_PATH.
+FIRMWARE = os.environ.get("FLOWLAB_FIRMWARE_PATH", r"C:\Users\Eduardo Ludgero\FlowLAB OS\Tactility")
 
 # ESP-IDF v6.1.1 (o SDK 0.8.0-dev exige a série 6.1.x; 6.0.3/5.5 não funcionam).
 IDF_PROFILE = r"C:\Espressif\tools\Microsoft.v6.1.1.PowerShell_profile.ps1"
@@ -244,11 +258,76 @@ def populate(app):
     return 0
 
 
+# ── Checagem de símbolos exportados ──────────────────────────────────────────
+def find_app_elf(app, arch):
+    """Caminho do ELF do app recém-compilado, ou None."""
+    build_dir = os.path.join(APPS, app, "build", f"cmake-build-{arch}")
+    if not os.path.isdir(build_dir):
+        return None
+    for name in sorted(os.listdir(build_dir)):
+        if name.endswith(".app.elf"):
+            return os.path.join(build_dir, name)
+    return None
+
+
+def check_symbols(app, arch=DEFAULT_ARCH):
+    """Confere os símbolos que o app pede contra a tabela de exportação do firmware.
+
+    Um app que referencia símbolo não exportado compila, empacota e publica sem erro nenhum, mas
+    o ELF loader recusa na hora de abrir ("Can't find <symbol>"). Por isso a checagem vem antes do
+    populate: devolve False quando falta símbolo e o catálogo não é atualizado.
+
+    Devolve True também quando a checagem não pode rodar (firmware ausente, ELF ausente): nesse
+    caso avisa e segue, para não travar quem publica de outra máquina.
+    """
+    if not os.path.isdir(FIRMWARE):
+        print(f"[symbols] firmware não encontrado em {FIRMWARE}; pulando a checagem.")
+        return True
+    if not os.path.isfile(SYMBOL_CHECK):
+        print(f"[symbols] {SYMBOL_CHECK} não encontrado; pulando a checagem.")
+        return True
+    elf = find_app_elf(app, arch)
+    if elf is None:
+        print("[symbols] ELF do app não encontrado; pulando a checagem.")
+        return True
+
+    # Saída em arquivo (não em pipe) para o script funcionar de qualquer terminal.
+    report = os.path.join(tempfile.gettempdir(), f"flowlab-symbols-{app}.txt")
+    with open(report, "w", encoding="utf-8") as out:
+        subprocess.call(
+            [sys.executable, SYMBOL_CHECK, elf, "--sdk", FIRMWARE],
+            stdout=out, stderr=subprocess.STDOUT,
+        )
+    with open(report, encoding="utf-8", errors="replace") as f:
+        text = f.read()
+
+    match = re.search(r"Missing\s*:\s*(\d+)", text)
+    if match is None:
+        print(f"[symbols] não consegui ler o relatório ({report}); seguindo.")
+        return True
+
+    missing = int(match.group(1))
+    if missing == 0:
+        print("[symbols] ok: nenhum símbolo faltando")
+        return True
+
+    print(f"[symbols] {missing} símbolo(s) faltando — o app não carrega no aparelho:", file=sys.stderr)
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("lv_") or stripped.startswith("tt_"):
+            print("  " + stripped, file=sys.stderr)
+    print(f"[symbols] relatório completo: {report}", file=sys.stderr)
+    return False
+
+
 def publish(app, arch=DEFAULT_ARCH):
     rc = build(app, arch)
     if rc != 0:
         print("[publish] build falhou; catálogo não foi atualizado.", file=sys.stderr)
         return rc
+    if not check_symbols(app, arch):
+        print("[publish] símbolos faltando; catálogo não foi atualizado.", file=sys.stderr)
+        return 1
     return populate(app)
 
 
@@ -269,6 +348,10 @@ def main():
     pb.add_argument("app")
     pb.add_argument("arch", nargs="?", default=DEFAULT_ARCH)
 
+    c = sub.add_parser("check", help="confere os símbolos que o app pede contra o firmware")
+    c.add_argument("app")
+    c.add_argument("arch", nargs="?", default=DEFAULT_ARCH)
+
     args = parser.parse_args()
     if args.cmd == "build":
         rc = build(args.app, args.arch)
@@ -276,6 +359,8 @@ def main():
         rc = populate(args.app)
     elif args.cmd == "publish":
         rc = publish(args.app, args.arch)
+    elif args.cmd == "check":
+        rc = 0 if check_symbols(args.app, args.arch) else 1
     else:
         parser.print_help()
         return 2
