@@ -33,7 +33,7 @@ idf_component_register(
     SRCS ${SOURCE_FILES}
     INCLUDE_DIRS
         ../../../Libraries/M5UnitModules/Include
-    REQUIRES TactilitySDK
+    REQUIRES FlowLABSDK
 )
 ```
 

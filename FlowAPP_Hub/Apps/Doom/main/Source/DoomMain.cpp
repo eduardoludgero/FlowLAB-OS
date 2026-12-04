@@ -90,7 +90,7 @@ constexpr int DOOM_H = DOOMGENERIC_RESY;
 // the compiler caching it but gives no ordering guarantees across cores.
 static std::atomic<bool> running {false};
 
-// Keyboard input via TactilityKernel's keyboard device API
+// Keyboard input via FlowLABKernel's keyboard device API
 struct DoomKeyEvent {
     int pressed;
     unsigned char key;

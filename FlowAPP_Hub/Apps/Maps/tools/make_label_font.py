@@ -7,7 +7,7 @@ Usage:
 The defaults are reference/Tactility/Tactility/Fonts/AdwaitaSans-Regular.ttf and assets/fonts/LabelSans.ttf.
 Needs fontTools (pip install --user fonttools).
 
-Tactility's own fonts leave out Latin Extended-A and more, so labels lose letters such as S with caron, l with caron,
+FlowLAB's own fonts leave out Latin Extended-A and more, so labels lose letters such as S with caron, l with caron,
 L with stroke, S with acute, O with double acute, and all Greek and Cyrillic. The app generates its label fonts from this subset on the device, with
 the binfont-module's binfont_generate(). The subset keeps Basic Latin and Latin-1 (typed text), plus
 exactly the characters that map names and the interface use, as listed in tools/label_codepoints.txt (made by
@@ -81,7 +81,7 @@ def main(argv):
 
     # The source's name table has no copyright or licence entries: say whose font this is and under what licence
     names = font["name"]
-    names.setName("Adwaita Sans (GNOME adwaita-fonts, derived from Inter by the Inter Project Authors), subset for Tactility Maps", 0, 3, 1, 0x409)
+    names.setName("Adwaita Sans (GNOME adwaita-fonts, derived from Inter by the Inter Project Authors), subset for FlowLAB Maps", 0, 3, 1, 0x409)
     names.setName("This Font Software is licensed under the SIL Open Font License, Version 1.1.", 13, 3, 1, 0x409)
     names.setName("https://openfontlicense.org", 14, 3, 1, 0x409)
 

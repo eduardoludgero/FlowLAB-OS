@@ -195,12 +195,12 @@ O que o firmware faz, para não confundir com cache do GitHub (módulo `app-hub-
 
 ## Alternativa: usar o AppPublisher
 
-O repositório já tem o [TactilityAppPublisher](../TactilityAppPublisher/README.md) como submódulo. Ele faz o
+O repositório já tem o [FlowAPP Publisher](../FlowAPP_Publisher/README.md) como submódulo. Ele faz o
 empacotamento do catálogo (renomeia o `.app`, gera `<id>.json`, ícones e as listas):
 
 ```powershell
-python FlowAPP_Hub\TactilityAppPublisher\apppublisher.py release <pasta com os .app>
-python FlowAPP_Hub\TactilityAppPublisher\apppublisher.py publish pages <pasta> --sdk 0.8.0 --out <site>
+python FlowAPP_Hub\FlowAPP_Publisher\apppublisher.py release <pasta com os .app>
+python FlowAPP_Hub\FlowAPP_Publisher\apppublisher.py publish pages <pasta> --sdk 0.8.0 --out <site>
 ```
 
 O que ele gera a mais que o catálogo atual: `apps.json`, `index.json`, `list_<pagina>.json` e as listas das

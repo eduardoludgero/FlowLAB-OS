@@ -1,5 +1,5 @@
-[submodule "TactilityAppPublisher"]
-	path = TactilityAppPublisher
+[submodule "FlowAPP_Publisher"]
+	path = FlowAPP_Publisher
 	url = https://github.com/TactilityProject/TactilityAppPublisher.git
 [submodule "Libraries/Jet"]
 	path = Libraries/Jet

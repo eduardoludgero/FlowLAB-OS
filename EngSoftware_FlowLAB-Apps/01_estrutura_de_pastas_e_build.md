@@ -18,7 +18,7 @@ C:/Users/Eduardo/FlowLAB-OS/
 │   ├── Libraries/       ← 7 bibliotecas compartilhadas (mais 2 submódulos não inicializados)
 │   ├── Documentation/   ← publish-app.md, build-windows-troubleshooting.md, license-apps.md
 │   ├── Scripts/         ← check-elf-isa.ps1, bump-versions.py, check-app-symbols.py, sprite_tools/
-│   ├── TactilityAppPublisher/  ← submódulo git (apppublisher.py)
+│   ├── FlowAPP_Publisher/  ← submódulo git (apppublisher.py)
 │   ├── .claude/rules/app-icons.md
 │   ├── build.cmd · build.ps1 · tt · tt.ps1 · tt.py
 │   └── .gitmodules · README.md
@@ -379,7 +379,7 @@ Inclusões correspondentes no código (padrão de namespace dos headers): `#incl
 
 ### 5.4 Documentação
 
-- `Documentation/publish-app.md` — passo a passo (validado no Calculator v33) para publicar no catálogo: bump de `version.code` > atual, `build.cmd Calculator esp32p4`, conferir ISA (`toolchain\cflags` sem `b` em `-march`), copiar `<id>-<code>.app` + ícones para `hub/apps/<sdk>/`, atualizar `<id>.json` e `list-<arch>-<page>.json`, commitar em `main`. Também documenta o fluxo `apphub refresh` no aparelho e o uso do `TactilityAppPublisher` como alternativa.
+- `Documentation/publish-app.md` — passo a passo (validado no Calculator v33) para publicar no catálogo: bump de `version.code` > atual, `build.cmd Calculator esp32p4`, conferir ISA (`toolchain\cflags` sem `b` em `-march`), copiar `<id>-<code>.app` + ícones para `hub/apps/<sdk>/`, atualizar `<id>.json` e `list-<arch>-<page>.json`, commitar em `main`. Também documenta o fluxo `apphub refresh` no aparelho e o uso do `FlowAPP Publisher` como alternativa.
 - `Documentation/build-windows-troubleshooting.md` — 4 falhas documentadas (todas em caminhos com espaço + P4 eco2): (1) `Invalid character escape '\U'` no `cmake_parse_arguments` (fix: não passar `$ENV{FLOWLAB_SDK_PATH}` em `INCLUDE_DIRS`), (2) `-o` com múltiplos arquivos por `SHELL:-include` sem aspas (fix na SDK), (3) `Guru Meditation / Illegal instruction` por bitmanip (fix: `CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y` no `sdkconfig.app.esp32p4`), (4) `tool has no installed versions` (`IDF_TOOLS_PATH=C:\Espressif` + constraints). Importante: **`tt update-sdk` apaga** as correções na SDK.
 - `Documentation/license-apps.md` — licenciamento (GPL v3, exceto apps com `LICENSE` próprio).
 

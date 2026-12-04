@@ -4,12 +4,12 @@ This project contains various official FlowLAB apps. Some are usable day-to-day 
 
 # Publishing
 
-The apps are built and published by [TactilityAppPublisher](https://github.com/TactilityProject/TactilityAppPublisher), which is a git submodule in `TactilityAppPublisher/`. Clone with `--recurse-submodules`, or run `git submodule update --init`.
+The apps are built and published by [FlowAPP Publisher](https://github.com/TactilityProject/TactilityAppPublisher), which is a git submodule in `FlowAPP_Publisher/`. Clone with `--recurse-submodules`, or run `git submodule update --init`.
 `.github/workflows/main.yml` calls its reusable workflow. To run its tools locally, for example to bump versions or to check a branch:
 
 ```
-python TactilityAppPublisher/apppublisher.py bump patch
-python TactilityAppPublisher/apppublisher.py check-versions main
+python FlowAPP_Publisher/apppublisher.py bump patch
+python FlowAPP_Publisher/apppublisher.py check-versions main
 ```
 
 # License

@@ -145,7 +145,7 @@ def build(app, arch=DEFAULT_ARCH):
 
 # ── Populate (catálogo do hub) ────────────────────────────────────────────────
 def sdk_folder(target_sdk):
-    """O AppPublisher remove o sufixo -dev do target.sdk (ex.: 0.8.0-dev -> 0.8.0)."""
+    """O FlowAPP Publisher remove o sufixo -dev do target.sdk (ex.: 0.8.0-dev -> 0.8.0)."""
     return target_sdk[:-len("-dev")] if target_sdk.endswith("-dev") else target_sdk
 
 

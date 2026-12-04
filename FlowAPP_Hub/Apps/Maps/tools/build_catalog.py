@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Build the compact TactilityMaps region catalog from Geofabrik's index.
+"""Build the compact FlowLABMaps region catalog from Geofabrik's index.
 
 Usage:
     python tools/build_catalog.py <index-v1.json> <regions.bin> [--report]
@@ -447,7 +447,7 @@ def print_report(regions, data, path):
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(
-        description="Build the TactilityMaps region catalog from Geofabrik's index.")
+        description="Build the FlowLABMaps region catalog from Geofabrik's index.")
     parser.add_argument("index", help="path to index-v1.json")
     parser.add_argument("out", help="path to write the regions.bin catalog")
     parser.add_argument("--report", action="store_true",
