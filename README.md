@@ -147,6 +147,7 @@ FlowLAB-OS/
 │   └── env.local.example.cmd    # modelo de configuração por máquina
 ├── hub/
 │   ├── apps/0.8.0/              # catálogo: .app, ícones e JSONs
+│   ├── firmware-data/0.8.0-dev/ # language packs e fontes baixáveis
 │   ├── sdk/0.8.0-dev/           # SDK e tools disponíveis para download
 │   └── firmware/                # manifesto OTA do firmware
 ├── FlowDevices/                 # esquemáticos da placa
