@@ -4,6 +4,7 @@
 
 #include <app/event.h>
 
+#include <lvgl/devices/keyboard.h>
 #include <lvgl/widgets/card.h>
 #include <lvgl/widgets/list.h>
 #include <lvgl/widgets/toolbar.h>
@@ -124,8 +125,13 @@ void refreshDevices(Context* ctx) {
     ctx->mouseConnected = radioOn && deviceReady(BLE_MOUSE_DEVICE);
     ctx->scanning = radioOn && bluetooth_is_scanning(ctx->btDevice);
 
-    if (ctx->connecting && nowMs() - ctx->connectStartedMs > CONNECT_TIMEOUT_MS) {
-        ctx->connecting = false;
+    if (ctx->connecting.load() && nowMs() - ctx->connectStartedMs > CONNECT_TIMEOUT_MS) {
+        // The firmware's HID host also has its own timeout. Ask it to drop a stale connection so a
+        // later attempt isn't rejected with "already connecting or connected".
+        ctx->connecting.store(false);
+        if (ctx->btAvailable && ctx->btDevice != nullptr) {
+            bluetooth_host_disconnect(ctx->btDevice, ctx->connectingAddr);
+        }
     }
 }
 
@@ -202,6 +208,9 @@ lv_obj_t* createSection(lv_obj_t* parent, const char* title) {
 void onPeerClicked(lv_event_t* event) {
     auto* data = static_cast<PeerClickData*>(lv_event_get_user_data(event));
     if (data == nullptr || data->context == nullptr) {
+        return;
+    }
+    if (data->context->connecting.load()) {
         return;
     }
 
@@ -327,6 +336,14 @@ void updateUiLocked(Context* ctx, bool updatePeers = true) {
         lv_label_set_text(ctx->scanLabel, ctx->scanning ? tr("Stop scan") : tr("Scan"));
     }
 
+    if (ctx->peersList != nullptr) {
+        if (ctx->connecting.load()) {
+            lv_obj_add_state(ctx->peersList, LV_STATE_DISABLED);
+        } else {
+            lv_obj_remove_state(ctx->peersList, LV_STATE_DISABLED);
+        }
+    }
+
     setStatusLabel(ctx->keyboardStatus, ctx->btAvailable, ctx->keyboardConnected);
     setStatusLabel(ctx->mouseStatus, ctx->btAvailable, ctx->mouseConnected);
 
@@ -336,7 +353,7 @@ void updateUiLocked(Context* ctx, bool updatePeers = true) {
             hint = tr("No Bluetooth adapter was found.");
         } else if (ctx->radioState != BT_RADIO_STATE_ON) {
             hint = tr("Turn on Bluetooth to scan for devices.");
-        } else if (ctx->connecting) {
+        } else if (ctx->connecting.load()) {
             hint = tr("Connecting...");
         } else {
             hint = tr("A connected keyboard hides the on-screen keyboard. Touch and the mouse work together.");
@@ -363,6 +380,17 @@ void onRadioSwitch(lv_event_t* event) {
 void onScanClicked(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
     sendCommand(ctx, BleCommandType::ToggleScan);
+}
+
+void onDoneClicked(lv_event_t* event) {
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    LvglSoftwareKeyboard* keyboard = lvgl_software_keyboard_get_last();
+    if (keyboard != nullptr) {
+        lvgl_software_keyboard_hide(keyboard);
+    }
+    if (ctx->testArea != nullptr) {
+        lv_obj_clear_state(ctx->testArea, LV_STATE_FOCUSED);
+    }
 }
 
 void buildUi(Context* ctx, lv_obj_t* parent) {
@@ -425,6 +453,13 @@ void buildUi(Context* ctx, lv_obj_t* parent) {
     lv_obj_set_width(testHint, LV_PCT(100));
     lv_obj_set_style_text_color(testHint, lv_palette_main(LV_PALETTE_GREY), LV_STATE_DEFAULT);
     lv_label_set_text(testHint, tr("The on-screen keyboard is hidden while a hardware keyboard is connected."));
+
+    lv_obj_t* doneButton = lv_button_create(testCard);
+    lv_obj_set_size(doneButton, LV_PCT(100), LV_SIZE_CONTENT);
+    lv_obj_t* doneLabel = lv_label_create(doneButton);
+    lv_label_set_text(doneLabel, tr("Done"));
+    lv_obj_center(doneLabel);
+    lv_obj_add_event_cb(doneButton, onDoneClicked, LV_EVENT_SHORT_CLICKED, ctx);
 }
 
 void processCommands(Context* ctx) {
@@ -452,14 +487,25 @@ void processCommands(Context* ctx) {
 
             case BleCommandType::Connect:
                 if (ctx->btAvailable && ctx->radioState == BT_RADIO_STATE_ON) {
+                    if (ctx->connecting.load()) {
+                        LOG_W(TAG, "Ignoring connect: already connecting");
+                        break;
+                    }
                     if (bluetooth_is_scanning(ctx->btDevice)) {
                         bluetooth_scan_stop(ctx->btDevice);
                     }
-                    ctx->connecting = true;
+                    memcpy(ctx->connectingAddr, command.address, BT_ADDR_LEN);
+                    ctx->connecting.store(true);
                     ctx->connectStartedMs = nowMs();
+                    LOG_I(TAG, "Connecting to %02X:%02X:%02X:%02X:%02X:%02X",
+                          command.address[0], command.address[1], command.address[2],
+                          command.address[3], command.address[4], command.address[5]);
                     const error_t result = bluetooth_host_connect(ctx->btDevice, command.address);
                     if (result != ERROR_NONE) {
-                        ctx->connecting = false;
+                        ctx->connecting.store(false);
+                        // The firmware may still consider the previous attempt active. Drop it so a
+                        // second tap isn't rejected with "already connecting or connected".
+                        bluetooth_host_disconnect(ctx->btDevice, command.address);
                         LOG_W(TAG, "Failed to connect: %s", error_to_string(result));
                     }
                 }
@@ -483,6 +529,7 @@ void processCommands(Context* ctx) {
 }
 
 void handleBtEvent(Context* ctx, const BtEvent& event) {
+    bool updatePeers = true;
     switch (event.type) {
         case BT_EVENT_RADIO_STATE_CHANGED:
             ctx->radioState = event.radio_state;
@@ -494,19 +541,23 @@ void handleBtEvent(Context* ctx, const BtEvent& event) {
                 ctx->scanning = false;
                 ctx->keyboardConnected = false;
                 ctx->mouseConnected = false;
+                ctx->connecting.store(false);
                 ctx->peers.clear();
             }
             break;
 
         case BT_EVENT_SCAN_STARTED:
             ctx->scanning = true;
-            // Keep paired peers visible while a new scan repopulates the available list.
+            // Keep paired peers visible while a new scan repopulates the available list. Don't
+            // rebuild the widget list for every PEER_FOUND: doing that while the user is tapping a
+            // row can free the row's callback data and send a stale address to the BLE stack.
             ctx->peers.erase(
                 std::remove_if(ctx->peers.begin(), ctx->peers.end(), [](const BtPeerRecord& peer) {
                     return !peer.paired;
                 }),
                 ctx->peers.end()
             );
+            updatePeers = false;
             break;
 
         case BT_EVENT_SCAN_FINISHED:
@@ -514,6 +565,10 @@ void handleBtEvent(Context* ctx, const BtEvent& event) {
             break;
 
         case BT_EVENT_PEER_FOUND:
+            upsertPeer(ctx, event.peer);
+            updatePeers = false;
+            break;
+
         case BT_EVENT_CONNECT_STATE_CHANGED:
             upsertPeer(ctx, event.peer);
             break;
@@ -528,7 +583,7 @@ void handleBtEvent(Context* ctx, const BtEvent& event) {
                 const bool connected = event.profile_state.state == BT_PROFILE_STATE_CONNECTED;
                 setPeerConnected(ctx, event.profile_state.addr, connected);
                 if (connected || event.profile_state.state == BT_PROFILE_STATE_IDLE) {
-                    ctx->connecting = false;
+                    ctx->connecting.store(false);
                 }
             }
             break;
@@ -539,7 +594,7 @@ void handleBtEvent(Context* ctx, const BtEvent& event) {
 
     refreshDevices(ctx);
     lvgl_lock();
-    updateUiLocked(ctx);
+    updateUiLocked(ctx, updatePeers);
     lvgl_unlock();
 }
 

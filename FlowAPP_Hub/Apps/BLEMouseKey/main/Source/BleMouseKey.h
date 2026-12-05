@@ -10,6 +10,7 @@
 #include <tactility/device.h>
 #include <tactility/drivers/bluetooth.h>
 
+#include <atomic>
 #include <vector>
 
 constexpr const char* BLE_MOUSE_KEY_APP_ID = "flowlab.blemousekey";
@@ -43,11 +44,12 @@ struct Context {
     // Owned by the app task; the UI only reads it through updateUiLocked().
     BtRadioState radioState = BT_RADIO_STATE_OFF;
     bool scanning = false;
-    bool connecting = false;
+    std::atomic<bool> connecting { false };
     bool keyboardConnected = false;
     bool mouseConnected = false;
     bool btAvailable = false;
     uint32_t connectStartedMs = 0;
+    BtAddr connectingAddr = {};
     std::vector<BtPeerRecord> peers;
 
     // UI, guarded by the LVGL lock.

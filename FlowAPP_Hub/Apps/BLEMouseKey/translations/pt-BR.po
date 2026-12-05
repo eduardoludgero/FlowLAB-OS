@@ -65,3 +65,6 @@ msgstr "Digite aqui para testar o teclado."
 
 msgid "The on-screen keyboard is hidden while a hardware keyboard is connected."
 msgstr "O teclado virtual fica escondido enquanto um teclado físico estiver conectado."
+
+msgid "Done"
+msgstr "Concluído"
