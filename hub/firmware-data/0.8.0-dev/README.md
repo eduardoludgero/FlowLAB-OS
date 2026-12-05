@@ -1,6 +1,6 @@
 # Dados de firmware (conteúdo de teste)
 
-Servido como `<TT_CONTENT_BASE_URL>/firmware-data/`.
+Servido como `<base>/firmware-data/`, onde `<base>` é a URL do host de conteúdo.
 
 - `0.8.0-dev/language-packs/`: `<locale>-<pack id>.json` e `<locale>-<pack id>.tar`.
 - `0.8.0-dev/fonts/`: `<nome>-<crc32>.ttf` baixadas pelo app de fontes.

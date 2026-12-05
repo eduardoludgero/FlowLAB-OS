@@ -1,8 +1,8 @@
 # BLEMouseKey — implementação nativa do HID host com `esp_hid`
 
-> **Escopo:** este documento é para o **outro workspace**, o do firmware
-> (`C:\Users\Eduardo Ludgero\FlowLAB OS\Tactility`). Nada aqui deve ser aplicado no workspace de
-> apps. O app `FlowAPP_Hub/Apps/BLEMouseKey` já está pronto e compilado; ele é somente a UI.
+> **Escopo:** este documento é para o **outro workspace**, o do firmware (o checkout do kernel, ao
+> lado deste workspace de apps). Nada aqui deve ser aplicado no workspace de apps. O app
+> `FlowAPP_Hub/Apps/BLEMouseKey` já está pronto e compilado; ele é somente a UI.
 >
 > **Objetivo:** trocar a implementação NimBLE/GATT manual do HID host do firmware pelo componente
 > oficial da Espressif **`esp_hid`** (`esp_hidh`), mantendo o contrato que o app e o LVGL já usam.
