@@ -1,0 +1,67 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pt_BR\n"
+
+msgid "BLE Mouse & Keyboard"
+msgstr "Mouse e teclado BLE"
+
+msgid "Keyboard"
+msgstr "Teclado"
+
+msgid "Mouse"
+msgstr "Mouse"
+
+msgid "Connected"
+msgstr "Conectado"
+
+msgid "Not connected"
+msgstr "Não conectado"
+
+msgid "Unavailable"
+msgstr "Indisponível"
+
+msgid "Paired"
+msgstr "Pareados"
+
+msgid "Available"
+msgstr "Disponíveis"
+
+msgid "Unknown device"
+msgstr "Dispositivo desconhecido"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "Scan"
+msgstr "Procurar"
+
+msgid "Stop scan"
+msgstr "Parar busca"
+
+msgid "Scanning..."
+msgstr "Procurando..."
+
+msgid "No devices found."
+msgstr "Nenhum dispositivo encontrado."
+
+msgid "No Bluetooth adapter was found."
+msgstr "Nenhum adaptador Bluetooth encontrado."
+
+msgid "Turn on Bluetooth to scan for devices."
+msgstr "Ligue o Bluetooth para procurar dispositivos."
+
+msgid "Connecting..."
+msgstr "Conectando..."
+
+msgid "A connected keyboard hides the on-screen keyboard. Touch and the mouse work together."
+msgstr "Um teclado conectado esconde o teclado virtual. Toque e mouse funcionam em paralelo."
+
+msgid "Test"
+msgstr "Teste"
+
+msgid "Type here to test the keyboard."
+msgstr "Digite aqui para testar o teclado."
+
+msgid "The on-screen keyboard is hidden while a hardware keyboard is connected."
+msgstr "O teclado virtual fica escondido enquanto um teclado físico estiver conectado."
