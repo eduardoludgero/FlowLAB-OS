@@ -31,6 +31,9 @@ Este app não implementa BLE. Ele usa as APIs de kernel exportadas para apps:
 O driver pode ser trocado para o componente oficial `esp_hid` no firmware sem mudar este app,
 desde que o contrato de devices e o serviço Bluetooth sejam mantidos.
 
+O plano detalhado para essa troca — arquivos, APIs, riscos e checklist — está em
+[`docs/FIRMWARE-ESP_HID.md`](docs/FIRMWARE-ESP_HID.md).
+
 ## Limitações atuais
 
 - O firmware atual mantém **uma conexão HID host por vez**. Um teclado+mouse “combo” funciona;
