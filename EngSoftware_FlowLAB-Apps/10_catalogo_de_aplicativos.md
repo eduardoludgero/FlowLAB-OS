@@ -1,6 +1,11 @@
 # Catálogo de Aplicativos — FlowLAB-OS (Apps + Bibliotecas)
 
-Este catálogo documenta a programação de **todos os 31 aplicativos** da pasta `FlowAPP_Hub/Apps` (com exceção do app-alvo **CelulaCarga**, citado apenas pelo nome), e das bibliotecas compartilhadas em `FlowAPP_Hub/Libraries`. Tudo foi levantado a partir do **código-fonte real** (`read`/`grep`/`glob`/`pwsh`) — nenhuma API ou nome de arquivo foi inventado.
+Este catálogo documenta a programação de **todos os 30 aplicativos** da pasta `FlowAPP_Hub/Apps` (com exceção do app-alvo **CelulaCarga**, citado apenas pelo nome), e das bibliotecas compartilhadas em `FlowAPP_Hub/Libraries`. Tudo foi levantado a partir do **código-fonte real** (`read`/`grep`/`glob`/`pwsh`) — nenhuma API ou nome de arquivo foi inventado.
+
+> **Nota:** este catálogo preserva a análise dos 30 apps do escopo original. Nove deles —
+> `M5UnitTest`, `MediaKeys`, `MidiController`, `MystifyDemo`, `MystifySpiDemo`, `TamaTac`, `Tone`,
+> `TwoEleven` e `UnitLcdGfxDemo` — foram removidos do hub depois da análise; suas seções continuam
+> aqui como referência para reimplementação.
 
 > Convenção de caminhos: `Apps/<App>/...` e `Libraries/<Lib>/...` são relativos a `C:/Users/Eduardo/FlowLAB-OS/FlowAPP_Hub/`.
 
@@ -68,9 +73,8 @@ Padrões transversais que se repetem em praticamente todos os apps:
 | 26 | Tone | `flowlab.tone` | Audio | **Síntese + playback em task + UI ao vivo** |
 | 27 | TwoEleven | `flowlab.twoeleven` | Jogo | Lógica pura em C + grid |
 | 28 | UnitLcdGfxDemo | `flowlab.unitlcdgfxdemo` | Hardware/Gráfico | **Sink Gfx p/ LCD I2C + fallback de memória** |
-| 29 | Voidskim | `flowlab.voidskim` | Jogo 3D | Renderizador 3D + assets em texto |
-| 30 | WebServer | `flowlab.webserver` | Rede/Módulo | **Módulo de kernel + servidor HTTP** |
-| 31 | Xcc700 | `flowlab.xcc700` | Compilador/headless | Compilador C self-hosted (Xtensa) |
+| 29 | WebServer | `flowlab.webserver` | Rede/Módulo | **Módulo de kernel + servidor HTTP** |
+| 30 | Xcc700 | `flowlab.xcc700` | Compilador/headless | Compilador C self-hosted (Xtensa) |
 
 | Biblioteca | Função | Relevância p/ CelulaCarga |
 |---|---|---|
@@ -370,12 +374,6 @@ Padrões transversais que se repetem em praticamente todos os apps:
 - **Arquivos**: `main/Source/{main.cpp, TamaTac.h/.cpp, PetLogic.h/.cpp, PetStats.h, MainView.cpp, MenuView.cpp, ...}`.
 - **Padrões**: `PetStats` (enums `LifeStage/Personality/RandomEvent`, `uint8_t` 0–100, `ageSeconds`), `PetLogic::update()` a cada 30 s com `DecayRates`, `saveState()/loadState()` persistentes, envelhecimento fora do app.
 - **Relevância**: **máquina de estados persistida + tick periódico** — análogo a manter calibração/histórico entre sessões.
-
-### Voidskim — `flowlab.voidskim`
-- **Propósito**: corrida 3D de hover com pistas/naves/músicas editáveis em arquivos de texto.
-- **Arquivos**: `main/Source/{main.cpp, JetConfig.hpp, JetPlatform.h, core/{Game,Race,Track,Vehicle,Sound,AIController}.cpp, render/{WorldRenderer,Draw2D}.cpp, platform/{CxxRuntime,DisplayOutput,PlatformInput}.cpp, net/Protocol.cpp}` + `JetWrappers/JetScene.cpp`.
-- **Padrões**: renderizador "Jet" configurável por `#define` (`JET32_WORLD_SCALE`, `FAST_Z`, `RENDER_TILE_BUFFER`), runtime C++ próprio (`CxxRuntime`), música via Bleep.
-- **Relevância**: caso extremo de **renderização 3D customizada + assets textuais** fora do LVGL.
 
 ### WebServer — `flowlab.webserver`
 - **Propósito**: painel web (arquivos, apps, Wi-Fi/sistema), servindo na rede ou como AP em `http://192.168.4.1`.

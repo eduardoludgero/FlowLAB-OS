@@ -670,12 +670,12 @@ void copyString(char* destination, size_t destinationSize, const std::string& so
 |---|---|---|
 | `std::deque` + `std::stack` | `Calculator.cpp` | RPN (notação polonesa): `infixToRPN` produz `std::deque<std::string>`, `evaluateRPN` usa `std::stack<double>`; a deque é consumida com `pop_front()` |
 | `std::deque` | `SatelliteTracker/Downloads.h` | `std::deque<DownloadJob> queue` — fila de downloads |
-| `std::vector` | `TodoList`, `Calendar`, `Diceware`, `WebServer Util`, `SerialConsole`, `Voidskim`, `SatelliteTracker` | listas de eventos, tarefas, grupos, palavras, linhas, objetos de render |
+| `std::vector` | `TodoList`, `Calendar`, `Diceware`, `WebServer Util`, `SerialConsole`, `SatelliteTracker` | listas de eventos, tarefas, grupos, palavras e linhas |
 | `std::vector` + **allocator custom** | `SatelliteTracker` | `std::vector<orbit::Tle, LargeAllocator<orbit::Tle>>` — mantém elementos em **RAM externa (PSRAM)** |
 | `std::string` | em quase todos | texto, caminhos, payloads, buffers de parse |
-| `std::map` | `WebServer Settings.cpp`, `Voidskim/Game.h` | `std::map<std::string, std::string> properties` (parse de properties); `std::map<std::string, Record> records` |
+| `std::map` | `WebServer Settings.cpp` | `std::map<std::string, std::string> properties` (parse de properties) |
 | `std::array` | `Screensaver`, `SatelliteTracker/TrackerModel.h` | `std::array<uint32_t, 8> COLORS`, `std::array<std::unique_ptr<TrackedSatellite>, MAX_TRACKED> satellites` |
-| `std::unique_ptr` | `MidiController`, `Diceware`, `SerialConsole`, `Voidskim` | ownership de `Sequencer`, `tt::Thread`, objetos de render |
+| `std::unique_ptr` | `MidiController`, `Diceware`, `SerialConsole` | ownership de `Sequencer`, `tt::Thread` |
 | `std::optional` | `EspNowBridge.h` | `std::optional<AutoScanPauseGuard>` |
 | `std::function` | `Sequencer.h` | callbacks `StepCallback`/`TickCallback` |
 | `std::pair` | `WebServer Util.h`, `CalendarIcs.cpp` | `std::vector<std::pair<std::string, std::string>> parseContentDisposition(...)`, `std::vector<std::pair<int64_t, size_t>> matching` |

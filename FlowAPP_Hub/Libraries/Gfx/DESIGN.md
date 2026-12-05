@@ -279,7 +279,7 @@ the firmware exports the real symbol (or accepted permanently if not worth a fir
   `IO_MUX`, ...), so the load fails on those data symbols. `platform-esp32` now exports
   `spi_bus_initialize`, `spi_bus_free`, `spi_bus_add_device`, `spi_bus_remove_device`,
   `spi_device_polling_transmit`, `spi_device_acquire_bus` and `spi_device_release_bus`; see
-  `Apps/MystifySpiDemo/ili9341-panel-module`, which also contains the driver itself.
+  `Apps/MystifySpiDemo/ili9341-panel-module` (removido do hub), which also contained the driver itself.
 - App code must not be called from an ISR that may run with caches disabled: app ELFs can be
   loaded into PSRAM (`CONFIG_ELF_LOADER_LOAD_PSRAM`), while the firmware builds with
   `CONFIG_SPI_MASTER_ISR_IN_IRAM`. That is why the ILI9341 driver uses synchronous

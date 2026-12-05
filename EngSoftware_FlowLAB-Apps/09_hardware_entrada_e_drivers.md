@@ -54,7 +54,7 @@ Header real: `FlowLABSDK/Libraries/FlowLABKernel/include/tactility/device.h` (de
 | `device_get_first_active_by_type(&GPIO_CONTROLLER_TYPE, &dev)` | `Gpio.cpp:721` |
 | `device_get_first_active_by_type(&TOUCH_TYPE/&TRACKBALL_TYPE/&MOUSE_TYPE, &dev)` | `AnyInput.cpp:42-49` |
 | `device_has_active_by_type(&KEYBOARD_TYPE)` | `Calculator.cpp:356`, `SnakeUi.c:45`, `MediaKeys.cpp:201`, `Maps/Input.cpp:97` |
-| `device_exists_of_type(&KEYBOARD_TYPE)` | `Doom/main.cpp:108`, `Voidskim/main.cpp:202` |
+| `device_exists_of_type(&KEYBOARD_TYPE)` | `Doom/main.cpp:108` |
 | `device_for_each_of_type(&KEYBOARD_TYPE, …)` | `AnyInput.cpp:36`, `Doom/DoomMain.cpp:718`, `Maps/Input.cpp:91` |
 | `device_for_each_of_type(&GROVE_TYPE, …)` + `device_for_each_child` | `M5UnitTest/GroveLookup.cpp:33/19` |
 | `device_get_type(child) == &I2C_CONTROLLER_TYPE` | `GroveLookup.cpp:21` |

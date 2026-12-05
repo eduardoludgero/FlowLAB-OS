@@ -250,7 +250,10 @@ NTAG21x UID bytes are read-only at the hardware level and cannot be cloned.
 
 ## M5UnitTest app
 
-`Apps/M5UnitTest/` is a hardware test app that provides a live interactive test view for each unit. It auto-detects whether a unit is connected directly or via a PaHub, and scales its UI for both portrait and landscape orientations across all supported screen sizes.
+> **Nota:** o app `M5UnitTest` foi removido do hub; esta seção permanece como referência dos testes
+> de hardware. A análise do app está preservada em `EngSoftware_FlowLAB-Apps/10_catalogo_de_aplicativos.md`.
+
+`Apps/M5UnitTest/` was a hardware test app that provided a live interactive test view for each unit. It auto-detected whether a unit is connected directly or via a PaHub, and scaled its UI for both portrait and landscape orientations across all supported screen sizes.
 
 | Test view | Unit tested | Notes |
 |-----------|-------------|-------|

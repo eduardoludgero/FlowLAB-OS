@@ -6,8 +6,15 @@ analisar detalhadamente o ecossistema de aplicativos do **FlowLAB-OS** e fornece
 criação do app **CelulaCarga** (célula de carga / balança).
 
 > **Escopo**: a pasta `FlowAPP_Hub/Apps/CelulaCarga` **não** foi analisada (código), apenas citada
-> como alvo. Todo o conteúdo foi levantado a partir do **código-fonte real** dos outros 31 apps e
+> como alvo. Todo o conteúdo foi levantado a partir do **código-fonte real** dos outros 30 apps e
 > das bibliotecas em `FlowAPP_Hub/Libraries`.
+
+> **Nota de atualização (pós-análise).** Este material é um *snapshot* da análise feita sobre os
+> **30 apps do escopo original** (excluindo o CelulaCarga). Depois dela, **M5UnitTest, MediaKeys,
+> MidiController, MystifyDemo, MystifySpiDemo, TamaTac, Tone, TwoEleven e UnitLcdGfxDemo** foram
+> removidos do hub. Suas seções, tabelas e exemplos foram **mantidos de propósito** como referência
+> para implementações futuras. O hub atual tem **22 apps**; as menções a “30 apps” neste material
+> referem-se ao escopo original da análise.
 
 ## Índice
 
@@ -22,7 +29,7 @@ criação do app **CelulaCarga** (célula de carga / balança).
 | 07 | [localizacao_i18n](07_localizacao_i18n.md) | Localização (i18n) | AppLocalisation, `tr()`, arquivos `.po`, compilação de traduções |
 | 08 | [ciclo_de_vida_e_eventos](08_ciclo_de_vida_e_eventos.md) | Ciclo de vida e eventos | `main()`, eventos do app, tasks/timers, concorrência e teardown |
 | 09 | [hardware_entrada_e_drivers](09_hardware_entrada_e_drivers.md) | Hardware e drivers | GPIO, I2C, SPI, teclado, M5 units, padrões de driver |
-| 10 | [catalogo_de_aplicativos](10_catalogo_de_aplicativos.md) | Catálogo de apps | inventário dos 31 apps + bibliotecas, com relevância para o CelulaCarga |
+| 10 | [catalogo_de_aplicativos](10_catalogo_de_aplicativos.md) | Catálogo de apps | inventário dos 30 apps + bibliotecas, com relevância para o CelulaCarga |
 | 11 | [guia_desenvolvimento_celulacarga](11_guia_desenvolvimento_celulacarga.md) | **Síntese (roteiro)** | passo a passo para construir o app CelulaCarga |
 | 12 | [build_e_publicacao](12_build_e_publicacao.md) | **Runbook de build** | compilar e publicar em outra máquina: o que trocar, validações, erros conhecidos |
 

@@ -1,6 +1,6 @@
 # Bleep
 
-A small chiptune format and player for FlowLAB apps, shared by Voidskim (which plays it) and BleepMixer (which writes it).
+A small chiptune format and player for FlowLAB apps, used by BleepMixer (which writes it).
 
 - `Song.h`: the `.bleep` text format: parse, write, cell helpers
 - `Synth.h`: up to 8 voices of pulse, triangle, saw and noise waves with pitch slides and fades, mixed to mono at 22050 Hz. Integer maths only.
@@ -54,7 +54,7 @@ if (bleep::parseSong(text, song, error)) {
 audio.start(&player); // bleep::AudioOutput: until audio.stop()
 ```
 
-For music together with sound effects (as Voidskim does), drive a `Synth` and a `Sequencer` from your own `AudioSource`: the sequencer uses voices 0-3, the rest are yours.
+For music together with sound effects, drive a `Synth` and a `Sequencer` from your own `AudioSource`: the sequencer uses voices 0-3, the rest are yours.
 
 ## Threads
 

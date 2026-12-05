@@ -27,7 +27,7 @@ Em um firmware monolítico, cada app novo exige um novo flash. Aqui o firmware �
 - **Apps são pacotes independentes.** Cada app é um `.app` (ELF) com manifesto, ícones e traduções, carregado pelo `elf_loader` e executado como uma task própria.
 - **Atualização sem reflash.** O FlowAPP Hub consulta o catálogo, compara o `version.code` e instala a versão nova; o firmware só muda quando necessário.
 - **Catálogo versionado no Git.** `hub/apps/<sdk>/` guarda os `.app`, ícones e JSONs lidos pelo aparelho via HTTPS.
-- **Kernel modular.** Um app pode trazer um módulo de kernel que expõe hardware ou serviços a outros apps — é assim que funcionam o WebServer, o Screensaver e o painel SPI ILI9341.
+- **Kernel modular.** Um app pode trazer um módulo de kernel que expõe hardware ou serviços a outros apps — é assim que funcionam o WebServer e o Screensaver.
 - **Interface e i18n padronizadas.** LVGL 9.6 com `window_manager`, toolbar, abas, cards e navegação por teclado; textos via gettext em oito locales (`de-DE`, `es-ES`, `fr-FR`, `ja-JP`, `ko-KR`, `pt-BR`, `zh-CN`, `zh-TW`).
 - **Um único esqueleto de app.** CMake + `manifest.properties` + `main/Source`; o SDK e o `tt.py` cuidam do resto.
 - **Documentação de engenharia.** Doze documentos sobre build, estruturas de dados, LVGL, protocolos, i18n, ciclo de vida, drivers e catálogo de apps.
@@ -99,13 +99,13 @@ Os apps do hub compartilham soluções que a documentação detalha:
 | SoC principal | **ESP32-P4** (RISC-V), com PSRAM e aceleração 2D (PPA) |
 | Conectividade | **ESP32-C6** como coprocessador Wi-Fi/BLE; ponte ESP-NOW atualizada pelo app `EspNowBridge` |
 | Tela | display colorido com toque, interface em LVGL 9.6 |
-| Áudio | codec de áudio onboard, usado por `Tone`, `Doom` e pela biblioteca `Bleep` |
+| Áudio | codec de áudio onboard, usado por `Doom` e pela biblioteca `Bleep` |
 | Expansão | porta Grove (I2C/UART/GPIO), cartão SD e USB |
 | Esquemáticos | [JC8012P4A1.pdf](FlowDevices/JC8012P4A1C_I_W_Y/Schematic/JC8012P4A1.pdf) — fonte, LCD, ESP32-P4, conectores, ESP32-C6, USB e codec |
 
 ## Aplicativos
 
-O hub reúne **32 apps**. Todos seguem o mesmo contrato de pacote; os apps com UI aparecem no launcher, e os headless (`Neatvi`, `Rcc700`, `Xcc700`) rodam pelo Terminal.
+O hub reúne **22 apps**. Todos seguem o mesmo contrato de pacote; os apps com UI aparecem no launcher, e os headless (`Neatvi`, `Rcc700`, `Xcc700`) rodam pelo Terminal.
 
 | App | Categoria | O que faz |
 |---|---|---|
@@ -121,35 +121,25 @@ O hub reúne **32 apps**. Todos seguem o mesmo contrato de pacote; os apps com U
 | [GPIO](FlowAPP_Hub/Apps/GPIO) | Hardware | Estado ao vivo dos pinos GPIO com timeline |
 | [GpsViewer](FlowAPP_Hub/Apps/GpsViewer) | GNSS | Status GNSS completo com gravação de log NMEA |
 | [HelloWorld](FlowAPP_Hub/Apps/HelloWorld) | Exemplo | App mínimo — ponto de partida para novos apps |
-| [M5UnitTest](FlowAPP_Hub/Apps/M5UnitTest) | Hardware | Testes de unidades M5Stack via Grove (I2C/UART/GPIO) |
 | [Maps](FlowAPP_Hub/Apps/Maps) | Navegação | Mapas vetoriais offline, rotas e GPX (requer 8 MB de PSRAM) |
-| [MediaKeys](FlowAPP_Hub/Apps/MediaKeys) | HID | Controle de mídia BLE com seis botões |
-| [MidiController](FlowAPP_Hub/Apps/MidiController) | Áudio | Controlador MIDI BLE/USB com 15 modos |
-| [MystifyDemo](FlowAPP_Hub/Apps/MystifyDemo) | Gráficos | Animação Mystify a 60 fps desenhada com Gfx |
-| [MystifySpiDemo](FlowAPP_Hub/Apps/MystifySpiDemo) | Hardware | Segunda tela ILI9341 via SPI, exposta como módulo de kernel |
 | [Neatvi](FlowAPP_Hub/Apps/Neatvi) | Terminal | Editor `vi` headless para o Terminal |
 | [Rcc700](FlowAPP_Hub/Apps/Rcc700) | Terminal | Compilador C self-hosted para RISC-V |
 | [SatelliteTracker](FlowAPP_Hub/Apps/SatelliteTracker) | Navegação | Satélites ao vivo (SGP4) e previsão de passagens |
 | [Screensaver](FlowAPP_Hub/Apps/Screensaver) | Sistema | Protetor de tela com quatro animações e controle de backlight |
 | [SerialConsole](FlowAPP_Hub/Apps/SerialConsole) | Hardware | Terminal serial sobre UART |
 | [Snake](FlowAPP_Hub/Apps/Snake) | Jogo | Jogo da cobra com lógica em C separada da UI |
-| [TamaTac](FlowAPP_Hub/Apps/TamaTac) | Jogo | Bichinho virtual com cinco atributos e envelhecimento |
 | [TodoList](FlowAPP_Hub/Apps/TodoList) | Utilidade | Lista de tarefas persistente com gravação atômica |
-| [Tone](FlowAPP_Hub/Apps/Tone) | Áudio | Gerador de tons com cinco formas de onda |
-| [TwoEleven](FlowAPP_Hub/Apps/TwoEleven) | Jogo | Jogo 2048 |
-| [UnitLcdGfxDemo](FlowAPP_Hub/Apps/UnitLcdGfxDemo) | Hardware | LCD Unit M5Stack via I2C renderizado com Gfx |
-| [Voidskim](FlowAPP_Hub/Apps/Voidskim) | Jogo | Corrida 3D com pistas e naves editáveis em texto |
 | [WebServer](FlowAPP_Hub/Apps/WebServer) | Rede | Painel web para arquivos, apps e configuração de Wi-Fi |
 | [Xcc700](FlowAPP_Hub/Apps/Xcc700) | Terminal | Compilador C self-hosted para Xtensa |
 
-Alguns apps exigem hardware específico (`MidiController`, `MystifySpiDemo`) ou mais memória (`Maps`, 8 MB de PSRAM). O manifesto de cada app declara esses requisitos.
+`Maps` exige 8 MB de PSRAM; o manifesto de cada app declara os requisitos de memória e hardware.
 
 ## Estrutura do repositório
 
 ```
 FlowLAB-OS/
 ├── FlowAPP_Hub/
-│   ├── Apps/                    # 32 apps independentes
+│   ├── Apps/                    # 22 apps independentes
 │   ├── Libraries/               # Gfx, Bleep, SfxEngine, AppLocalisation, Input, M5UnitModules...
 │   ├── Scripts/                 # check-elf-isa, check-app-symbols, ferramentas de sprites
 │   ├── Documentation/           # publicação, troubleshooting de Windows, licenças
@@ -308,7 +298,7 @@ O FlowLAB-OS é um fork/rebrand do framework **FlowLAB**, construído sobre o **
 - [ESP-IDF](https://github.com/espressif/esp-idf) — framework e toolchain
 - [Tactility](https://github.com/TactilityProject) — base do kernel e do publisher
 - [M5Stack](https://github.com/m5stack) — units e referências de hardware
-- `doomgeneric`, `Jet`, `neatvi`, `rcc700`/`xcc700`, `SGP4`, `minmea` — apps e bibliotecas de terceiros
+- `doomgeneric`, `neatvi`, `rcc700`/`xcc700`, `SGP4`, `minmea` — apps e bibliotecas de terceiros
 - [OpenFreeMap](https://openfreemap.org/) e OpenStreetMap — dados do app Maps
 
 Feito para o **Guition JC8012P4A1C**.

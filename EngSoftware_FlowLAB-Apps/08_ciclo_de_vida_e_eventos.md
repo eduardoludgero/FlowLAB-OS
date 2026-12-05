@@ -148,7 +148,7 @@ while (!close) {
 
 ### Padrão reutilizável: "esperar diálogo fechar" (GfxBenchmark)
 
-O GfxBenchmark mostra um padrão completo de diálogo bloqueante usando bits próprios, presente também em Doom, Voidskim, MystifyDemo, MystifySpiDemo e UnitLcdGfxDemo:
+O GfxBenchmark mostra um padrão completo de diálogo bloqueante usando bits próprios, presente também em Doom, MystifyDemo, MystifySpiDemo e UnitLcdGfxDemo:
 
 ```cpp
 // GfxBenchmark Main.cpp:25-59
@@ -679,7 +679,7 @@ O `refreshAddress` também toma/release o lock do LVGL em torno das leituras de 
 - **Maps** — dezenas de tasks (`IoTask`, `TileWorker`, `Downloader`, `SearchTask`, `Navigator`, `ElevationJob`, `GpxImport`...) com `xSemaphoreCreateCounting`, pinagem por núcleo e `MALLOC_CAP_SPIRAM`; é o app mais "multi-thread" do hub.
 - **Tone** — `xSemaphoreCreateMutex()` para `playbackGate`/`lifecycleMutex` e uma task de reprodução (`TonePlayback.cpp:169`).
 - **MediaKeys** — fila `xQueueCreate` + `xSemaphoreCreateBinary` (`workerDone`) + task `mediakeys_bt` para comandos Bluetooth (`MediaKeys.cpp:452-455`).
-- **Voidskim/MystifySpiDemo/Doom** — o mesmo "task de render + semáforos de conclusão" com pinagem por núcleo.
+- **MystifySpiDemo/Doom** — o mesmo "task de render + semáforos de conclusão" com pinagem por núcleo.
 
 **Padrão comum de troca de dados UI↔task** (síntese):
 

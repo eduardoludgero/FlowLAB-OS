@@ -179,7 +179,7 @@ Apps em C++ usam o `AppL10nScope` declarado **como primeira variável de `main()
 AppL10nScope l10n("flowlab.mediakeys");
 ```
 
-O mesmo padrão aparece em Calendar, Doom, GfxBenchmark, WebServer, SerialConsole, AirMouse, GpsViewer, Screensaver, Voidskim, UnitLcdGfxDemo, TodoList, Tone, Snake, TwoEleven e MystifyDemo.
+O mesmo padrão aparece em Calendar, Doom, GfxBenchmark, WebServer, SerialConsole, AirMouse, GpsViewer, Screensaver, UnitLcdGfxDemo, TodoList, Tone, Snake, TwoEleven e MystifyDemo.
 
 Variação com constante de ID: alguns apps centralizam o ID numa constante:
 

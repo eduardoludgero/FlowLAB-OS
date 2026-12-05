@@ -5,7 +5,7 @@
 >
 > **Escopo**: este documento foi escrito **sem** analisar o código atual de `Apps/CelulaCarga`
 > (apenas os metadados públicos — `manifest.properties` e `README.md` — foram usados para
-> entender o objetivo do app). Todas as referências de código abaixo vêm dos outros 31 apps e
+> entender o objetivo do app). Todas as referências de código abaixo vêm dos outros 30 apps e
 > das bibliotecas em `FlowAPP_Hub`, e estão documentadas nos arquivos `01`–`10` desta pasta.
 
 ---
@@ -373,4 +373,4 @@ entrada em `list-esp32p4-1.json` (detalhes em `Documentation/publish-app.md`).
 | 07 | [localizacao_i18n](07_localizacao_i18n.md) | AppLocalisation, tr(), .po |
 | 08 | [ciclo_de_vida_e_eventos](08_ciclo_de_vida_e_eventos.md) | main(), eventos, tasks, concorrência |
 | 09 | [hardware_entrada_e_drivers](09_hardware_entrada_e_drivers.md) | GPIO, I2C, SPI, teclado, M5 units |
-| 10 | [catalogo_de_aplicativos](10_catalogo_de_aplicativos.md) | inventário dos 31 apps + bibliotecas |
+| 10 | [catalogo_de_aplicativos](10_catalogo_de_aplicativos.md) | inventário dos 30 apps + bibliotecas |

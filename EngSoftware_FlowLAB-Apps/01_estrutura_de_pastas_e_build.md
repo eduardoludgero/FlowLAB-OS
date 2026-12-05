@@ -14,7 +14,7 @@ A árvore relevante (nível superior):
 ```
 C:/Users/Eduardo/FlowLAB-OS/
 ├── FlowAPP_Hub/
-│   ├── Apps/            ← 31 apps (fora o alvo CelulaCarga)
+│   ├── Apps/            ← 30 apps analisados (fora o alvo CelulaCarga)
 │   ├── Libraries/       ← 7 bibliotecas compartilhadas (mais 2 submódulos não inicializados)
 │   ├── Documentation/   ← publish-app.md, build-windows-troubleshooting.md, license-apps.md
 │   ├── Scripts/         ← check-elf-isa.ps1, bump-versions.py, check-app-symbols.py, sprite_tools/
@@ -25,7 +25,7 @@ C:/Users/Eduardo/FlowLAB-OS/
 └── EngSoftware_FlowLAB-Apps/   ← destino desta documentação
 ```
 
-Os 31 apps existentes (excluindo o alvo `CelulaCarga`): `AirMouse`, `Calculator`, `Calendar`, `Clock`, `Diceware`, `Doom`, `EspNowBridge`, `GfxBenchmark`, `GPIO`, `GpsViewer`, `HelloWorld`, `M5UnitTest`, `Maps`, `MediaKeys`, `MidiController`, `MystifyDemo`, `MystifySpiDemo`, `Neatvi`, `Rcc700`, `SatelliteTracker`, `Screensaver`, `SerialConsole`, `Snake`, `TamaTac`, `TodoList`, `Tone`, `TwoEleven`, `UnitLcdGfxDemo`, `Voidskim`, `WebServer`, `Xcc700`.
+Os 30 apps analisados na análise original (excluindo o alvo `CelulaCarga`): `AirMouse`, `Calculator`, `Calendar`, `Clock`, `Diceware`, `Doom`, `EspNowBridge`, `GfxBenchmark`, `GPIO`, `GpsViewer`, `HelloWorld`, `M5UnitTest`, `Maps`, `MediaKeys`, `MidiController`, `MystifyDemo`, `MystifySpiDemo`, `Neatvi`, `Rcc700`, `SatelliteTracker`, `Screensaver`, `SerialConsole`, `Snake`, `TamaTac`, `TodoList`, `Tone`, `TwoEleven`, `UnitLcdGfxDemo`, `WebServer`, `Xcc700`.
 
 ---
 
@@ -53,15 +53,15 @@ Exemplos que seguem o esqueleto completo: `HelloWorld`, `Calculator`, `Clock`, `
 
 | Variação | Apps | O que muda |
 |---|---|---|
-| `main/Include/` (headers públicos do app) | `MystifyDemo`, `GfxBenchmark`, `Voidskim`, `MystifySpiDemo/mystifyspidemo` | além de `Source/`, há `main/Include/Application.h` etc. |
-| `assets/` | `Diceware`, `Doom`, `EspNowBridge`, `Maps`, `SatelliteTracker`, `Voidskim`, `WebServer` | dados empacotados junto |
+| `main/Include/` (headers públicos do app) | `MystifyDemo`, `GfxBenchmark`, `MystifySpiDemo/mystifyspidemo` | além de `Source/`, há `main/Include/Application.h` etc. |
+| `assets/` | `Diceware`, `Doom`, `EspNowBridge`, `Maps`, `SatelliteTracker`, `WebServer` | dados empacotados junto |
 | `common/` (header compartilhado app↔module) | `WebServer`, `Screensaver`, `MystifySpiDemo` | `common/webserver.h`, `common/screensaver.h`, `common/ili9341panel.h` |
 | `docs/`, `tools/`, `decor/`, `sprites/`, `CHANGELOG.md`, `THIRD_PARTY.md`, `LICENSE` | `MidiController`, `Maps`, `SatelliteTracker`, `TamaTac`, `GpsViewer`, `Clock`, `Neatvi`, `Rcc700`, `Xcc700` | material auxiliar/licenças |
 | **Sem** `translations/`, `icon.svg`, `icon_mono.svg` | `Neatvi`, `Rcc700`, `Xcc700` (headless) | apps de linha de comando (`app.0.headless=true`) |
 | Sem `translations/` (mas com ícones) | `M5UnitTest` | app de hardware sem textos localizados |
 | Multi-projeto (app + módulo de kernel) | `WebServer`, `Screensaver` | raiz + subpastas `webserver/` + `webserver-module/` (e `screensaver/` + `screensaver-module/`), cada uma com seu próprio `CMakeLists.txt` |
 | Multi-projeto **sem `CMakeLists.txt` raiz** | `MystifySpiDemo` | 5 subprojetos independentes (`mystifyspidemo`, `ili9341-panel-module`, `ili9341-panel-settings`, `ili9341panel`, `paneldashboard`), cada um com seu `CMakeLists.txt`; só há `manifest.properties` + ícones na raiz |
-| Código vendored (third-party) | `Doom` (`main/doomgeneric/`), `Voidskim` (`Libraries/Jet`) | listas explícitas de arquivos em vez de só `GLOB_RECURSE` |
+| Código vendored (third-party) | `Doom` (`main/doomgeneric/`) | listas explícitas de arquivos em vez de só `GLOB_RECURSE` |
 
 ---
 
@@ -163,7 +163,7 @@ tactility_component_register(
 
   (trecho real de `Apps/MystifyDemo/main/CMakeLists.txt` — note que *este* arquivo ainda mantém os caminhos absolutos `$ENV{FLOWLAB_SDK_PATH}/...` no `INCLUDE_DIRS`; são exatamente os casos apontados como frágeis no troubleshooting).
 
-- `REQUIRES FlowLABSDK driver esp_driver_ppa esp_mm localisation-module` — apps pesados (`Doom`, `Voidskim`).
+- `REQUIRES FlowLABSDK driver esp_driver_ppa esp_mm localisation-module` — apps pesados (`Doom`).
 - `REQUIRES lvgl-module wifi-module localisation-module` — app do WebServer (`webserver/main/CMakeLists.txt`).
 - `REQUIRES http-module wifi-module` — o módulo `webserver-module/main/CMakeLists.txt` (não tem L10N).
 - `REQUIRES lvgl-module` — `screensaver-module`.
@@ -235,7 +235,7 @@ else ()
 endif ()
 ```
 
-> Detalhe de portabilidade: apps como `Doom`, `Voidskim` e `Neatvi` diferenciam `COMPONENT_LIB` (build ESP-IDF) de `PROJECT_NAME` (build host/linux/macOS) para aplicar `target_compile_options`/`target_link_options`.
+> Detalhe de portabilidade: apps como `Doom` e `Neatvi` diferenciam `COMPONENT_LIB` (build ESP-IDF) de `PROJECT_NAME` (build host/linux/macOS) para aplicar `target_compile_options`/`target_link_options`.
 
 ### 2.8 Código vendored com lista explícita (Doom)
 
@@ -333,7 +333,7 @@ Libraries/
 └── UnitLcdGfx/        Include/UnitLcdSink.h                                   (header-only)
 ```
 
-Além dessas 7, o `.gitmodules` declara mais 2 submódulos que **não estão inicializados** neste checkout: `Libraries/Jet` (usado por `Voidskim`) e `Libraries/Lexbor`. Conferido: as pastas `Libraries/Jet` e `Libraries/Lexbor` **não existem** no disco. Quem for compilar `Voidskim` precisa de `git submodule update --init`.
+Além dessas 7, o `.gitmodules` declara mais 2 submódulos que **não estão inicializados** neste checkout: `Libraries/Jet` (rasterizador 3D, sem app atual) e `Libraries/Lexbor`. As pastas estão vazias; `git submodule update --init` as popula. Nenhum app atual referencia Jet ou Lexbor, e a biblioteca `Bleep` também não é usada por nenhum app no momento.
 
 Como os apps as referenciam — **não há** `idf_component` nem target CMake para as bibliotecas; elas são **coladas ao componente `main`** por caminho relativo:
 
@@ -344,10 +344,9 @@ Como os apps as referenciam — **não há** `idf_component` nem target CMake pa
 | `Input` | `file(GLOB_RECURSE INPUT_FILES ../../../Libraries/Input/Source/*.c*)` + `INCLUDE_DIRS .../Input/Include` |
 | `M5UnitModules` | `file(GLOB_RECURSE UNIT_MODULE_FILES ../../../Libraries/M5UnitModules/Source/*.c*)` + `INCLUDE_DIRS .../M5UnitModules/Include` (ou `file(GLOB UNIT_FILES ...UnitLcd.cpp ...UnitPaHub.cpp)` para colar só 2 fontes, em `UnitLcdGfxDemo`) |
 | `SfxEngine` | `file(GLOB_RECURSE SFX_ENGINE_FILES ../../../Libraries/SfxEngine/Source/*.c*)` + `INCLUDE_DIRS .../SfxEngine/Include` (`TamaTac`) |
-| `Bleep` | `set(BLEEP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../../Libraries/Bleep)` + `file(GLOB BLEEP_SOURCES ${BLEEP_DIR}/Source/*.cpp)` + `INCLUDE_DIRS ... "${BLEEP_DIR}/Include"` (`Voidskim`) |
 | `UnitLcdGfx` | apenas `INCLUDE_DIRS ... ../../../Libraries/UnitLcdGfx/Include` (header-only, `UnitLcdGfxDemo`) |
 
-Inclusões correspondentes no código (padrão de namespace dos headers): `#include <AppLocalisation.h>`, `#include <gfx/Gfx.h>`, `#include <input/AnyInput.h>`, `#include <UnitLcd.h>`, `#include <UnitLcdSink.h>`, `#include <UnitPaHub.h>`, `#include "SfxEngine.h"`, `#include <Bleep/AudioOutput.h>`, `#include <Bleep/Sequencer.h>`.
+Inclusões correspondentes no código (padrão de namespace dos headers): `#include <AppLocalisation.h>`, `#include <gfx/Gfx.h>`, `#include <input/AnyInput.h>`, `#include <UnitLcd.h>`, `#include <UnitLcdSink.h>`, `#include <UnitPaHub.h>`, `#include "SfxEngine.h"`.
 
 ---
 
