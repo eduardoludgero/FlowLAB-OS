@@ -30,7 +30,7 @@
     {
       "id": "flowlab.blemousekey",
       "name": "BLE Mouse and Keyboard",
-      "version": 1,
+      "version": 2,
       "description": "Teclado e mouse Bluetooth"
     }
   ]
