@@ -105,11 +105,10 @@ Os apps do hub compartilham soluções que a documentação detalha:
 
 ## Aplicativos
 
-O hub reúne **21 apps**. Todos seguem o mesmo contrato de pacote; os apps com UI aparecem no launcher, e os headless (`Neatvi`, `Rcc700`, `Xcc700`) rodam pelo Terminal.
+O hub reúne **20 apps**. Todos seguem o mesmo contrato de pacote; os apps com UI aparecem no launcher, e os headless (`Neatvi`, `Rcc700`, `Xcc700`) rodam pelo Terminal.
 
 | App | Categoria | O que faz |
 |---|---|---|
-| [AirMouse](FlowAPP_Hub/Apps/AirMouse) | HID | Mouse Bluetooth LE controlado por inclinação |
 | [Calculator](FlowAPP_Hub/Apps/Calculator) | Utilidade | Calculadora com teclado virtual e teclado físico |
 | [Calendar](FlowAPP_Hub/Apps/Calendar) | Rede | Calendário CalDAV com visão mensal e agenda |
 | [CelulaCarga](FlowAPP_Hub/Apps/CelulaCarga) | Medição | Ensaio de tração/compressão com modos aluno e professor, gráfico em tempo real e exportação CSV |
@@ -138,7 +137,7 @@ O hub reúne **21 apps**. Todos seguem o mesmo contrato de pacote; os apps com U
 ```
 FlowLAB-OS/
 ├── FlowAPP_Hub/
-│   ├── Apps/                    # 21 apps independentes
+│   ├── Apps/                    # 20 apps independentes
 │   ├── Libraries/               # Gfx, Bleep, SfxEngine, AppLocalisation, Input, M5UnitModules...
 │   ├── Scripts/                 # check-elf-isa, check-app-symbols, ferramentas de sprites
 │   ├── Documentation/           # publicação, troubleshooting de Windows, licenças
