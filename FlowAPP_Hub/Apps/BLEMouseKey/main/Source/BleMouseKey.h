@@ -16,7 +16,7 @@
 constexpr const char* BLE_MOUSE_KEY_APP_ID = "flowlab.blemousekey";
 
 enum class BleCommandType : uint8_t {
-    ToggleScan,
+    StartScan,
     SetRadio,
     Connect,
     Disconnect,

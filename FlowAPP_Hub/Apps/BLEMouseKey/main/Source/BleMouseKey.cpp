@@ -325,7 +325,7 @@ void updateUiLocked(Context* ctx, bool updatePeers = true) {
     }
 
     if (ctx->scanButton != nullptr) {
-        const bool enabled = ctx->btAvailable && ctx->radioState == BT_RADIO_STATE_ON;
+        const bool enabled = ctx->btAvailable && ctx->radioState == BT_RADIO_STATE_ON && !ctx->scanning;
         if (enabled) {
             lv_obj_remove_state(ctx->scanButton, LV_STATE_DISABLED);
         } else {
@@ -333,7 +333,7 @@ void updateUiLocked(Context* ctx, bool updatePeers = true) {
         }
     }
     if (ctx->scanLabel != nullptr) {
-        lv_label_set_text(ctx->scanLabel, ctx->scanning ? tr("Stop scan") : tr("Scan"));
+        lv_label_set_text(ctx->scanLabel, ctx->scanning ? tr("Scanning...") : tr("Scan"));
     }
 
     if (ctx->peersList != nullptr) {
@@ -379,7 +379,7 @@ void onRadioSwitch(lv_event_t* event) {
 
 void onScanClicked(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
-    sendCommand(ctx, BleCommandType::ToggleScan);
+    sendCommand(ctx, BleCommandType::StartScan);
 }
 
 void onDoneClicked(lv_event_t* event) {
@@ -475,12 +475,17 @@ void processCommands(Context* ctx) {
                 }
                 break;
 
-            case BleCommandType::ToggleScan:
+            case BleCommandType::StartScan:
                 if (ctx->btAvailable && ctx->radioState == BT_RADIO_STATE_ON) {
                     if (bluetooth_is_scanning(ctx->btDevice)) {
-                        bluetooth_scan_stop(ctx->btDevice);
+                        LOG_I(TAG, "Scan is already active");
+                        break;
+                    }
+                    const error_t result = bluetooth_scan_start(ctx->btDevice);
+                    if (result == ERROR_NONE) {
+                        ctx->scanning = true;
                     } else {
-                        bluetooth_scan_start(ctx->btDevice);
+                        LOG_W(TAG, "Failed to start scan: %s", error_to_string(result));
                     }
                 }
                 break;
@@ -533,11 +538,7 @@ void handleBtEvent(Context* ctx, const BtEvent& event) {
     switch (event.type) {
         case BT_EVENT_RADIO_STATE_CHANGED:
             ctx->radioState = event.radio_state;
-            if (event.radio_state == BT_RADIO_STATE_ON) {
-                if (ctx->btDevice != nullptr && !bluetooth_is_scanning(ctx->btDevice)) {
-                    bluetooth_scan_start(ctx->btDevice);
-                }
-            } else if (event.radio_state == BT_RADIO_STATE_OFF) {
+            if (event.radio_state == BT_RADIO_STATE_OFF) {
                 ctx->scanning = false;
                 ctx->keyboardConnected = false;
                 ctx->mouseConnected = false;
