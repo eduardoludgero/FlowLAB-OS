@@ -105,7 +105,7 @@ Os apps do hub compartilham soluções que a documentação detalha:
 
 ## Aplicativos
 
-O hub reúne **22 apps**. Todos seguem o mesmo contrato de pacote; os apps com UI aparecem no launcher, e os headless (`Neatvi`, `Rcc700`, `Xcc700`) rodam pelo Terminal.
+O hub reúne **21 apps**. Todos seguem o mesmo contrato de pacote; os apps com UI aparecem no launcher, e os headless (`Neatvi`, `Rcc700`, `Xcc700`) rodam pelo Terminal.
 
 | App | Categoria | O que faz |
 |---|---|---|
@@ -114,7 +114,6 @@ O hub reúne **22 apps**. Todos seguem o mesmo contrato de pacote; os apps com U
 | [Calendar](FlowAPP_Hub/Apps/Calendar) | Rede | Calendário CalDAV com visão mensal e agenda |
 | [CelulaCarga](FlowAPP_Hub/Apps/CelulaCarga) | Medição | Ensaio de tração/compressão com modos aluno e professor, gráfico em tempo real e exportação CSV |
 | [Clock](FlowAPP_Hub/Apps/Clock) | Utilidade | Relógio digital e analógico, 12/24 h e data do sistema |
-| [Diceware](FlowAPP_Hub/Apps/Diceware) | Segurança | Gerador de frases-senha Diceware |
 | [Doom](FlowAPP_Hub/Apps/Doom) | Jogo | Port do `doomgeneric` com render próprio e áudio FM |
 | [EspNowBridge](FlowAPP_Hub/Apps/EspNowBridge) | Firmware | Atualiza o firmware do ESP32-C6 para habilitar ESP-NOW |
 | [GfxBenchmark](FlowAPP_Hub/Apps/GfxBenchmark) | Gráficos | Benchmark das primitivas da biblioteca Gfx |
@@ -139,7 +138,7 @@ O hub reúne **22 apps**. Todos seguem o mesmo contrato de pacote; os apps com U
 ```
 FlowLAB-OS/
 ├── FlowAPP_Hub/
-│   ├── Apps/                    # 22 apps independentes
+│   ├── Apps/                    # 21 apps independentes
 │   ├── Libraries/               # Gfx, Bleep, SfxEngine, AppLocalisation, Input, M5UnitModules...
 │   ├── Scripts/                 # check-elf-isa, check-app-symbols, ferramentas de sprites
 │   ├── Documentation/           # publicação, troubleshooting de Windows, licenças

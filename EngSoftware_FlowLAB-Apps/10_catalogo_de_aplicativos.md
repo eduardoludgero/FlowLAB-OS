@@ -2,10 +2,10 @@
 
 Este catálogo documenta a programação de **todos os 30 aplicativos** da pasta `FlowAPP_Hub/Apps` (com exceção do app-alvo **CelulaCarga**, citado apenas pelo nome), e das bibliotecas compartilhadas em `FlowAPP_Hub/Libraries`. Tudo foi levantado a partir do **código-fonte real** (`read`/`grep`/`glob`/`pwsh`) — nenhuma API ou nome de arquivo foi inventado.
 
-> **Nota:** este catálogo preserva a análise dos 30 apps do escopo original. Nove deles —
-> `M5UnitTest`, `MediaKeys`, `MidiController`, `MystifyDemo`, `MystifySpiDemo`, `TamaTac`, `Tone`,
-> `TwoEleven` e `UnitLcdGfxDemo` — foram removidos do hub depois da análise; suas seções continuam
-> aqui como referência para reimplementação.
+> **Nota:** este catálogo preserva a análise dos 30 apps do escopo original. Dez deles —
+> `Diceware`, `M5UnitTest`, `MediaKeys`, `MidiController`, `MystifyDemo`, `MystifySpiDemo`,
+> `TamaTac`, `Tone`, `TwoEleven` e `UnitLcdGfxDemo` — foram removidos do hub depois da análise;
+> suas seções continuam aqui como referência para reimplementação.
 
 > Convenção de caminhos: `Apps/<App>/...` e `Libraries/<Lib>/...` são relativos a `C:/Users/Eduardo/FlowLAB-OS/FlowAPP_Hub/`.
 

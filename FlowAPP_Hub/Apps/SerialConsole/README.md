@@ -1,10 +1,20 @@
-# Diceware
+# Serial Console
 
-This application is based on the [Diceware](https://en.wikipedia.org/wiki/Diceware) passphrase generator.
+Terminal serial para uma UART do FlowLAB-OS. Escolha a UART e a velocidade, conecte e envie ou
+receba texto — útil para conversar com módulos GPS, outros microcontroladores e dispositivos
+seriais.
 
-In a regular Diceware scenario, you roll 6 dice and match it with the corresponding word from the word list.
-In this application, it is simplified by getting a 32 bit random integer to get a random word from the word list.
+## Uso
 
-The application asks to enable Wi-Fi because of the hardware [random generator on the ESP32](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/system/random.html).
-You can enable the Wi-Fi radio to improve the randomness. You don't have to be connected to any network.
-If you automatically connect to a Wi-Fi network, go to the network settings and manually disconnect from it.
+- Selecione a **UART** e o **baud rate** na tela de conexão.
+- Conecte para abrir o console: o texto recebido aparece na tela e o que você digita é enviado
+  pela UART.
+- A conexão pode ser encerrada a qualquer momento.
+- A UART e a velocidade escolhidas ficam salvas em `serial_console.properties` e são restauradas
+  na próxima abertura.
+
+## Notas
+
+- O app usa o controlador UART do kernel e mantém threads separadas para a leitura dos bytes e
+  para a atualização da tela.
+- O console é somente uma conexão por vez.

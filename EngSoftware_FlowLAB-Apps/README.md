@@ -10,11 +10,11 @@ criação do app **CelulaCarga** (célula de carga / balança).
 > das bibliotecas em `FlowAPP_Hub/Libraries`.
 
 > **Nota de atualização (pós-análise).** Este material é um *snapshot* da análise feita sobre os
-> **30 apps do escopo original** (excluindo o CelulaCarga). Depois dela, **M5UnitTest, MediaKeys,
-> MidiController, MystifyDemo, MystifySpiDemo, TamaTac, Tone, TwoEleven e UnitLcdGfxDemo** foram
-> removidos do hub. Suas seções, tabelas e exemplos foram **mantidos de propósito** como referência
-> para implementações futuras. O hub atual tem **22 apps**; as menções a “30 apps” neste material
-> referem-se ao escopo original da análise.
+> **30 apps do escopo original** (excluindo o CelulaCarga). Depois dela, **Diceware, M5UnitTest,
+> MediaKeys, MidiController, MystifyDemo, MystifySpiDemo, TamaTac, Tone, TwoEleven e
+> UnitLcdGfxDemo** foram removidos do hub. Suas seções, tabelas e exemplos foram **mantidos de
+> propósito** como referência para implementações futuras. O hub atual tem **21 apps**; as menções
+> a “30 apps” neste material referem-se ao escopo original da análise.
 
 ## Índice
 
