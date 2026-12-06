@@ -76,8 +76,8 @@ std::string stemOf(const std::string& fileName) {
     return dot == std::string::npos ? fileName : fileName.substr(0, dot);
 }
 
-/** Reads the width/height of the SVG's root element and returns its aspect ratio (width / height). */
-bool readSvgAspect(const std::string& path, float& aspect) {
+/** Reads the width/height of the SVG's root element. */
+bool readSvgSize(const std::string& path, float& width, float& height) {
     FILE* file = fopen(path.c_str(), "rb");
     if (file == nullptr) return false;
     char head[2048];
@@ -90,15 +90,16 @@ bool readSvgAspect(const std::string& path, float& aspect) {
     const char* end = strchr(root, '>');
     if (end == nullptr) return false;
 
-    const char* width = strstr(root, "width=\"");
-    const char* height = strstr(root, "height=\"");
-    if (width == nullptr || height == nullptr || width > end || height > end) return false;
+    const char* widthAttr = strstr(root, "width=\"");
+    const char* heightAttr = strstr(root, "height=\"");
+    if (widthAttr == nullptr || heightAttr == nullptr || widthAttr > end || heightAttr > end) return false;
 
-    const float w = strtof(width + strlen("width=\""), nullptr);
-    const float h = strtof(height + strlen("height=\""), nullptr);
+    const float w = strtof(widthAttr + strlen("width=\""), nullptr);
+    const float h = strtof(heightAttr + strlen("height=\""), nullptr);
     if (w <= 0.0f || h <= 0.0f) return false;
 
-    aspect = w / h;
+    width = w;
+    height = h;
     return true;
 }
 
@@ -198,19 +199,32 @@ bool loadPng(ImageButton& button, const std::string& path) {
     size_t size = 0;
     if (!readFile(path, &data, &size)) return false;
 
+    // Width/height live in the IHDR chunk (bytes 16..23, big endian). Knowing them up front lets
+    // the layout size the tile to the artwork instead of trusting the decoding step.
+    uint32_t width = 0;
+    uint32_t height = 0;
+    if (size >= 24 && data[0] == 0x89 && data[1] == 'P' && data[2] == 'N' && data[3] == 'G') {
+        width = (static_cast<uint32_t>(data[16]) << 24) | (static_cast<uint32_t>(data[17]) << 16) |
+                (static_cast<uint32_t>(data[18]) << 8) | data[19];
+        height = (static_cast<uint32_t>(data[20]) << 24) | (static_cast<uint32_t>(data[21]) << 16) |
+                 (static_cast<uint32_t>(data[22]) << 8) | data[23];
+    }
+
     button.encoded = data;
     button.encodedSize = size;
     button.image.header.magic = LV_IMAGE_HEADER_MAGIC;
-    // The decoder overrides these; LVGL only needs the bytes to sniff the format.
+    // The PNG decoder reads the real values from the bytes; these are for the layout and the log.
     button.image.header.cf = LV_COLOR_FORMAT_ARGB8888;
     button.image.header.flags = 0;
-    button.image.header.w = 0;
-    button.image.header.h = 0;
+    button.image.header.w = static_cast<uint16_t>(width);
+    button.image.header.h = static_cast<uint16_t>(height);
     button.image.header.stride = 0;
     button.image.data_size = static_cast<uint32_t>(size);
     button.image.data = data;
     button.image.reserved = nullptr;
     button.image.reserved_2 = nullptr;
+    LOG_I(TAG, "%s: PNG %ux%u (%u bytes)", button.fileName.c_str(),
+          static_cast<unsigned>(width), static_cast<unsigned>(height), static_cast<unsigned>(size));
     return true;
 }
 
@@ -320,13 +334,21 @@ std::vector<ImageButton> loadImageButtons(const char* assetFolder, int maxWidth,
         const std::string path = std::string(directory) + "/" + file.svg;
 
         // The rasterizer fits the drawing into a square of `size` pixels. Pick the size that makes
-        // the drawing as large as possible inside the maxWidth x maxHeight box.
+        // the drawing as large as possible inside the maxWidth x maxHeight box, never upscaling it:
+        // a drawing that is smaller than the box keeps its own pixels (sharper and cheaper).
+        float svgWidth = 0.0f;
+        float svgHeight = 0.0f;
         float aspect = 1.0f;
-        if (!readSvgAspect(path, aspect)) aspect = 1.0f;
-        if (aspect <= 0.0f) aspect = 1.0f;
+        if (readSvgSize(path, svgWidth, svgHeight)) {
+            aspect = svgWidth / svgHeight;
+        } else {
+            LOG_W(TAG, "%s: no width/height in the SVG, assuming a square", file.svg.c_str());
+        }
         const float byWidth = aspect < 1.0f ? maxWidth / aspect : static_cast<float>(maxWidth);
         const float byHeight = aspect < 1.0f ? static_cast<float>(maxHeight) : maxHeight * aspect;
-        const float size = std::min(byWidth, byHeight);
+        float size = std::min(byWidth, byHeight);
+        const float intrinsic = std::max(svgWidth, svgHeight);
+        if (intrinsic > 0.0f && size > intrinsic) size = intrinsic;
 
         lv_draw_buf_t* buffer = nullptr;
         if (size >= 4.0f) {
@@ -336,8 +358,12 @@ std::vector<ImageButton> loadImageButtons(const char* assetFolder, int maxWidth,
             cropToArtwork(button, buffer);
             lv_draw_buf_destroy(buffer);
         }
-        if (button.pixels == nullptr) {
-            LOG_W(TAG, "Could not rasterize %s", button.fileName.c_str());
+        if (button.pixels != nullptr) {
+            LOG_I(TAG, "%s: SVG %dx%d -> %ux%u", file.svg.c_str(),
+                  static_cast<int>(svgWidth), static_cast<int>(svgHeight),
+                  button.image.header.w, button.image.header.h);
+        } else {
+            LOG_W(TAG, "Could not rasterize %s", file.svg.c_str());
         }
 
         buttons.push_back(button);

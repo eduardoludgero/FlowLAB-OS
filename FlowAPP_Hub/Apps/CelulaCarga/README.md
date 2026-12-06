@@ -108,7 +108,8 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 |---|---|---|
 | anterior | 0.06 | 6 |
 | 0.2.0 (remodelação visual: botões com imagem) | 0.2.0 | 7 |
-| próxima | 0.3.0 | 8 |
+| 0.2.1 (clique dos botões, tamanhos fixos, logs) | 0.2.1 | 8 |
+| próxima | 0.3.0 | 9 |
 
 ## Publicação no FlowApp Hub
 

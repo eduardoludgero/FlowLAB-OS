@@ -19,10 +19,10 @@ constexpr lv_coord_t TILE_PAD = 6;
 /** Room reserved for the label under the artwork (two lines of the small font). */
 constexpr lv_coord_t LABEL_HEIGHT = 44;
 /** Height the essay artwork is rasterized to; the width follows each drawing's aspect. */
-constexpr lv_coord_t ESSAY_ART_HEIGHT = 300;
-/** Bigger box for the two mode buttons. */
-constexpr lv_coord_t MODE_ART_WIDTH = 320;
-constexpr lv_coord_t MODE_ART_HEIGHT = 420;
+constexpr lv_coord_t ESSAY_ART_HEIGHT = 280;
+/** Box of the two mode buttons. */
+constexpr lv_coord_t MODE_ART_WIDTH = 281;
+constexpr lv_coord_t MODE_ART_HEIGHT = 375;
 
 /** Cell size of the essay grid on a screen of the given width: the artwork fills the cell width. */
 struct GridMetrics {

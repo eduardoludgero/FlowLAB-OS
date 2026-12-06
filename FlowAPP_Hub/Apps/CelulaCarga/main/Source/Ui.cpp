@@ -8,6 +8,7 @@
 #include <lvgl/fonts.h>
 #include <lvgl/lvgl.h>
 #include <lvgl/widgets/toolbar.h>
+#include <tactility/log.h>
 
 #include <cctype>
 #include <cstdint>
@@ -18,8 +19,12 @@ namespace celulacarga {
 
 namespace {
 
+/** Tag of the app's log lines (`idf.py monitor` / WebServer logs). */
+constexpr auto* TAG = "CelulaCarga";
+
 constexpr uint32_t REFRESH_PERIOD_MS = 33; // ~30 FPS
 
+using layout::ESSAY_ART_HEIGHT;
 using layout::LABEL_HEIGHT;
 using layout::MODE_ART_HEIGHT;
 using layout::MODE_ART_WIDTH;
@@ -104,14 +109,20 @@ bool isCompressionAsset(const std::string& fileName) {
 }
 
 /**
- * An image button: the artwork on top and, below it, the label that the asset file name carries.
- * The button's user data is the ImageButton itself, so a single click callback can tell which
- * asset was pressed.
+ * An image button: the artwork inside a fixed box, and the label that the asset file name carries
+ * below it. The button's user data is the ImageButton itself, so a single click callback can tell
+ * which asset was pressed.
+ *
+ * Every object inside the button is made transparent to clicks: LVGL makes every object clickable
+ * by default, so a full-size container would swallow the click and the button would never hear it.
  */
 lv_obj_t* makeImageTile(lv_obj_t* parent, const ImageButton& asset, const char* labelText,
-                        lv_coord_t width, lv_coord_t height, lv_event_cb_t callback, void* userData) {
+                        lv_coord_t artWidth, lv_coord_t artHeight, lv_event_cb_t callback, void* userData) {
+    const lv_coord_t tileWidth = artWidth + 2 * TILE_PAD;
+    const lv_coord_t tileHeight = artHeight + LABEL_HEIGHT + 2 * TILE_PAD + 4;
+
     lv_obj_t* tile = lv_button_create(parent);
-    lv_obj_set_size(tile, width, height);
+    lv_obj_set_size(tile, tileWidth, tileHeight);
     lv_obj_remove_flag(tile, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_radius(tile, 14, 0);
     lv_obj_set_style_pad_all(tile, TILE_PAD, 0);
@@ -127,20 +138,27 @@ lv_obj_t* makeImageTile(lv_obj_t* parent, const ImageButton& asset, const char* 
 
     lv_obj_t* art = lv_obj_create(tile);
     lv_obj_remove_style_all(art);
-    lv_obj_set_width(art, LV_PCT(100));
-    lv_obj_set_flex_grow(art, 1);
+    lv_obj_set_size(art, artWidth, artHeight);
+    lv_obj_remove_flag(art, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_remove_flag(art, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_flex_flow(art, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(art, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    if (asset.image.data != nullptr) {
+
+    if (asset.image.data != nullptr && asset.image.header.w > 0 && asset.image.header.h > 0) {
         lv_obj_t* image = lv_image_create(art);
+        lv_obj_remove_flag(image, LV_OBJ_FLAG_CLICKABLE);
         lv_image_set_src(image, &asset.image);
+        // LVGL sizes the widget from the source; make it explicit so a PNG whose size is only known
+        // after decoding can't be drawn (and clipped) inside a smaller box.
+        lv_obj_set_size(image, asset.image.header.w, asset.image.header.h);
     } else {
         lv_obj_t* placeholder = lv_label_create(art);
+        lv_obj_remove_flag(placeholder, LV_OBJ_FLAG_CLICKABLE);
         lv_label_set_text(placeholder, LV_SYMBOL_IMAGE);
     }
 
     lv_obj_t* label = lv_label_create(tile);
+    lv_obj_remove_flag(label, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_width(label, LV_PCT(100));
     lv_obj_set_height(label, LABEL_HEIGHT);
     lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_WRAP);
@@ -150,7 +168,21 @@ lv_obj_t* makeImageTile(lv_obj_t* parent, const ImageButton& asset, const char* 
 
     lv_obj_set_user_data(tile, const_cast<ImageButton*>(&asset));
     lv_obj_add_event_cb(tile, callback, LV_EVENT_CLICKED, userData);
+
+    LOG_I(TAG, "tile %s: %dx%d, art %dx%d, image %ux%u", asset.fileName.c_str(),
+          static_cast<int>(tileWidth), static_cast<int>(tileHeight),
+          static_cast<int>(artWidth), static_cast<int>(artHeight),
+          static_cast<unsigned>(asset.image.header.w), static_cast<unsigned>(asset.image.header.h));
     return tile;
+}
+
+/** The ImageButton behind a click on one of the image tiles. */
+const ImageButton* clickedAsset(lv_event_t* event) {
+    auto* asset = static_cast<const ImageButton*>(lv_obj_get_user_data(lv_event_get_current_target_obj(event)));
+    if (asset == nullptr) {
+        LOG_W(TAG, "A tile was clicked but carries no asset");
+    }
+    return asset;
 }
 
 // Forward declarations (defined in the "Views" section below).
@@ -193,6 +225,9 @@ void startRun(Context* ctx) {
 
     const std::string subject = (ctx->mode == AccessMode::Student) ? ctx->email : "professor";
     ctx->csv.start(ctx->dataDirectory, subject);
+    LOG_I(TAG, "start: assay %d, rate %u S/s, subject '%s', dir '%s'", static_cast<int>(ctx->assay),
+          static_cast<unsigned>(SensorAds1261::RATES[ctx->rateIndex]), subject.c_str(),
+          ctx->dataDirectory);
 
     ctx->running = true;
     updateStartButton(ctx);
@@ -200,6 +235,7 @@ void startRun(Context* ctx) {
 }
 
 void stopRun(Context* ctx) {
+    LOG_I(TAG, "stop after %.1f s", static_cast<double>(ctx->elapsedSec));
     ctx->running = false;
     ctx->csv.stop();
     updateStartButton(ctx);
@@ -247,6 +283,7 @@ void onViewTimer(lv_timer_t* timer) {
 
 void onBack(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    LOG_I(TAG, "back pressed on view %d", static_cast<int>(ctx->view));
     switch (ctx->view) {
         case View::Email:
             showView(ctx, View::ModeSelection);
@@ -264,12 +301,14 @@ void onBack(lv_event_t* event) {
 
 void onStudent(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    LOG_I(TAG, "student mode selected");
     ctx->mode = AccessMode::Student;
     showView(ctx, View::Email);
 }
 
 void onTeacher(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    LOG_I(TAG, "teacher mode selected");
     ctx->mode = AccessMode::Teacher;
     ctx->email.clear();
     showView(ctx, View::AssaySelection);
@@ -277,8 +316,9 @@ void onTeacher(lv_event_t* event) {
 
 /** One of the two mode buttons: the asset's file name decides which mode it opens. */
 void onModeButton(lv_event_t* event) {
-    auto* asset = static_cast<const ImageButton*>(lv_obj_get_user_data(lv_event_get_target_obj(event)));
+    const ImageButton* asset = clickedAsset(event);
     if (asset == nullptr) return;
+    LOG_I(TAG, "mode button clicked: %s", asset->fileName.c_str());
     if (isStudentAsset(asset->fileName)) {
         onStudent(event);
     } else {
@@ -290,12 +330,14 @@ void onEmailContinue(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
     const std::string email = trim(ctx->emailInput ? lv_textarea_get_text(ctx->emailInput) : "");
     if (email.empty()) {
+        LOG_W(TAG, "continue pressed without an e-mail");
         if (ctx->emailErrorLabel) {
             lv_label_set_text(ctx->emailErrorLabel, tr("Email is required"));
             lv_obj_remove_flag(ctx->emailErrorLabel, LV_OBJ_FLAG_HIDDEN);
         }
         return;
     }
+    LOG_I(TAG, "e-mail accepted (%u chars)", static_cast<unsigned>(email.size()));
     ctx->email = email;
     showView(ctx, View::AssaySelection);
 }
@@ -303,7 +345,7 @@ void onEmailContinue(lv_event_t* event) {
 /** One of the essay buttons: the asset's file name decides which test it opens. */
 void onEssayButton(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
-    auto* asset = static_cast<const ImageButton*>(lv_obj_get_user_data(lv_event_get_target_obj(event)));
+    const ImageButton* asset = clickedAsset(event);
     if (asset == nullptr) return;
 
     ctx->selectedEssay = asset->label;
@@ -315,6 +357,8 @@ void onEssayButton(lv_event_t* event) {
         // The button exists (the artwork is there) but the acquisition isn't implemented yet.
         ctx->assay = AssayType::Other;
     }
+    LOG_I(TAG, "essay button clicked: %s (assay %d)", asset->fileName.c_str(),
+          static_cast<int>(ctx->assay));
     showView(ctx, View::Test);
 }
 
@@ -335,6 +379,7 @@ void onAssayCompression(lv_event_t* event) {
 
 void onStartStop(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    LOG_I(TAG, "start/stop pressed (running %d)", ctx->running ? 1 : 0);
     if (ctx->running) {
         stopRun(ctx);
     } else {
@@ -350,6 +395,7 @@ void onRateChanged(lv_event_t* event) {
     if (index < SensorAds1261::RATE_COUNT) {
         ctx->rateIndex = index;
         ctx->sensor.begin(SensorAds1261::RATES[ctx->rateIndex]);
+        LOG_I(TAG, "rate -> %u S/s", static_cast<unsigned>(SensorAds1261::RATES[ctx->rateIndex]));
     }
 }
 
@@ -365,10 +411,14 @@ void onGraphSizeChanged(lv_event_t* event) {
 // ── Views ─────────────────────────────────────────────────────────────────────
 
 void showView(Context* ctx, View view) {
+    LOG_I(TAG, "show view %d (mode %d, running %d)", static_cast<int>(view),
+          static_cast<int>(ctx->mode), ctx->running ? 1 : 0);
     ctx->view = view;
     if (ctx->viewTimer == nullptr) {
         ctx->viewTimer = lv_timer_create(onViewTimer, 0, ctx);
         lv_timer_set_repeat_count(ctx->viewTimer, 1);
+    } else {
+        LOG_W(TAG, "a view change is already queued");
     }
 }
 
@@ -394,12 +444,23 @@ void buildModeSelection(Context* ctx) {
     lv_obj_set_style_pad_column(row, 2 * TILE_GAP, 0);
     lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
 
-    const lv_coord_t tileWidth = MODE_ART_WIDTH + 2 * TILE_PAD + 8;
-    const lv_coord_t tileHeight = MODE_ART_HEIGHT + LABEL_HEIGHT + 2 * TILE_PAD + 8;
+    // The two buttons share one art box, sized to the largest artwork so nothing gets clipped.
+    lv_coord_t artWidth = 0;
+    lv_coord_t artHeight = 0;
+    for (const ImageButton& asset : ctx->modeButtons) {
+        if (asset.image.header.w > artWidth) artWidth = asset.image.header.w;
+        if (asset.image.header.h > artHeight) artHeight = asset.image.header.h;
+    }
+    if (artWidth <= 0) artWidth = MODE_ART_WIDTH;
+    if (artHeight <= 0) artHeight = MODE_ART_HEIGHT;
+
     for (const ImageButton& asset : ctx->modeButtons) {
         const char* label = isStudentAsset(asset.fileName) ? tr("Student") : tr("Teacher");
-        makeImageTile(row, asset, label, tileWidth, tileHeight, onModeButton, ctx);
+        makeImageTile(row, asset, label, artWidth, artHeight, onModeButton, ctx);
     }
+    LOG_I(TAG, "mode screen: %u buttons, art box %dx%d",
+          static_cast<unsigned>(ctx->modeButtons.size()), static_cast<int>(artWidth),
+          static_cast<int>(artHeight));
 }
 
 void buildEmail(Context* ctx) {
@@ -436,6 +497,7 @@ void buildAssaySelection(Context* ctx) {
     }
 
     const auto metrics = layout::essayGrid(lv_display_get_horizontal_resolution(nullptr));
+    const lv_coord_t artWidth = metrics.cellWidth - 2 * TILE_PAD;
 
     lv_obj_t* grid = lv_obj_create(ctx->content);
     lv_obj_remove_style_all(grid);
@@ -448,9 +510,12 @@ void buildAssaySelection(Context* ctx) {
     lv_obj_set_style_pad_all(grid, 0, 0);
 
     for (const ImageButton& asset : ctx->essayButtons) {
-        makeImageTile(grid, asset, asset.label.c_str(), metrics.cellWidth, metrics.cellHeight,
-                      onEssayButton, ctx);
+        makeImageTile(grid, asset, asset.label.c_str(), artWidth, ESSAY_ART_HEIGHT, onEssayButton, ctx);
     }
+    LOG_I(TAG, "essay screen: %u buttons, %d columns, art box %dx%d, cell %dx%d",
+          static_cast<unsigned>(ctx->essayButtons.size()), metrics.columns,
+          static_cast<int>(artWidth), static_cast<int>(ESSAY_ART_HEIGHT),
+          static_cast<int>(metrics.cellWidth), static_cast<int>(metrics.cellHeight));
 }
 
 /** The test screen of an essay whose acquisition isn't implemented yet. */
@@ -579,6 +644,10 @@ void buildView(Context* ctx) {
         case View::AssaySelection: buildAssaySelection(ctx); break;
         case View::Test: buildTest(ctx); break;
     }
+
+    lv_obj_update_layout(ctx->root);
+    LOG_I(TAG, "view %d built (root %dx%d)", static_cast<int>(ctx->view),
+          static_cast<int>(lv_obj_get_width(ctx->root)), static_cast<int>(lv_obj_get_height(ctx->root)));
 }
 
 } // namespace
