@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="280" viewBox="0 0 220 280">
+  <defs>
+    <linearGradient id="gripBlueProf" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#13457A"/>
+      <stop offset="32%" stop-color="#256EB8"/>
+      <stop offset="62%" stop-color="#3888D6"/>
+      <stop offset="100%" stop-color="#0E345E"/>
+    </linearGradient>
+    <linearGradient id="darkBlueProf" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0E345E"/>
+      <stop offset="50%" stop-color="#1A528C"/>
+      <stop offset="100%" stop-color="#0A2540"/>
+    </linearGradient>
+    <linearGradient id="steelProf" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="38%" stop-color="#E2E8F0"/>
+      <stop offset="65%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="hairSteel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="50%" stop-color="#64748B"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="amberAccent" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Elemento Técnico de Engenharia (Engrenagem + Mira de Referência) -->
+  <g opacity="0.95">
+    <path d="M188.5,68.0 L188.3,70.5 L193.5,72.8 L191.8,77.9 L186.3,76.7 L185.0,78.9 L183.3,80.8 L186.2,85.7 L181.8,88.9 L178.1,84.6 L175.7,85.6 L173.2,86.2 L172.7,91.8 L167.3,91.8 L166.8,86.2 L164.3,85.6 L161.9,84.6 L158.2,88.9 L153.8,85.7 L156.7,80.8 L155.0,78.9 L153.7,76.7 L148.2,77.9 L146.5,72.8 L151.7,70.5 L151.5,68.0 L151.7,65.5 L146.5,63.2 L148.2,58.1 L153.7,59.3 L155.0,57.1 L156.7,55.2 L153.8,50.3 L158.2,47.1 L161.9,51.4 L164.3,50.4 L166.8,49.8 L167.3,44.2 L172.7,44.2 L173.2,49.8 L175.7,50.4 L178.1,51.4 L181.8,47.1 L186.2,50.3 L183.3,55.2 L185.0,57.1 L186.3,59.3 L191.8,58.1 L193.5,63.2 L188.3,65.5 Z" fill="url(#steelProf)" stroke="#334155" stroke-width="1.4" stroke-linejoin="round"/>
+    <circle cx="170" cy="68" r="11.5" fill="none" stroke="#64748B" stroke-width="1.1"/>
+    <circle cx="170" cy="68" r="7" fill="#1D5FA8" stroke="#0A2540" stroke-width="1.3"/>
+    <circle cx="170" cy="68" r="2.8" fill="#E2E8F0"/>
+  </g>
+  <g stroke="#94A3B8" stroke-width="1.1" stroke-linecap="round">
+    <line x1="25" y1="68" x2="51" y2="68" stroke-dasharray="3,2.5"/>
+    <line x1="38" y1="55" x2="38" y2="81" stroke-dasharray="3,2.5"/>
+    <circle cx="38" cy="68" r="4.8" fill="none" stroke="#EF4444" stroke-width="1.2"/>
+  </g>
+
+  <!-- Busto / Paletó do Professor -->
+  <g stroke="#0A2540" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M26,258 V224 C26,188 54,170 88,166 H132 C166,170 194,188 194,224 V258 A8,8 0 0 1 186,266 H34 A8,8 0 0 1 26,258 Z" fill="url(#gripBlueProf)"/>
+    <path d="M36,256 V225 C36,197 58,181 86,177" fill="none" stroke="#60A5FA" stroke-opacity="0.35" stroke-width="1.2"/>
+    <path d="M184,256 V225 C184,197 162,181 134,177" fill="none" stroke="#60A5FA" stroke-opacity="0.35" stroke-width="1.2"/>
+
+    <!-- Camisa (V-neck) -->
+    <path d="M88,166 L110,232 L132,166 Z" fill="#F8FAFC" stroke="#334155" stroke-width="1.4"/>
+
+    <!-- Gravata (Destaque Âmbar) -->
+    <polygon points="105,172 115,172 113,181 107,181" fill="url(#amberAccent)" stroke="#78350F" stroke-width="1.2"/>
+    <polygon points="107,181 113,181 116,218 110,228 104,218" fill="url(#amberAccent)" stroke="#78350F" stroke-width="1.2"/>
+
+    <!-- Lapelas do Paletó -->
+    <path d="M88,166 L73,188 L85,196 L78,207 L110,234 L88,166 Z" fill="url(#darkBlueProf)"/>
+    <path d="M132,166 L147,188 L135,196 L142,207 L110,234 L132,166 Z" fill="url(#darkBlueProf)"/>
+
+    <!-- Bolso técnico no peito com caneta -->
+    <rect x="142" y="216" width="28" height="5" rx="1.5" fill="url(#steelProf)" stroke="#0A2540" stroke-width="1.2"/>
+    <rect x="159" y="203" width="4" height="13" rx="1" fill="url(#amberAccent)" stroke="#78350F" stroke-width="1"/>
+  </g>
+
+  <!-- Pescoço -->
+  <path d="M96,144 H124 V168 Q110,178 96,168 Z" fill="url(#steelProf)" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Cabeça Minimalista -->
+  <g stroke="#334155" stroke-width="1.5" stroke-linejoin="round">
+    <ellipse cx="74" cy="110" rx="5.5" ry="9" fill="url(#steelProf)"/>
+    <ellipse cx="146" cy="110" rx="5.5" ry="9" fill="url(#steelProf)"/>
+    <rect x="75" y="62" width="70" height="88" rx="35" fill="url(#steelProf)"/>
+  </g>
+
+  <!-- Cabelo Grisalho Estilizado -->
+  <g stroke="#1E293B" stroke-width="1.4" stroke-linejoin="round">
+    <path d="M74,100 C72,72 86,52 111,52 C136,52 148,70 146,100 C143,84 134,76 122,74 C106,72 86,78 74,100 Z" fill="url(#hairSteel)"/>
+    <path d="M92,62 Q112,57 132,64" fill="none" stroke="#F1F5F9" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/>
+  </g>
+
+  <!-- Óculos Característicos do Professor -->
+  <g stroke="#0A2540" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <line x1="74" y1="103" x2="80" y2="103"/>
+    <line x1="140" y1="103" x2="146" y2="103"/>
+    <path d="M105,104 Q110,100 115,104" fill="none"/>
+    <rect x="80" y="96" width="25" height="16" rx="4" fill="#BAE6FD" fill-opacity="0.55"/>
+    <rect x="115" y="96" width="25" height="16" rx="4" fill="#BAE6FD" fill-opacity="0.55"/>
+    <line x1="85" y1="108" x2="93" y2="100" stroke="#FFFFFF" stroke-width="1.5" opacity="0.85"/>
+    <line x1="120" y1="108" x2="128" y2="100" stroke="#FFFFFF" stroke-width="1.5" opacity="0.85"/>
+  </g>
+</svg>

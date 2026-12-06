@@ -37,14 +37,18 @@ Regras (implementadas em `main/Source/Assets.cpp`):
    palavras sem acento da tabela `WORDS` (em `Assets.cpp`) são acentuadas. Nomes fora da tabela
    aparecem como estão.
 3. O SVG é rasterizado no aparelho (`lvgl_svg_rasterize_file`) e a margem transparente é recortada.
-   Se existir um **PNG com o mesmo nome** (`Modo_Aluno.png` ao lado de `Modo_Aluno.svg`), ele tem
-   preferência e é decodificado pelo decodificador PNG do firmware. Use o PNG quando o SVG tiver
-   imagem embutida (`<image>`), porque o rasterizador vetorial ignora esse JPEG — é o caso das duas
-   imagens de modo.
-4. O fundo branco das imagens de ensaio foi removido: os desenhos ficam soltos sobre o fundo do tema.
+   O desenho nunca é ampliado: uma arte de 220×280 é desenhada em 220×280, e uma arte menor que a
+   caixa fica centralizada.
+4. Um **PNG com o mesmo nome** (`Modo_Aluno.png` ao lado de `Modo_Aluno.svg`) tem preferência e é
+   decodificado pelo decodificador PNG do firmware. Ele só é necessário quando o SVG tem imagem
+   embutida (`<image>`) ou passa de **200 KB** — nesses casos o rasterizador vetorial ignora o JPEG
+   e/ou demora segundos e dispara o watchdog. Os avatares de modo atuais são vetoriais (5 KB), então
+   **não precisam de PNG**.
+5. O fundo branco das imagens de ensaio foi removido: os desenhos ficam soltos sobre o fundo do tema.
 
-Para regerar um PNG a partir do SVG (as duas imagens de modo), renderize o SVG no tamanho do botão
-(315×420) e salve com o mesmo nome do SVG.
+Os nomes dos arquivos são a chave: `Modo-Aluno.svg` vira o botão "Aluno" (o prefixo `Modo` sai e o
+`-` vira espaço). Cuidado com nomes que só diferem em `-`/`_` (`Modo-Aluno.svg` e `Modo_Aluno.png`
+são **dois** botões diferentes).
 
 ## Estrutura
 
@@ -113,7 +117,8 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.2.3 (grade pelo conteúdo, arte sem recorte) | 0.2.3 | 10 |
 | 0.2.4 (altura da linha, limite de SVG, PNGs dos modos) | 0.2.4 | 11 |
 | 0.2.5 (rótulos com a fonte do subtítulo, brancos no tema escuro) | 0.2.5 | 12 |
-| próxima | 0.3.0 | 13 |
+| 0.2.6 (avatares vetoriais 220×280, sem PNG) | 0.2.6 | 13 |
+| próxima | 0.3.0 | 14 |
 
 ## Publicação no FlowApp Hub
 
