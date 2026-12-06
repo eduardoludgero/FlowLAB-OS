@@ -35,20 +35,18 @@ struct GridMetrics {
  * Grid for a content area of `availableWidth` pixels (already without the screen margins).
  * Always measured against the area the grid really has: the window can be narrower than the
  * display (the OS reserves insets), and a grid sized from the display would run off the edge.
+ *
+ * The column count targets a cell of about 170 px, which is what keeps the labels readable: with
+ * narrower cells LVGL has to break words in the middle ("Arrancame" / "nto").
  */
 inline GridMetrics essayGridForWidth(lv_coord_t availableWidth) {
     GridMetrics metrics;
-    if (availableWidth >= 900) {
-        metrics.columns = 7;
-    } else if (availableWidth >= 700) {
-        metrics.columns = 6;
-    } else if (availableWidth >= 480) {
-        metrics.columns = 4;
-    } else {
-        metrics.columns = 3;
-    }
-    const lv_coord_t usable = availableWidth - (metrics.columns - 1) * TILE_GAP;
-    metrics.cellWidth = usable > 0 ? usable / metrics.columns : availableWidth;
+    int columns = availableWidth / 170;
+    if (columns < 3) columns = 3;
+    if (columns > 8) columns = 8;
+    metrics.columns = columns;
+    const lv_coord_t usable = availableWidth - (columns - 1) * TILE_GAP;
+    metrics.cellWidth = usable > 0 ? usable / columns : availableWidth;
     metrics.cellHeight = ESSAY_ART_HEIGHT + LABEL_HEIGHT + 2 * TILE_PAD + 4;
     return metrics;
 }
@@ -61,6 +59,15 @@ inline GridMetrics essayGrid(lv_coord_t screenWidth) {
 /** Width the essay artwork is rasterized to, so it fills a grid cell. */
 inline lv_coord_t essayArtWidth(lv_coord_t screenWidth) {
     return essayGrid(screenWidth).cellWidth - 2 * TILE_PAD;
+}
+
+/**
+ * Box the artwork is actually rasterized to. It leaves a small margin inside the cell: the window
+ * can be a few pixels narrower than the display, and a drawing wider than its box would be clipped.
+ */
+inline lv_coord_t essayRasterWidth(lv_coord_t screenWidth) {
+    const lv_coord_t width = essayArtWidth(screenWidth) - 8;
+    return width > 0 ? width : essayArtWidth(screenWidth);
 }
 
 } // namespace layout

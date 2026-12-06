@@ -50,7 +50,7 @@ int main(int argc, char* argv[]) {
         if (width > 0) screenWidth = width;
         lvgl_unlock();
     }
-    ctx.essayButtons = loadImageButtons("btns_essays", layout::essayArtWidth(screenWidth),
+    ctx.essayButtons = loadImageButtons("btns_essays", layout::essayRasterWidth(screenWidth),
                                         layout::ESSAY_ART_HEIGHT);
     ctx.modeButtons = loadImageButtons("btns_mode", layout::MODE_ART_WIDTH, layout::MODE_ART_HEIGHT);
 
