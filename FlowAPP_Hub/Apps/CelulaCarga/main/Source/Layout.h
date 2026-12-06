@@ -24,28 +24,38 @@ constexpr lv_coord_t ESSAY_ART_HEIGHT = 280;
 constexpr lv_coord_t MODE_ART_WIDTH = 281;
 constexpr lv_coord_t MODE_ART_HEIGHT = 375;
 
-/** Cell size of the essay grid on a screen of the given width: the artwork fills the cell width. */
+/** Cell size of the essay grid: the artwork fills the cell width. */
 struct GridMetrics {
     int columns = 6;
     lv_coord_t cellWidth = 121;
-    lv_coord_t cellHeight = 360;
+    lv_coord_t cellHeight = 340;
 };
 
-inline GridMetrics essayGrid(lv_coord_t screenWidth) {
+/**
+ * Grid for a content area of `availableWidth` pixels (already without the screen margins).
+ * Always measured against the area the grid really has: the window can be narrower than the
+ * display (the OS reserves insets), and a grid sized from the display would run off the edge.
+ */
+inline GridMetrics essayGridForWidth(lv_coord_t availableWidth) {
     GridMetrics metrics;
-    if (screenWidth >= 900) {
+    if (availableWidth >= 900) {
         metrics.columns = 7;
-    } else if (screenWidth >= 700) {
+    } else if (availableWidth >= 700) {
         metrics.columns = 6;
-    } else if (screenWidth >= 500) {
+    } else if (availableWidth >= 480) {
         metrics.columns = 4;
     } else {
         metrics.columns = 3;
     }
-    const lv_coord_t usable = screenWidth - 2 * SCREEN_MARGIN - (metrics.columns - 1) * TILE_GAP;
-    metrics.cellWidth = usable / metrics.columns;
+    const lv_coord_t usable = availableWidth - (metrics.columns - 1) * TILE_GAP;
+    metrics.cellWidth = usable > 0 ? usable / metrics.columns : availableWidth;
     metrics.cellHeight = ESSAY_ART_HEIGHT + LABEL_HEIGHT + 2 * TILE_PAD + 4;
     return metrics;
+}
+
+/** Grid of the essay screen, from the width of the display (used before the window exists). */
+inline GridMetrics essayGrid(lv_coord_t screenWidth) {
+    return essayGridForWidth(screenWidth - 2 * SCREEN_MARGIN);
 }
 
 /** Width the essay artwork is rasterized to, so it fills a grid cell. */

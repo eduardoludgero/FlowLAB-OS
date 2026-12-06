@@ -144,6 +144,9 @@ lv_obj_t* makeImageTile(lv_obj_t* parent, const ImageButton& asset, const char* 
     lv_obj_set_size(art, artWidth, artHeight);
     lv_obj_remove_flag(art, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_remove_flag(art, LV_OBJ_FLAG_SCROLLABLE);
+    // Never clip the artwork: if the decoded image turns out bigger than the box, it overflows
+    // (visible, and reported in the log) instead of being cut in the middle.
+    lv_obj_add_flag(art, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
     lv_obj_set_flex_flow(art, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(art, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     if (DEBUG_ART_BOUNDS) {
@@ -533,7 +536,13 @@ void buildAssaySelection(Context* ctx) {
         return;
     }
 
-    const auto metrics = layout::essayGrid(lv_display_get_horizontal_resolution(nullptr));
+    // The grid is measured against the room the content really has, not the display: the window can
+    // be narrower than the screen (the OS reserves insets), and a grid sized from the display would
+    // run off the right edge.
+    lv_obj_update_layout(ctx->content);
+    lv_coord_t available = lv_obj_get_content_width(ctx->content);
+    if (available <= 0) available = lv_display_get_horizontal_resolution(nullptr) - 2 * SCREEN_MARGIN;
+    const auto metrics = layout::essayGridForWidth(available);
     const lv_coord_t artWidth = metrics.cellWidth - 2 * TILE_PAD;
 
     lv_obj_t* grid = lv_obj_create(ctx->content);
@@ -549,9 +558,9 @@ void buildAssaySelection(Context* ctx) {
     for (const ImageButton& asset : ctx->essayButtons) {
         makeImageTile(grid, asset, asset.label.c_str(), artWidth, ESSAY_ART_HEIGHT, onEssayButton, ctx);
     }
-    LOG_I(TAG, "essay screen: %u buttons, %d columns, art box %dx%d, cell %dx%d",
+    LOG_I(TAG, "essay screen: %u buttons, %d columns, available %d, art box %dx%d, cell %dx%d",
           static_cast<unsigned>(ctx->essayButtons.size()), metrics.columns,
-          static_cast<int>(artWidth), static_cast<int>(ESSAY_ART_HEIGHT),
+          static_cast<int>(available), static_cast<int>(artWidth), static_cast<int>(ESSAY_ART_HEIGHT),
           static_cast<int>(metrics.cellWidth), static_cast<int>(metrics.cellHeight));
 }
 
