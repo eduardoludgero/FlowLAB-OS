@@ -1,12 +1,16 @@
 #include "Ui.h"
 
 #include "AppContext.h"
+#include "Layout.h"
 
 #include <AppLocalisation.h>
 
+#include <lvgl/fonts.h>
 #include <lvgl/lvgl.h>
 #include <lvgl/widgets/toolbar.h>
 
+#include <cctype>
+#include <cstdint>
 #include <cstdio>
 #include <string>
 
@@ -15,6 +19,13 @@ namespace celulacarga {
 namespace {
 
 constexpr uint32_t REFRESH_PERIOD_MS = 33; // ~30 FPS
+
+using layout::LABEL_HEIGHT;
+using layout::MODE_ART_HEIGHT;
+using layout::MODE_ART_WIDTH;
+using layout::SCREEN_MARGIN;
+using layout::TILE_GAP;
+using layout::TILE_PAD;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -42,6 +53,104 @@ std::string trim(const std::string& text) {
     if (begin == std::string::npos) return "";
     const size_t end = text.find_last_not_of(" \t\r\n");
     return text.substr(begin, end - begin + 1);
+}
+
+/**
+ * The asset file name without its extension, in lower case and with "-"/"_" turned into single
+ * spaces: "Ensaio-de-Tracao.svg" and "ensaio_de_tracao.SVG" both become "ensaio de tracao".
+ */
+std::string normalizedStem(const std::string& fileName) {
+    std::string stem = fileName;
+    const size_t dot = stem.find_last_of('.');
+    if (dot != std::string::npos) stem.resize(dot);
+
+    std::string normalized;
+    bool pendingSpace = false;
+    for (const char c : stem) {
+        if (c == '-' || c == '_' || c == ' ') {
+            pendingSpace = !normalized.empty();
+            continue;
+        }
+        if (pendingSpace) {
+            normalized += ' ';
+            pendingSpace = false;
+        }
+        normalized += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    }
+    return normalized;
+}
+
+bool matchesAnyStem(const std::string& fileName, const char* const* stems, size_t count) {
+    const std::string stem = normalizedStem(fileName);
+    for (size_t i = 0; i < count; i++) {
+        if (stem == stems[i]) return true;
+    }
+    return false;
+}
+
+bool isStudentAsset(const std::string& fileName) {
+    static const char* const STEMS[] = { "modo aluno", "aluno", "student", "modo student" };
+    return matchesAnyStem(fileName, STEMS, sizeof(STEMS) / sizeof(STEMS[0]));
+}
+
+bool isTractionAsset(const std::string& fileName) {
+    static const char* const STEMS[] = { "ensaio de tracao", "tracao", "traction", "tensile" };
+    return matchesAnyStem(fileName, STEMS, sizeof(STEMS) / sizeof(STEMS[0]));
+}
+
+bool isCompressionAsset(const std::string& fileName) {
+    static const char* const STEMS[] = { "ensaio de compressao", "compressao", "compression", "compressao axial" };
+    return matchesAnyStem(fileName, STEMS, sizeof(STEMS) / sizeof(STEMS[0]));
+}
+
+/**
+ * An image button: the artwork on top and, below it, the label that the asset file name carries.
+ * The button's user data is the ImageButton itself, so a single click callback can tell which
+ * asset was pressed.
+ */
+lv_obj_t* makeImageTile(lv_obj_t* parent, const ImageButton& asset, const char* labelText,
+                        lv_coord_t width, lv_coord_t height, lv_event_cb_t callback, void* userData) {
+    lv_obj_t* tile = lv_button_create(parent);
+    lv_obj_set_size(tile, width, height);
+    lv_obj_remove_flag(tile, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_radius(tile, 14, 0);
+    lv_obj_set_style_pad_all(tile, TILE_PAD, 0);
+    lv_obj_set_style_pad_row(tile, 4, 0);
+    lv_obj_set_style_bg_opa(tile, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_shadow_width(tile, 0, 0);
+    lv_obj_set_style_border_width(tile, 0, 0);
+    // A soft highlight is the only chrome the tile gets, so the artwork floats on the screen.
+    lv_obj_set_style_bg_color(tile, lv_obj_get_style_text_color(parent, LV_PART_MAIN), LV_STATE_PRESSED);
+    lv_obj_set_style_bg_opa(tile, LV_OPA_20, LV_STATE_PRESSED);
+    lv_obj_set_flex_flow(tile, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(tile, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+
+    lv_obj_t* art = lv_obj_create(tile);
+    lv_obj_remove_style_all(art);
+    lv_obj_set_width(art, LV_PCT(100));
+    lv_obj_set_flex_grow(art, 1);
+    lv_obj_remove_flag(art, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_flex_flow(art, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(art, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    if (asset.image.data != nullptr) {
+        lv_obj_t* image = lv_image_create(art);
+        lv_image_set_src(image, &asset.image);
+    } else {
+        lv_obj_t* placeholder = lv_label_create(art);
+        lv_label_set_text(placeholder, LV_SYMBOL_IMAGE);
+    }
+
+    lv_obj_t* label = lv_label_create(tile);
+    lv_obj_set_width(label, LV_PCT(100));
+    lv_obj_set_height(label, LABEL_HEIGHT);
+    lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_WRAP);
+    lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_text_font(label, lvgl_get_text_font(FONT_SIZE_SMALL), 0);
+    lv_label_set_text(label, labelText);
+
+    lv_obj_set_user_data(tile, const_cast<ImageButton*>(&asset));
+    lv_obj_add_event_cb(tile, callback, LV_EVENT_CLICKED, userData);
+    return tile;
 }
 
 // Forward declarations (defined in the "Views" section below).
@@ -166,6 +275,17 @@ void onTeacher(lv_event_t* event) {
     showView(ctx, View::AssaySelection);
 }
 
+/** One of the two mode buttons: the asset's file name decides which mode it opens. */
+void onModeButton(lv_event_t* event) {
+    auto* asset = static_cast<const ImageButton*>(lv_obj_get_user_data(lv_event_get_target_obj(event)));
+    if (asset == nullptr) return;
+    if (isStudentAsset(asset->fileName)) {
+        onStudent(event);
+    } else {
+        onTeacher(event);
+    }
+}
+
 void onEmailContinue(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
     const std::string email = trim(ctx->emailInput ? lv_textarea_get_text(ctx->emailInput) : "");
@@ -180,15 +300,36 @@ void onEmailContinue(lv_event_t* event) {
     showView(ctx, View::AssaySelection);
 }
 
+/** One of the essay buttons: the asset's file name decides which test it opens. */
+void onEssayButton(lv_event_t* event) {
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    auto* asset = static_cast<const ImageButton*>(lv_obj_get_user_data(lv_event_get_target_obj(event)));
+    if (asset == nullptr) return;
+
+    ctx->selectedEssay = asset->label;
+    if (isCompressionAsset(asset->fileName)) {
+        ctx->assay = AssayType::Compression;
+    } else if (isTractionAsset(asset->fileName)) {
+        ctx->assay = AssayType::Traction;
+    } else {
+        // The button exists (the artwork is there) but the acquisition isn't implemented yet.
+        ctx->assay = AssayType::Other;
+    }
+    showView(ctx, View::Test);
+}
+
+/** Fallback for a folder without artwork: open the two tests the app acquires data for. */
 void onAssayTraction(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
     ctx->assay = AssayType::Traction;
+    ctx->selectedEssay.clear();
     showView(ctx, View::Test);
 }
 
 void onAssayCompression(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
     ctx->assay = AssayType::Compression;
+    ctx->selectedEssay.clear();
     showView(ctx, View::Test);
 }
 
@@ -231,12 +372,34 @@ void showView(Context* ctx, View view) {
     }
 }
 
+/** Two big image buttons, one per mode, with the label under each one. */
 void buildModeSelection(Context* ctx) {
     lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+
     lv_obj_t* subtitle = lv_label_create(ctx->content);
     lv_label_set_text(subtitle, tr("Choose the mode"));
-    makeButton(ctx->content, tr("Student mode"), onStudent, ctx, LV_PCT(85));
-    makeButton(ctx->content, tr("Teacher mode"), onTeacher, ctx, LV_PCT(85));
+
+    if (ctx->modeButtons.empty()) {
+        // No artwork in assets/btns_mode: keep the app usable with plain text buttons.
+        makeButton(ctx->content, tr("Student mode"), onStudent, ctx, LV_PCT(85));
+        makeButton(ctx->content, tr("Teacher mode"), onTeacher, ctx, LV_PCT(85));
+        return;
+    }
+
+    lv_obj_t* row = lv_obj_create(ctx->content);
+    lv_obj_remove_style_all(row);
+    lv_obj_set_width(row, LV_PCT(100));
+    lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(row, 2 * TILE_GAP, 0);
+    lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
+
+    const lv_coord_t tileWidth = MODE_ART_WIDTH + 2 * TILE_PAD + 8;
+    const lv_coord_t tileHeight = MODE_ART_HEIGHT + LABEL_HEIGHT + 2 * TILE_PAD + 8;
+    for (const ImageButton& asset : ctx->modeButtons) {
+        const char* label = isStudentAsset(asset.fileName) ? tr("Student") : tr("Teacher");
+        makeImageTile(row, asset, label, tileWidth, tileHeight, onModeButton, ctx);
+    }
 }
 
 void buildEmail(Context* ctx) {
@@ -258,16 +421,59 @@ void buildEmail(Context* ctx) {
     makeButton(ctx->content, tr("Continue"), onEmailContinue, ctx, LV_PCT(60));
 }
 
+/** One image button per .svg file of assets/btns_essays, laid out as a wrapping grid. */
 void buildAssaySelection(Context* ctx) {
-    lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
 
     lv_obj_t* subtitle = lv_label_create(ctx->content);
     lv_label_set_text(subtitle, tr("Choose the test"));
-    makeButton(ctx->content, tr("Traction test"), onAssayTraction, ctx, LV_PCT(85));
-    makeButton(ctx->content, tr("Compression test"), onAssayCompression, ctx, LV_PCT(85));
+
+    if (ctx->essayButtons.empty()) {
+        // No artwork: the two tests the app acquires data for are still reachable.
+        makeButton(ctx->content, tr("Traction test"), onAssayTraction, ctx, LV_PCT(85));
+        makeButton(ctx->content, tr("Compression test"), onAssayCompression, ctx, LV_PCT(85));
+        return;
+    }
+
+    const auto metrics = layout::essayGrid(lv_display_get_horizontal_resolution(nullptr));
+
+    lv_obj_t* grid = lv_obj_create(ctx->content);
+    lv_obj_remove_style_all(grid);
+    lv_obj_set_width(grid, LV_PCT(100));
+    lv_obj_set_flex_grow(grid, 1);
+    lv_obj_set_flex_flow(grid, LV_FLEX_FLOW_ROW_WRAP);
+    lv_obj_set_flex_align(grid, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_set_style_pad_row(grid, TILE_GAP, 0);
+    lv_obj_set_style_pad_column(grid, TILE_GAP, 0);
+    lv_obj_set_style_pad_all(grid, 0, 0);
+
+    for (const ImageButton& asset : ctx->essayButtons) {
+        makeImageTile(grid, asset, asset.label.c_str(), metrics.cellWidth, metrics.cellHeight,
+                      onEssayButton, ctx);
+    }
+}
+
+/** The test screen of an essay whose acquisition isn't implemented yet. */
+void buildUnavailable(Context* ctx) {
+    lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+
+    lv_obj_t* icon = lv_label_create(ctx->content);
+    lv_label_set_text(icon, LV_SYMBOL_IMAGE);
+    lv_obj_set_style_text_font(icon, lvgl_get_text_font(FONT_SIZE_LARGE), 0);
+
+    ctx->unavailableLabel = lv_label_create(ctx->content);
+    lv_label_set_text(ctx->unavailableLabel, tr("This test is not available yet"));
+    lv_obj_set_style_text_align(ctx->unavailableLabel, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_width(ctx->unavailableLabel, LV_PCT(80));
+    lv_label_set_long_mode(ctx->unavailableLabel, LV_LABEL_LONG_MODE_WRAP);
 }
 
 void buildTest(Context* ctx) {
+    if (ctx->assay == AssayType::Other) {
+        buildUnavailable(ctx);
+        return;
+    }
+
     lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
 
     // Rate row.
@@ -336,6 +542,7 @@ void buildView(Context* ctx) {
     ctx->rateDropdown = nullptr;
     ctx->emailInput = nullptr;
     ctx->emailErrorLabel = nullptr;
+    ctx->unavailableLabel = nullptr;
 
     // Toolbar: title and navigation action depend on the current view.
     switch (ctx->view) {
@@ -351,7 +558,8 @@ void buildView(Context* ctx) {
             lvgl_toolbar_set_nav_action(ctx->toolbar, LV_SYMBOL_LEFT, onBack, ctx);
             break;
         case View::Test:
-            ctx->toolbar = lvgl_toolbar_create(ctx->root, ctx->assay == AssayType::Traction ? tr("Traction") : tr("Compression"));
+            ctx->toolbar = lvgl_toolbar_create(ctx->root,
+                                               ctx->selectedEssay.empty() ? tr("Load Cell") : ctx->selectedEssay.c_str());
             lvgl_toolbar_set_nav_action(ctx->toolbar, LV_SYMBOL_LEFT, onBack, ctx);
             break;
     }
@@ -361,6 +569,7 @@ void buildView(Context* ctx) {
     lv_obj_set_width(ctx->content, LV_PCT(100));
     lv_obj_set_flex_grow(ctx->content, 1);
     lv_obj_set_flex_flow(ctx->content, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_all(ctx->content, SCREEN_MARGIN, 0);
     lv_obj_set_style_pad_row(ctx->content, 4, 0);
     lv_obj_remove_flag(ctx->content, LV_OBJ_FLAG_SCROLLABLE);
 
@@ -418,6 +627,10 @@ void uiDestroyWidgets(void* userData) {
     ctx->rateDropdown = nullptr;
     ctx->emailInput = nullptr;
     ctx->emailErrorLabel = nullptr;
+    ctx->unavailableLabel = nullptr;
+
+    // The artwork is owned by the app, not by the window: it stays loaded when the window is
+    // re-created (e.g. after switching apps) and is released by main() when the app exits.
 }
 
 } // namespace celulacarga

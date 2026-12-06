@@ -1,13 +1,50 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (em desenvolvimento):
+App da célula de carga do FlowLAB OS. Estado atual (0.2.0):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total, sem e-mail; o CSV é nomeado `professor_<data>`.
-- **Seleção de ensaio**: "Ensaio de Tração" e "Ensaio de Compressão".
+- **Botões com imagem**: cada `.svg` de `assets/btns_essays` vira um botão, com o rótulo tirado do
+  próprio nome do arquivo. A grade se ajusta à quantidade de imagens (6 colunas na tela 800×1280).
 - **Gráfico** Força (N) × Deformação (mm) desenhado com a lib `gfx` (fora do LVGL), atualizado a ~30 FPS.
 - **Leitura do ADS1261 simulada** (pinos SPI reservados em `SensorAds1261.h`; driver real virá depois).
 - **Combobox** com as taxas de aquisição do ADS (1–5000 S/s) e **gravação CSV** (`;`) iniciada pelo botão "Iniciar ensaio...".
+
+## Telas
+
+```
+Modo (btns_mode)  →  [e-mail, só no modo aluno]  →  Ensaio (btns_essays)  →  Ensaio em execução
+```
+
+O ensaio escolhido define o título da barra e o que a tela de execução mostra: tração e compressão
+têm aquisição e gráfico; os demais ensaios já aparecem como botão e abrem um aviso de
+"ainda não disponível" (basta implementar a aquisição para eles).
+
+## Imagens dos botões
+
+```
+assets/
+├── btns_essays/   1 imagem = 1 botão de ensaio   (17 arquivos hoje)
+└── btns_mode/     1 imagem = 1 botão de modo     (aluno e professor)
+```
+
+Regras (implementadas em `main/Source/Assets.cpp`):
+
+1. O app lista a pasta em tempo de execução, então **basta soltar um `.svg` novo** para ele aparecer
+   como botão — a grade recalcula as linhas sozinha.
+2. O **rótulo é o nome do arquivo**: `Ensaio-de-Tracao.svg` → `Tração`, `Ensaio-de-Tenacidade-a-Fratura.svg`
+   → `Tenacidade a Fratura`. O prefixo `Ensaio de ` / `Modo ` é removido, `-` e `_` viram espaço e as
+   palavras sem acento da tabela `WORDS` (em `Assets.cpp`) são acentuadas. Nomes fora da tabela
+   aparecem como estão.
+3. O SVG é rasterizado no aparelho (`lvgl_svg_rasterize_file`) e a margem transparente é recortada.
+   Se existir um **PNG com o mesmo nome** (`Modo_Aluno.png` ao lado de `Modo_Aluno.svg`), ele tem
+   preferência e é decodificado pelo decodificador PNG do firmware. Use o PNG quando o SVG tiver
+   imagem embutida (`<image>`), porque o rasterizador vetorial ignora esse JPEG — é o caso das duas
+   imagens de modo.
+4. O fundo branco das imagens de ensaio foi removido: os desenhos ficam soltos sobre o fundo do tema.
+
+Para regerar um PNG a partir do SVG (as duas imagens de modo), renderize o SVG no tamanho do botão
+(315×420) e salve com o mesmo nome do SVG.
 
 ## Estrutura
 
@@ -17,26 +54,32 @@ CelulaCarga/
 ├── manifest.properties     # metadados do pacote (id flowlab.celulacarga, versão, plataformas)
 ├── icon.svg                # ícone colorido
 ├── icon_mono.svg           # ícone monocromático
+├── assets/
+│   ├── btns_essays/        # uma imagem por ensaio (o nome do arquivo é o rótulo)
+│   └── btns_mode/          # as imagens de modo aluno/professor
 ├── translations/           # 8 idiomas: de-DE, es-ES, fr-FR, ja-JP, ko-KR, pt-BR, zh-CN, zh-TW
 └── main/
     ├── CMakeLists.txt      # fontes + Gfx + AppLocalisation; REQUIRES lvgl/localisation/graphics/esp_driver_ppa
     └── Source/
-        ├── main.cpp        # ciclo de vida do app (loop de eventos + diretório de dados)
+        ├── main.cpp        # ciclo de vida do app, carrega os botões antes de abrir a janela
         ├── Types.h         # APP_ID, enums (modo/ensaio/tela), Sample, escalas
         ├── AppContext.h    # estado do app (Context) — tudo roda na thread LVGL
+        ├── Assets.h/.cpp   # lista as imagens, rasteriza/decodifica e deriva o rótulo do nome
+        ├── Layout.h        # métricas da grade de botões (compartilhadas com main.cpp)
         ├── SensorAds1261.h/.cpp  # ADS1261 simulado + pinos SPI + taxas 1–5000 S/s
         ├── Plot.h/.cpp     # gráfico leve (lib gfx) Força×Deformação, bins de força
         ├── CsvWriter.h/.cpp # CSV ";" escrito na file_ops_task (nunca na thread LVGL)
         └── Ui.h/.cpp       # telas, navegação e timer de ~30 FPS
 ```
 
-Segue o template `gui` do SDK (`~/.flowlab/sdk/0.8.0-dev/tools/NewProject/gui`), com as convenções deste
-repositório: manifesto v0.3 (`app.0.*`), ícones, `tr()` para os textos e build por `build.cmd`.
+As imagens são carregadas em `main()`, na thread do app: ler arquivos e rasterizar SVG na thread do
+LVGL travaria a interface. Os pixels ficam em PSRAM (`memory_alloc_with_policy`) e são liberados
+quando a janela é destruída.
 
-O app é **multilíngue**: os textos usam `tr()` com **msgid em inglês**, e cada `translations/<locale>.po` traz a
-tradução. O `tt app build` compila os `.po` para `assets/lang/<locale>.tlc`, e o `AppLocalisation` abre o catálogo
-do idioma do sistema — sem `.po` para o idioma, o texto cai no msgid em inglês. Para um idioma novo, copie um
-`.po` existente e traduza os `msgstr`.
+O app é **multilíngue**: os textos usam `tr()` com **msgid em inglês**, e cada `translations/<locale>.po`
+traz a tradução. O `tt app build` compila os `.po` para `assets/lang/<locale>.tlc`, e o
+`AppLocalisation` abre o catálogo do idioma do sistema — sem `.po` para o idioma, o texto cai no msgid
+em inglês. Os rótulos dos ensaios vêm do nome do arquivo, então ficam em português em qualquer idioma.
 
 ## Build
 
@@ -47,9 +90,11 @@ build.cmd CelulaCarga esp32p4
 
 Pacote gerado em `Apps/CelulaCarga/build/flowlab.celulacarga.app`.
 
-Antes de publicar, conferir a ISA (a placa é P4 eco2, rev < 3):
+Antes de publicar, conferir os símbolos e a ISA (a placa é P4 eco2, rev < 3):
 
 ```powershell
+python Scripts\check-app-symbols.py Apps\CelulaCarga\build\cmake-build-esp32p4\celulacarga.app.elf `
+    --sdk "C:\Users\Eduardo Ludgero\FlowLAB OS\Tactility"
 Get-Content Apps\CelulaCarga\build\cmake-build-esp32p4\toolchain\cflags   # sem o "b" em rv32imafc
 powershell -File Scripts\check-elf-isa.ps1 -Elf Apps\CelulaCarga\build\cmake-build-esp32p4\celulacarga.app.elf
 ```
@@ -61,8 +106,9 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 
 | build | version.name | version.code |
 |---|---|---|
-| 1ª (feita) | 0.01 | 1 |
-| próxima | 0.02 | 2 |
+| anterior | 0.06 | 6 |
+| 0.2.0 (remodelação visual: botões com imagem) | 0.2.0 | 7 |
+| próxima | 0.3.0 | 8 |
 
 ## Publicação no FlowApp Hub
 

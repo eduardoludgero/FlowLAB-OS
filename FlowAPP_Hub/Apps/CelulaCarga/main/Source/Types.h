@@ -19,10 +19,12 @@ enum class AccessMode : uint8_t {
     Teacher,
 };
 
-/** The mechanical test being run. */
+/** The mechanical test being run. `Other` covers the essays that the app can already show as a
+ *  button but doesn't acquire data for yet (see the assets/btns_essays folder). */
 enum class AssayType : uint8_t {
     Traction,
     Compression,
+    Other,
 };
 
 /** The current screen of the app. */

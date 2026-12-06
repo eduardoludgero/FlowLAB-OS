@@ -1,10 +1,14 @@
 // CelulaCarga: load-cell app with two modes (student / teacher).
-// - Student mode: asks for an e-mail, then runs a traction/compression test.
+// - Student mode: asks for an e-mail, then runs a test.
 // - Teacher mode: full control, no e-mail.
-// The acquisition is simulated (ADS1261 SPI driver comes later); data is plotted with the
-// lightweight `gfx` library (outside LVGL) and recorded to a ";"-separated CSV.
+// The test buttons are the .svg files of assets/btns_essays (one button per file, labelled with
+// the file name); the mode buttons come from assets/btns_mode. The acquisition is simulated
+// (ADS1261 SPI driver comes later); data is plotted with the lightweight `gfx` library (outside
+// LVGL) and recorded to a ";"-separated CSV.
 
 #include "AppContext.h"
+#include "Assets.h"
+#include "Layout.h"
 #include "Ui.h"
 
 #include <AppLocalisation.h>
@@ -12,6 +16,7 @@
 #include <app/event.h>
 #include <app/paths.h>
 #include <app/scheduler.h>
+#include <lvgl/lvgl.h>
 #include <lvgl_window_manager/window_manager.h>
 
 #include <tactility/check.h>
@@ -37,6 +42,18 @@ int main(int argc, char* argv[]) {
         ctx.dataDirectory[0] = '\0';
     }
 
+    // The button artwork is rasterized here, on the app task: reading the files and running the SVG
+    // rasterizer on the LVGL task would stall the UI.
+    lv_coord_t screenWidth = 800;
+    if (lvgl_try_lock(1000)) {
+        const lv_coord_t width = lv_display_get_horizontal_resolution(nullptr);
+        if (width > 0) screenWidth = width;
+        lvgl_unlock();
+    }
+    ctx.essayButtons = loadImageButtons("btns_essays", layout::essayArtWidth(screenWidth),
+                                        layout::ESSAY_ART_HEIGHT);
+    ctx.modeButtons = loadImageButtons("btns_mode", layout::MODE_ART_WIDTH, layout::MODE_ART_HEIGHT);
+
     struct TaskEventGroup eventGroup {};
     task_event_group_construct(&eventGroup);
     struct AppEventSubscription subscription {};
@@ -60,6 +77,10 @@ int main(int argc, char* argv[]) {
     window_manager_remove(ctx.window);
     check(app_event_unsubscribe(&subscription) == ERROR_NONE);
     task_event_group_destruct(&eventGroup);
+
+    // uiDestroyWidgets() already released the artwork; this is a no-op if it ran.
+    freeImageButtons(ctx.essayButtons);
+    freeImageButtons(ctx.modeButtons);
 
     return 0;
 }

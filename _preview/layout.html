@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><style>
+  :root { --bg:#1a1b22; --surface:#21222b; --text:#e8e8e8; --muted:#9a9aa5; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:26px; background:#0c0d11; font-family:"Segoe UI",system-ui,sans-serif;
+         display:flex; gap:24px; align-items:flex-start; }
+  figure { margin:0; }
+  figcaption { color:#8d93a3; font-size:15px; padding:10px 2px 0; }
+  .screen { width:800px; height:1280px; background:var(--bg); color:var(--text); border-radius:14px;
+            overflow:hidden; display:flex; flex-direction:column; box-shadow:0 18px 50px rgba(0,0,0,.55); }
+  .toolbar { height:64px; flex:0 0 64px; background:var(--surface); display:flex; align-items:center;
+             gap:14px; padding:0 18px; font-size:23px; }
+  .toolbar .nav { font-size:26px; }
+  .toolbar .title { font-weight:600; }
+  .content { flex:1; padding:12px; display:flex; flex-direction:column; gap:4px; min-height:0; }
+  .content.center { align-items:center; justify-content:center; }
+  .subtitle { font-size:15px; color:var(--muted); margin-bottom:10px; }
+  .row { display:flex; justify-content:center; align-items:center; gap:20px; }
+  .grid { display:flex; flex-wrap:wrap; justify-content:center; align-content:flex-start; gap:10px; }
+  .tile { display:flex; flex-direction:column; align-items:center; justify-content:center;
+          padding:6px; gap:4px; border-radius:14px; }
+  .artbox { flex:1; width:100%; display:flex; align-items:center; justify-content:center;
+            min-height:0; overflow:hidden; }
+  .artbox img { max-width:100%; max-height:100%; width:auto; height:auto; }
+  .label { width:100%; height:44px; font-size:13px; line-height:17px; text-align:center; overflow:hidden; }
+</style></head><body>
+
+<figure><div class="screen">
+<div class="toolbar"><span class="nav">‹</span><span class="title">Célula de Carga</span></div>
+<div class="content center"><div class="subtitle">Escolha o modo</div><div class="row">
+<div class="tile" style="width:340px;height:482px"><div class="artbox"><img src="../FlowAPP_Hub/Apps/CelulaCarga/assets/btns_mode/Modo_Aluno.png"></div><div class="label">Aluno</div></div>
+<div class="tile" style="width:340px;height:482px"><div class="artbox"><img src="../FlowAPP_Hub/Apps/CelulaCarga/assets/btns_mode/Modo_Professor.png"></div><div class="label">Professor</div></div>
+</div></div></div><figcaption>Modo · um botão por imagem de assets/btns_mode</figcaption></figure>
+<figure><div class="screen">
+<div class="toolbar"><span class="nav">‹</span><span class="title">Escolha o ensaio</span></div>
+<div class="content"><div class="grid">
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_00.png"></div><div class="label">Aderência</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_01.png"></div><div class="label">Arrancamento</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_02.png"></div><div class="label">Atrito</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_03.png"></div><div class="label">Cisalhamento</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_04.png"></div><div class="label">Compressão</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_05.png"></div><div class="label">Descolamento</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_06.png"></div><div class="label">Dobramento</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_07.png"></div><div class="label">Embutimento</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_08.png"></div><div class="label">Esmagamento</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_09.png"></div><div class="label">Fadiga</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_10.png"></div><div class="label">Flexão</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_11.png"></div><div class="label">Indentação de Espuma</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_12.png"></div><div class="label">Perfuração</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_13.png"></div><div class="label">Rasgamento</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_14.png"></div><div class="label">Tenacidade a Fratura</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_15.png"></div><div class="label">Tração e Torção</div></div>
+<div class="tile" style="width:121px;height:360px"><div class="artbox"><img src="tiles/e_16.png"></div><div class="label">Tração</div></div>
+</div></div></div>
+<figcaption>Ensaios · 17 botões de assets/btns_essays · grade 6×3 · cabe na tela sem rolar</figcaption></figure>
+</body></html>

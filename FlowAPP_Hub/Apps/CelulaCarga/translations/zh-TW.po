@@ -2,6 +2,15 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "Student"
+msgstr "學生"
+
+msgid "Teacher"
+msgstr "教師"
+
+msgid "This test is not available yet"
+msgstr "此試驗尚不可用"
+
 msgid "Back"
 msgstr "返回"
 

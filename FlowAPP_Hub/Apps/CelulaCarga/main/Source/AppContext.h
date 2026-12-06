@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Types.h"
+#include "Assets.h"
 #include "SensorAds1261.h"
 #include "Plot.h"
 #include "CsvWriter.h"
@@ -12,6 +13,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace celulacarga {
 
@@ -21,6 +23,9 @@ namespace celulacarga {
  * The whole acquisition/plot/UI pipeline runs on the LVGL task (via a refresh timer);
  * only the CSV flash writes are deferred to the kernel's file_ops task. There is therefore
  * no shared state that needs locking.
+ *
+ * The button artwork is loaded once in main() (it reads files and rasterizes SVG, which must not
+ * happen on the LVGL task) and stays alive until the window is destroyed.
  */
 struct Context {
     AppInstanceId appInstanceId = 0;
@@ -32,6 +37,12 @@ struct Context {
     AccessMode mode = AccessMode::Student;
     AssayType assay = AssayType::Traction;
     std::string email;
+
+    // ── Buttons (one image button per file of assets/btns_essays and assets/btns_mode) ───────
+    std::vector<ImageButton> essayButtons;
+    std::vector<ImageButton> modeButtons;
+    /** Toolbar title of the test screen: the label of the essay button that was pressed. */
+    std::string selectedEssay;
 
     // ── Acquisition ───────────────────────────────────────────────────────────
     size_t rateIndex = SensorAds1261::DEFAULT_RATE_INDEX;
@@ -61,6 +72,7 @@ struct Context {
     lv_obj_t* rateDropdown = nullptr;
     lv_obj_t* emailInput = nullptr;
     lv_obj_t* emailErrorLabel = nullptr;
+    lv_obj_t* unavailableLabel = nullptr;
 
     lv_timer_t* refreshTimer = nullptr;
     lv_timer_t* viewTimer = nullptr;
