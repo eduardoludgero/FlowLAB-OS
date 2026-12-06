@@ -45,7 +45,7 @@ inline GridMetrics essayGridForWidth(lv_coord_t availableWidth) {
     if (columns < 3) columns = 3;
     if (columns > 8) columns = 8;
     metrics.columns = columns;
-    const lv_coord_t usable = availableWidth - (columns - 1) * TILE_GAP;
+    const lv_coord_t usable = availableWidth - columns * TILE_GAP;
     metrics.cellWidth = usable > 0 ? usable / columns : availableWidth;
     metrics.cellHeight = ESSAY_ART_HEIGHT + LABEL_HEIGHT + 2 * TILE_PAD + 4;
     return metrics;

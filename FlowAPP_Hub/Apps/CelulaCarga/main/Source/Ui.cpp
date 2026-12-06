@@ -138,6 +138,9 @@ lv_obj_t* makeImageTile(lv_obj_t* parent, const ImageButton& asset, const char* 
     lv_obj_set_style_radius(tile, 14, 0);
     lv_obj_set_style_pad_all(tile, TILE_PAD, 0);
     lv_obj_set_style_pad_row(tile, 4, 0);
+    // The theme reserves a margin around every button for its focus outline. Inside the grid that
+    // margin eats 8 px per tile and makes the row wrap one button early, so drop it here.
+    lv_obj_set_style_margin_all(tile, 0, 0);
     lv_obj_set_style_bg_opa(tile, LV_OPA_TRANSP, 0);
     lv_obj_set_style_shadow_width(tile, 0, 0);
     lv_obj_set_style_border_width(tile, 0, 0);
