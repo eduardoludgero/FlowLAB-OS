@@ -1,7 +1,7 @@
 {
   "appId": "flowlab.celulacarga",
-  "appVersionName": "0.2.1",
-  "appVersionCode": 8,
+  "appVersionName": "0.2.2",
+  "appVersionCode": 9,
   "appName": "CelulaCarga",
   "appDescription": "App da célula de carga com modos aluno e professor, ensaio de tração/compressão com gráfico em tempo real e gravação de dados em CSV.",
   "shortDescription": "Ensaio de tração/compressão",
@@ -11,5 +11,5 @@
   ],
   "requiresDeviceId": [],
   "requiresRam": 0,
-  "file": "flowlab.celulacarga-8.app"
+  "file": "flowlab.celulacarga-9.app"
 }
