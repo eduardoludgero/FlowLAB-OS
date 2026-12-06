@@ -16,8 +16,8 @@ constexpr lv_coord_t SCREEN_MARGIN = 12;
 constexpr lv_coord_t TILE_GAP = 10;
 /** Padding inside a button. */
 constexpr lv_coord_t TILE_PAD = 6;
-/** Room reserved for the label under the artwork (two lines of the small font). */
-constexpr lv_coord_t LABEL_HEIGHT = 44;
+/** Room reserved for the label under the artwork (two lines of the default font). */
+constexpr lv_coord_t LABEL_HEIGHT = 48;
 /** Height the essay artwork is rasterized to; the width follows each drawing's aspect. */
 constexpr lv_coord_t ESSAY_ART_HEIGHT = 280;
 /** Box of the two mode buttons. */

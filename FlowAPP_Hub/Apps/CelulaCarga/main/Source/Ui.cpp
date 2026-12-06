@@ -7,6 +7,7 @@
 
 #include <lvgl/fonts.h>
 #include <lvgl/lvgl.h>
+#include <lvgl/theme.h>
 #include <lvgl/widgets/toolbar.h>
 #include <tactility/log.h>
 
@@ -111,6 +112,13 @@ bool isCompressionAsset(const std::string& fileName) {
     return matchesAnyStem(fileName, STEMS, sizeof(STEMS) / sizeof(STEMS[0]));
 }
 
+/** True when the dark theme is active (the tile labels are drawn in white there). */
+bool themeIsDark() {
+    LvglThemeSettings settings {};
+    lvgl_theme_get_settings(&settings);
+    return settings.is_dark;
+}
+
 /**
  * An image button: the artwork inside a fixed box, and the label that the asset file name carries
  * below it. The button's user data is the ImageButton itself, so a single click callback can tell
@@ -186,7 +194,12 @@ lv_obj_t* makeImageTile(lv_obj_t* parent, const ImageButton& asset, const char* 
     lv_obj_set_height(label, LABEL_HEIGHT);
     lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_WRAP);
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_set_style_text_font(label, lvgl_get_text_font(FONT_SIZE_SMALL), 0);
+    // Same font and size as the "Choose the mode" subtitle. In the dark theme the label is drawn in
+    // white, which reads better over the artwork; in the light theme it keeps the theme's colour.
+    lv_obj_set_style_text_font(label, lvgl_get_text_font(FONT_SIZE_DEFAULT), 0);
+    if (themeIsDark()) {
+        lv_obj_set_style_text_color(label, lv_color_hex(0xFFFFFF), 0);
+    }
     lv_label_set_text(label, labelText);
 
     lv_obj_set_user_data(tile, const_cast<ImageButton*>(&asset));

@@ -109,7 +109,11 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | anterior | 0.06 | 6 |
 | 0.2.0 (remodelação visual: botões com imagem) | 0.2.0 | 7 |
 | 0.2.1 (clique dos botões, tamanhos fixos, logs) | 0.2.1 | 8 |
-| próxima | 0.3.0 | 9 |
+| 0.2.2 (medição de layout, borda de depuração) | 0.2.2 | 9 |
+| 0.2.3 (grade pelo conteúdo, arte sem recorte) | 0.2.3 | 10 |
+| 0.2.4 (altura da linha, limite de SVG, PNGs dos modos) | 0.2.4 | 11 |
+| 0.2.5 (rótulos com a fonte do subtítulo, brancos no tema escuro) | 0.2.5 | 12 |
+| próxima | 0.3.0 | 13 |
 
 ## Publicação no FlowApp Hub
 
