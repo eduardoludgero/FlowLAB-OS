@@ -7,12 +7,16 @@
 #include <tactility/log.h>
 #include <tactility/memory.h>
 
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <dirent.h>
+#include <sys/stat.h>
 
 namespace celulacarga {
 
@@ -22,6 +26,14 @@ constexpr auto* TAG = "CelulaCargaAssets";
 
 /** Pixels with a lower alpha belong to the transparent margin that is trimmed around the artwork. */
 constexpr uint8_t ALPHA_THRESHOLD = 8;
+
+/**
+ * SVG files above this size are not rasterized: the vector version of a traced photo has tens of
+ * thousands of points, takes seconds on the CPU and trips the task watchdog (the idle task never
+ * runs). Such artwork belongs in a PNG next to the SVG, which the firmware decodes in a fraction
+ * of the time.
+ */
+constexpr size_t MAX_SVG_BYTES = 200 * 1024;
 
 const MemoryPolicy ASSET_POLICY { 0, MEMORY_CAPABILITY_EXTERNAL, 64 };
 
@@ -333,6 +345,17 @@ std::vector<ImageButton> loadImageButtons(const char* assetFolder, int maxWidth,
 
         const std::string path = std::string(directory) + "/" + file.svg;
 
+        struct stat info {};
+        const size_t svgBytes = stat(path.c_str(), &info) == 0 ? static_cast<size_t>(info.st_size) : 0;
+        if (svgBytes > MAX_SVG_BYTES) {
+            LOG_W(TAG, "%s: %u bytes is too heavy to rasterize (limit %u bytes); add a PNG with the "
+                       "same name next to it",
+                  file.svg.c_str(), static_cast<unsigned>(svgBytes), static_cast<unsigned>(MAX_SVG_BYTES));
+            buttons.push_back(button);
+            vTaskDelay(pdMS_TO_TICKS(1));
+            continue;
+        }
+
         // The rasterizer fits the drawing into a square of `size` pixels. Pick the size that makes
         // the drawing as large as possible inside the maxWidth x maxHeight box, never upscaling it:
         // a drawing that is smaller than the box keeps its own pixels (sharper and cheaper).
@@ -359,14 +382,17 @@ std::vector<ImageButton> loadImageButtons(const char* assetFolder, int maxWidth,
             lv_draw_buf_destroy(buffer);
         }
         if (button.pixels != nullptr) {
-            LOG_I(TAG, "%s: SVG %dx%d -> %ux%u", file.svg.c_str(),
-                  static_cast<int>(svgWidth), static_cast<int>(svgHeight),
+            LOG_I(TAG, "%s: SVG %dx%d (%u bytes) -> %ux%u", file.svg.c_str(),
+                  static_cast<int>(svgWidth), static_cast<int>(svgHeight), static_cast<unsigned>(svgBytes),
                   button.image.header.w, button.image.header.h);
         } else {
             LOG_W(TAG, "Could not rasterize %s", file.svg.c_str());
         }
 
         buttons.push_back(button);
+
+        // Let the idle task (and the rest of the system) breathe between two rasterizations.
+        vTaskDelay(pdMS_TO_TICKS(1));
     }
 
     LOG_I(TAG, "Loaded %u image buttons from %s", static_cast<unsigned>(buttons.size()), assetFolder);

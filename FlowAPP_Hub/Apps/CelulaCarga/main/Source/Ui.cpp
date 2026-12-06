@@ -23,7 +23,7 @@ namespace {
 constexpr auto* TAG = "CelulaCarga";
 
 /** Debug aid: draws a 1 px magenta border around each artwork box, so a clipped drawing is obvious. */
-constexpr bool DEBUG_ART_BOUNDS = true;
+constexpr bool DEBUG_ART_BOUNDS = false;
 
 constexpr uint32_t REFRESH_PERIOD_MS = 33; // ~30 FPS
 
@@ -476,14 +476,6 @@ void buildModeSelection(Context* ctx) {
         return;
     }
 
-    lv_obj_t* row = lv_obj_create(ctx->content);
-    lv_obj_remove_style_all(row);
-    lv_obj_set_width(row, LV_PCT(100));
-    lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_column(row, 2 * TILE_GAP, 0);
-    lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
-
     // The two buttons share one art box, sized to the largest artwork so nothing gets clipped.
     lv_coord_t artWidth = 0;
     lv_coord_t artHeight = 0;
@@ -494,13 +486,26 @@ void buildModeSelection(Context* ctx) {
     if (artWidth <= 0) artWidth = MODE_ART_WIDTH;
     if (artHeight <= 0) artHeight = MODE_ART_HEIGHT;
 
+    lv_obj_t* row = lv_obj_create(ctx->content);
+    lv_obj_remove_style_all(row);
+    lv_obj_set_width(row, LV_PCT(100));
+    lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(row, 2 * TILE_GAP, 0);
+    lv_obj_set_style_pad_all(row, 0, 0);
+    lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
+    // Explicit height: a row that sized itself from its content was measured before the tiles got
+    // their real size, ended up shorter than them and clipped the artwork at the top and bottom.
+    const lv_coord_t tileHeight = artHeight + LABEL_HEIGHT + 2 * TILE_PAD + 4;
+    lv_obj_set_height(row, tileHeight);
+
     for (const ImageButton& asset : ctx->modeButtons) {
         const char* label = isStudentAsset(asset.fileName) ? tr("Student") : tr("Teacher");
         makeImageTile(row, asset, label, artWidth, artHeight, onModeButton, ctx);
     }
-    LOG_I(TAG, "mode screen: %u buttons, art box %dx%d",
+    LOG_I(TAG, "mode screen: %u buttons, art box %dx%d, row height %d",
           static_cast<unsigned>(ctx->modeButtons.size()), static_cast<int>(artWidth),
-          static_cast<int>(artHeight));
+          static_cast<int>(artHeight), static_cast<int>(tileHeight));
 }
 
 void buildEmail(Context* ctx) {
