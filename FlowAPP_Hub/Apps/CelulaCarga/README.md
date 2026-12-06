@@ -119,7 +119,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.2.5 (rótulos com a fonte do subtítulo, brancos no tema escuro) | 0.2.5 | 12 |
 | 0.2.6 (avatares vetoriais 220×280, sem PNG) | 0.2.6 | 13 |
 | 0.2.7 (grade de 4 colunas no retrato, rótulos sem quebra) | 0.2.7 | 14 |
-| próxima | 0.3.0 | 15 |
+| próxima | 0.2.8 | 15 |
 
 ## Publicação no FlowApp Hub
 
