@@ -2,3 +2,9 @@
 _backup/
 _sdk/
 __pycache__/
+
+# Arquivos transitórios da prévia (perfil do Chrome headless e páginas de render)
+_preview/cud/
+_preview/render_*.html
+_preview/*.out
+_preview/*.err
