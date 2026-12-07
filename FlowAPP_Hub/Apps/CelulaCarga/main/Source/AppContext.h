@@ -70,6 +70,7 @@ struct Context {
     /** Per-field label and block widgets, so shape-dependent labels/visibility can be updated. */
     lv_obj_t* configFieldLabels[MAX_CONFIG_FIELDS] = {};
     lv_obj_t* configFieldRows[MAX_CONFIG_FIELDS] = {};
+    lv_obj_t* configUnitLabels[MAX_CONFIG_FIELDS] = {};
 
     // ── Widgets (NULL while the window has no live widgets) ──────────────────
     lv_obj_t* root = nullptr;

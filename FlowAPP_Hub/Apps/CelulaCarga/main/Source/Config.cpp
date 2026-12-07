@@ -4,46 +4,37 @@ namespace celulacarga {
 
 namespace {
 
-// Numeric option series (parallel to the option strings below). The selected index is read back
-// through configNumber() as values[index].
-constexpr float V_STOP[]   = { 1.0f, 2.0f, 5.0f, 10.0f, 20.0f, 50.0f, 100.0f, 200.0f, 500.0f, 1000.0f, 2000.0f };
-constexpr float V_DIM_A[]  = { 6.0f, 8.0f, 10.0f, 12.7f, 16.0f, 20.0f, 25.0f, 32.0f, 40.0f, 50.0f };
-constexpr float V_DIM_B[]  = { 0.5f, 1.0f, 1.5f, 2.0f, 3.0f, 5.0f, 8.0f, 10.0f };
-constexpr float V_CYCLES[] = { 10.0f, 100.0f, 1000.0f, 10000.0f, 100000.0f };
-constexpr float V_SPAN[]   = { 50.0f, 80.0f, 96.0f, 100.0f, 150.0f, 200.0f };
-constexpr float V_NORMAL[] = { 10.0f, 20.0f, 50.0f, 100.0f, 200.0f, 500.0f };
-
 constexpr ConfigField F_STOP_MODE = {
-    ConfigFieldId::StopMode, "Stop criterion",
-    "Time\nForce\nDisplacement", nullptr, 0, 3,
+    ConfigFieldId::StopMode, ConfigFieldKind::Choice, "Stop criterion",
+    "Time\nForce\nDisplacement", 0, 0.0f, 0.0f, 0.0f, "",
 };
 constexpr ConfigField F_STOP_VALUE = {
-    ConfigFieldId::StopValue, "Criterion value",
-    "1\n2\n5\n10\n20\n50\n100\n200\n500\n1000\n2000", V_STOP, 2, 11,
+    ConfigFieldId::StopValue, ConfigFieldKind::Number, "Criterion value",
+    nullptr, 0, 0.1f, 5000.0f, 5.0f, "",
 };
 constexpr ConfigField F_SHAPE = {
-    ConfigFieldId::Shape, "Specimen shape",
-    "Circular\nSquare\nRectangular", nullptr, 0, 3,
+    ConfigFieldId::Shape, ConfigFieldKind::Choice, "Specimen shape",
+    "Circular\nSquare\nRectangular", 0, 0.0f, 0.0f, 0.0f, "",
 };
 constexpr ConfigField F_DIM_A = {
-    ConfigFieldId::DimA, "Width",
-    "6\n8\n10\n12.7\n16\n20\n25\n32\n40\n50", V_DIM_A, 3, 10,
+    ConfigFieldId::DimA, ConfigFieldKind::Number, "Width",
+    nullptr, 0, 0.1f, 1000.0f, 12.7f, "mm",
 };
 constexpr ConfigField F_DIM_B = {
-    ConfigFieldId::DimB, "Thickness",
-    "0.5\n1\n1.5\n2\n3\n5\n8\n10", V_DIM_B, 4, 8,
+    ConfigFieldId::DimB, ConfigFieldKind::Number, "Thickness",
+    nullptr, 0, 0.1f, 1000.0f, 3.0f, "mm",
 };
 constexpr ConfigField F_CYCLES = {
-    ConfigFieldId::Cycles, "Cycles",
-    "10\n100\n1000\n10000\n100000", V_CYCLES, 2, 5,
+    ConfigFieldId::Cycles, ConfigFieldKind::Number, "Cycles",
+    nullptr, 0, 1.0f, 1000000.0f, 600.0f, "",
 };
 constexpr ConfigField F_SPAN = {
-    ConfigFieldId::Span, "Span",
-    "50\n80\n96\n100\n150\n200", V_SPAN, 2, 6,
+    ConfigFieldId::Span, ConfigFieldKind::Number, "Span",
+    nullptr, 0, 1.0f, 1000.0f, 96.0f, "mm",
 };
 constexpr ConfigField F_NORMAL_LOAD = {
-    ConfigFieldId::NormalLoad, "Normal load",
-    "10\n20\n50\n100\n200\n500", V_NORMAL, 2, 6,
+    ConfigFieldId::NormalLoad, ConfigFieldKind::Number, "Normal load",
+    nullptr, 0, 0.1f, 5000.0f, 50.0f, "N",
 };
 
 // Field lists per assay. Most assays share the same five fields; the ones below add the field that
@@ -76,7 +67,9 @@ ConfigSchema configSchemaFor(AssayType assay) {
 void configDefaultsFor(AssayType assay, ConfigValue* out) {
     const ConfigSchema schema = configSchemaFor(assay);
     for (uint8_t i = 0; i < schema.count; i++) {
-        out[i].index = schema.fields[i].defaultIndex;
+        const ConfigField& field = schema.fields[i];
+        out[i].index = field.defaultIndex;
+        out[i].number = field.defaultValue;
     }
 }
 
@@ -94,10 +87,7 @@ uint8_t configChoice(const ConfigSchema& schema, const ConfigValue* values, Conf
 
 float configNumber(const ConfigSchema& schema, const ConfigValue* values, ConfigFieldId id) {
     const int i = configFieldIndex(schema, id);
-    if (i < 0) return 0.0f;
-    const ConfigField& field = schema.fields[i];
-    const uint8_t index = values[i].index < field.count ? values[i].index : 0;
-    return field.values != nullptr ? field.values[index] : static_cast<float>(index);
+    return i >= 0 ? values[i].number : 0.0f;
 }
 
 float specimenArea(const ConfigSchema& schema, const ConfigValue* values) {

@@ -17,6 +17,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 
@@ -263,6 +264,15 @@ void updateDimFields(Context* ctx) {
         } else {
             lv_obj_add_flag(ctx->configFieldRows[dimBIdx], LV_OBJ_FLAG_HIDDEN);
         }
+    }
+
+    // The stop-value unit follows the stop mode (s / N / mm).
+    const int stopModeIdx = configFieldIndex(schema, ConfigFieldId::StopMode);
+    const int stopValueIdx = configFieldIndex(schema, ConfigFieldId::StopValue);
+    if (stopModeIdx >= 0 && stopValueIdx >= 0 && ctx->configUnitLabels[stopValueIdx] != nullptr) {
+        const uint8_t mode = ctx->configValues[stopModeIdx].index;
+        const char* unit = (mode == 0) ? "s" : (mode == 1) ? "N" : "mm";
+        lv_label_set_text(ctx->configUnitLabels[stopValueIdx], unit);
     }
 }
 
@@ -540,6 +550,30 @@ void onConfigChanged(lv_event_t* event) {
     updateDimFields(ctx);
 }
 
+void onConfigNumberChanged(lv_event_t* event) {
+    if (lv_event_get_code(event) != LV_EVENT_VALUE_CHANGED) return;
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    auto* textarea = static_cast<lv_obj_t*>(lv_event_get_target_obj(event));
+    const uintptr_t fieldIndex = reinterpret_cast<uintptr_t>(lv_obj_get_user_data(textarea));
+    if (fieldIndex >= ctx->configFieldCount) return;
+
+    const ConfigSchema schema = configSchemaFor(ctx->assay);
+    const ConfigField& field = schema.fields[fieldIndex];
+
+    const char* text = lv_textarea_get_text(textarea);
+    char buffer[16];
+    snprintf(buffer, sizeof(buffer), "%s", text != nullptr ? text : "");
+    for (char* p = buffer; *p != '\0'; p++) {
+        if (*p == ',') *p = '.';
+    }
+    char* end = nullptr;
+    const float value = strtof(buffer, &end);
+    if (end != buffer && value >= field.min && value <= field.max) {
+        ctx->configValues[fieldIndex].number = value;
+        updateConfigArea(ctx);
+    }
+}
+
 void onGraphSizeChanged(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
     if (ctx->graphContainer == nullptr) return;
@@ -711,17 +745,27 @@ lv_coord_t measureTextWidth(const char* text, const lv_font_t* font) {
 lv_coord_t fieldTextWidth(const ConfigField& field, const lv_font_t* font) {
     lv_coord_t maxW = measureTextWidth(tr(field.label), font);
 
-    const std::string options = translatedOptions(field.options);
-    std::string remaining = options;
-    while (!remaining.empty()) {
-        const size_t pos = remaining.find('\n');
-        const std::string part = (pos == std::string::npos) ? remaining : remaining.substr(0, pos);
-        const lv_coord_t w = measureTextWidth(part.c_str(), font);
-        if (w > maxW) maxW = w;
-        if (pos == std::string::npos) break;
-        remaining.erase(0, pos + 1);
+    if (field.kind == ConfigFieldKind::Choice) {
+        const std::string options = translatedOptions(field.options);
+        std::string remaining = options;
+        while (!remaining.empty()) {
+            const size_t pos = remaining.find('\n');
+            const std::string part = (pos == std::string::npos) ? remaining : remaining.substr(0, pos);
+            const lv_coord_t w = measureTextWidth(part.c_str(), font);
+            if (w > maxW) maxW = w;
+            if (pos == std::string::npos) break;
+            remaining.erase(0, pos + 1);
+        }
     }
     return maxW;
+}
+
+/** Formats a number without trailing zeros ("12.7", "3", "600", "5"). */
+void formatNumber(float value, char* buf, size_t size) {
+    snprintf(buf, size, "%.3f", static_cast<double>(value));
+    size_t len = strlen(buf);
+    while (len > 0 && buf[len - 1] == '0') buf[--len] = '\0';
+    if (len > 0 && buf[len - 1] == '.') buf[len - 1] = '\0';
 }
 
 /** Width of one column: the widest field text plus room for the dropdown arrow and padding. */
@@ -765,13 +809,39 @@ void addConfigField(Context* ctx, lv_obj_t* column, const ConfigSchema& schema, 
     lv_obj_set_width(label, LV_PCT(100));
     ctx->configFieldLabels[index] = label;
 
-    lv_obj_t* dropdown = lv_dropdown_create(block);
-    const std::string options = translatedOptions(field.options);
-    lv_dropdown_set_options(dropdown, options.c_str());
-    lv_dropdown_set_selected(dropdown, ctx->configValues[index].index);
-    lv_obj_set_width(dropdown, LV_PCT(100));
-    lv_obj_set_user_data(dropdown, reinterpret_cast<void*>(static_cast<uintptr_t>(index)));
-    lv_obj_add_event_cb(dropdown, onConfigChanged, LV_EVENT_VALUE_CHANGED, ctx);
+    if (field.kind == ConfigFieldKind::Choice) {
+        lv_obj_t* dropdown = lv_dropdown_create(block);
+        const std::string options = translatedOptions(field.options);
+        lv_dropdown_set_options(dropdown, options.c_str());
+        lv_dropdown_set_selected(dropdown, ctx->configValues[index].index);
+        lv_obj_set_width(dropdown, LV_PCT(100));
+        lv_obj_set_user_data(dropdown, reinterpret_cast<void*>(static_cast<uintptr_t>(index)));
+        lv_obj_add_event_cb(dropdown, onConfigChanged, LV_EVENT_VALUE_CHANGED, ctx);
+    } else {
+        // Number: a one-line textarea that only accepts digits, dot and minus.
+        lv_obj_t* row = lv_obj_create(block);
+        lv_obj_remove_style_all(row);
+        lv_obj_set_width(row, LV_PCT(100));
+        lv_obj_set_height(row, LV_SIZE_CONTENT);
+        lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+        lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        lv_obj_set_style_pad_column(row, 6, 0);
+
+        lv_obj_t* textarea = lv_textarea_create(row);
+        lv_textarea_set_one_line(textarea, true);
+        lv_textarea_set_accepted_chars(textarea, "0123456789.-");
+        lv_textarea_set_max_length(textarea, 12);
+        char valueBuf[16];
+        formatNumber(ctx->configValues[index].number, valueBuf, sizeof(valueBuf));
+        lv_textarea_set_text(textarea, valueBuf);
+        lv_obj_set_flex_grow(textarea, 1);
+        lv_obj_set_user_data(textarea, reinterpret_cast<void*>(static_cast<uintptr_t>(index)));
+        lv_obj_add_event_cb(textarea, onConfigNumberChanged, LV_EVENT_VALUE_CHANGED, ctx);
+
+        lv_obj_t* unit = lv_label_create(row);
+        lv_label_set_text(unit, field.unit);
+        ctx->configUnitLabels[index] = unit;
+    }
 }
 
 /** The essay artwork, at `scale`× its natural size. */

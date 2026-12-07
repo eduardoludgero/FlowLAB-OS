@@ -24,18 +24,25 @@ enum class ConfigFieldId : uint8_t {
     NormalLoad,    // friction: normal force, in N
 };
 
-/**
- * One configurable field, rendered as a dropdown. `values` is a parallel array of numeric values for
- * the numeric fields (so the selected index maps to a number without parsing strings); it is nullptr
- * for pure-choice fields (the index is the value).
- */
+/** How a field is rendered and stored. */
+enum class ConfigFieldKind : uint8_t {
+    Choice,  // dropdown: the user picks one option (stored as an index)
+    Number,  // numeric textarea: the user types a value (stored as a float)
+};
+
+/** One configurable field of an assay. */
 struct ConfigField {
     ConfigFieldId id;
+    ConfigFieldKind kind;
     const char* label;    // msgid (English) for tr()
+    // Choice:
     const char* options;  // '\n'-separated options for lv_dropdown_set_options()
-    const float* values;  // parallel numeric values, or nullptr for choice-only fields
     uint8_t defaultIndex;
-    uint8_t count;
+    // Number:
+    float min;
+    float max;
+    float defaultValue;
+    const char* unit;     // display unit, "" when unitless
 };
 
 /** The fields of one assay, in display order. */
@@ -44,9 +51,10 @@ struct ConfigSchema {
     uint8_t count;
 };
 
-/** Runtime value of one field: the selected option index. */
+/** Runtime value of one field. */
 struct ConfigValue {
-    uint8_t index = 0;
+    uint8_t index = 0;    // Choice: selected option
+    float number = 0.0f;  // Number: typed value
 };
 
 /** @return the schema of an assay (empty for `Other`). */
