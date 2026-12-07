@@ -23,9 +23,6 @@ namespace {
 /** Tag of the app's log lines (`idf.py monitor` / WebServer logs). */
 constexpr auto* TAG = "CelulaCarga";
 
-/** Debug aid: draws a 1 px magenta border around each artwork box, so a clipped drawing is obvious. */
-constexpr bool DEBUG_ART_BOUNDS = false;
-
 constexpr uint32_t REFRESH_PERIOD_MS = 33; // ~30 FPS
 
 using layout::ESSAY_ART_HEIGHT;
@@ -160,11 +157,6 @@ lv_obj_t* makeImageTile(lv_obj_t* parent, const ImageButton& asset, const char* 
     lv_obj_add_flag(art, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
     lv_obj_set_flex_flow(art, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(art, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    if (DEBUG_ART_BOUNDS) {
-        lv_obj_set_style_border_width(art, 1, 0);
-        lv_obj_set_style_border_color(art, lv_color_hex(0xFF00FF), 0);
-        lv_obj_set_style_border_opa(art, LV_OPA_COVER, 0);
-    }
 
     if (asset.image.data != nullptr && asset.image.header.w > 0 && asset.image.header.h > 0) {
         lv_obj_t* image = lv_image_create(art);
@@ -176,10 +168,6 @@ lv_obj_t* makeImageTile(lv_obj_t* parent, const ImageButton& asset, const char* 
         // bigger, grow the box (and the tile) instead of clipping the drawing.
         const lv_coord_t decodedWidth = lv_obj_get_width(image);
         const lv_coord_t decodedHeight = lv_obj_get_height(image);
-        LOG_I(TAG, "%s: decoded %dx%d (header %ux%u, box %dx%d)", asset.fileName.c_str(),
-              static_cast<int>(decodedWidth), static_cast<int>(decodedHeight),
-              static_cast<unsigned>(asset.image.header.w), static_cast<unsigned>(asset.image.header.h),
-              static_cast<int>(artWidth), static_cast<int>(artHeight));
         if (decodedWidth > artWidth) artWidth = decodedWidth;
         if (decodedHeight > artHeight) artHeight = decodedHeight;
         lv_obj_set_size(art, artWidth, artHeight);
@@ -207,11 +195,6 @@ lv_obj_t* makeImageTile(lv_obj_t* parent, const ImageButton& asset, const char* 
 
     lv_obj_set_user_data(tile, const_cast<ImageButton*>(&asset));
     lv_obj_add_event_cb(tile, callback, LV_EVENT_CLICKED, userData);
-
-    LOG_I(TAG, "tile %s: %dx%d, art %dx%d", asset.fileName.c_str(),
-          static_cast<int>(artWidth + 2 * TILE_PAD),
-          static_cast<int>(artHeight + LABEL_HEIGHT + 2 * TILE_PAD + 4),
-          static_cast<int>(artWidth), static_cast<int>(artHeight));
     return tile;
 }
 
@@ -222,23 +205,6 @@ const ImageButton* clickedAsset(lv_event_t* event) {
         LOG_W(TAG, "A tile was clicked but carries no asset");
     }
     return asset;
-}
-
-/** Logs the size and position LVGL actually gave to an object tree (debug aid, capped width/depth). */
-void logLayoutLevel(lv_obj_t* obj, int level, int maxLevel) {
-    char indent[16];
-    int count = level * 2;
-    if (count > 14) count = 14;
-    for (int i = 0; i < count; i++) indent[i] = ' ';
-    indent[count] = '\0';
-    LOG_I(TAG, "%s%dx%d at (%d,%d)", indent, static_cast<int>(lv_obj_get_width(obj)),
-          static_cast<int>(lv_obj_get_height(obj)), static_cast<int>(lv_obj_get_x(obj)),
-          static_cast<int>(lv_obj_get_y(obj)));
-    if (level >= maxLevel) return;
-    const uint32_t children = lv_obj_get_child_count(obj);
-    for (uint32_t index = 0; index < children && index < 3; index++) {
-        logLayoutLevel(lv_obj_get_child(obj, index), level + 1, maxLevel);
-    }
 }
 
 // Forward declarations (defined in the "Views" section below).
@@ -713,9 +679,6 @@ void buildView(Context* ctx) {
     }
 
     lv_obj_update_layout(ctx->root);
-    LOG_I(TAG, "view %d built (root %dx%d)", static_cast<int>(ctx->view),
-          static_cast<int>(lv_obj_get_width(ctx->root)), static_cast<int>(lv_obj_get_height(ctx->root)));
-    logLayoutLevel(ctx->content, 0, 4);
 }
 
 } // namespace

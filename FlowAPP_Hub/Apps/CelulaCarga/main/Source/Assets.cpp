@@ -235,8 +235,6 @@ bool loadPng(ImageButton& button, const std::string& path) {
     button.image.data = data;
     button.image.reserved = nullptr;
     button.image.reserved_2 = nullptr;
-    LOG_I(TAG, "%s: PNG %ux%u (%u bytes)", button.fileName.c_str(),
-          static_cast<unsigned>(width), static_cast<unsigned>(height), static_cast<unsigned>(size));
     return true;
 }
 
@@ -381,11 +379,7 @@ std::vector<ImageButton> loadImageButtons(const char* assetFolder, int maxWidth,
             cropToArtwork(button, buffer);
             lv_draw_buf_destroy(buffer);
         }
-        if (button.pixels != nullptr) {
-            LOG_I(TAG, "%s: SVG %dx%d (%u bytes) -> %ux%u", file.svg.c_str(),
-                  static_cast<int>(svgWidth), static_cast<int>(svgHeight), static_cast<unsigned>(svgBytes),
-                  button.image.header.w, button.image.header.h);
-        } else {
+        if (button.pixels == nullptr) {
             LOG_W(TAG, "Could not rasterize %s", file.svg.c_str());
         }
 
