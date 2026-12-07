@@ -19,22 +19,22 @@ struct PlotRange {
     float yMax = 1.0f;
 };
 
-/** @return the fixed plot range for a given assay. */
+/** @return the plot range of a given assay (its own force/displacement scale). */
 PlotRange plotRangeFor(AssayType assay);
 
 /**
  * Lightweight line plot drawn with the `gfx` library (outside LVGL) into an off-screen
  * RGB565 canvas, then presented through an LVGL image widget.
  *
- * The same instance is reused by the student and the teacher mode. Data is accumulated as
- * per-bin min/max of the displacement over a FIXED number of force bins (independent of the
- * canvas size), so the plot never stores every raw sample and survives a resize (e.g. a
- * portrait/landscape switch) without losing the curve.
+ * The curve is kept as a bounded, chronological polyline: when the buffer is full, every second
+ * point is dropped. Keeping the samples in time order is what makes a curve that comes back
+ * (force dropping after the peak while the displacement still grows) draw as a line instead of
+ * filling the area between its two branches.
  */
 class Plot {
 public:
-    /** Fixed number of force bins the data is accumulated into. */
-    static constexpr int NUM_BINS = 512;
+    /** Samples kept before the curve is decimated by half. */
+    static constexpr size_t MAX_POINTS = 1024;
 
     ~Plot();
 
@@ -47,7 +47,7 @@ public:
 
     /** Resets the accumulated data for a new run with the given range. */
     void beginData(const PlotRange& range);
-    /** Feeds one sample into the per-bin min/max. */
+    /** Appends one sample to the curve. */
     void addSample(const Sample& sample);
     /** Redraws the plot and invalidates the image widget. */
     void render();
@@ -56,7 +56,8 @@ public:
 
 private:
     void updateDescriptor();
-    int binFor(float forceN) const;
+    int mapX(float forceN, int left, int width) const;
+    int mapY(float displacementMm, int bottom, int height) const;
 
     static constexpr int MARGIN = 8;
 
@@ -67,8 +68,7 @@ private:
     int h_ = 0;
 
     PlotRange range_;
-    std::vector<float> binMin_;
-    std::vector<float> binMax_;
+    std::vector<Sample> points_;
 };
 
 } // namespace celulacarga

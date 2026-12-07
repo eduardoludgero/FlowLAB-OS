@@ -87,25 +87,39 @@ void Plot::updateDescriptor() {
 
 void Plot::beginData(const PlotRange& range) {
     range_ = range;
-    binMin_.assign(NUM_BINS, FLT_MAX);
-    binMax_.assign(NUM_BINS, -FLT_MAX);
-}
-
-int Plot::binFor(float forceN) const {
-    const float span = range_.xMax - range_.xMin;
-    if (span <= 0.0f) return 0;
-    int bin = static_cast<int>((forceN - range_.xMin) / span * (NUM_BINS - 1) + 0.5f);
-    if (bin < 0) bin = 0;
-    if (bin >= NUM_BINS) bin = NUM_BINS - 1;
-    return bin;
+    points_.clear();
+    points_.reserve(MAX_POINTS + 1);
 }
 
 void Plot::addSample(const Sample& sample) {
-    if (binMin_.empty()) return;
-    const int bin = binFor(sample.forceN);
-    const float y = sample.displacementMm;
-    if (y < binMin_[static_cast<size_t>(bin)]) binMin_[static_cast<size_t>(bin)] = y;
-    if (y > binMax_[static_cast<size_t>(bin)]) binMax_[static_cast<size_t>(bin)] = y;
+    if (points_.size() >= MAX_POINTS) {
+        // Halve the curve: keeps the memory bounded and the samples in chronological order, which is
+        // what preserves the shape (including a curve that comes back on itself).
+        size_t kept = 0;
+        for (size_t i = 0; i < points_.size(); i += 2) {
+            points_[kept++] = points_[i];
+        }
+        points_.resize(kept);
+    }
+    points_.push_back(sample);
+}
+
+int Plot::mapX(float forceN, int left, int width) const {
+    const float span = range_.xMax - range_.xMin;
+    if (span <= 0.0f) return left;
+    float t = (forceN - range_.xMin) / span;
+    if (t < 0.0f) t = 0.0f;
+    if (t > 1.0f) t = 1.0f;
+    return left + static_cast<int>(t * static_cast<float>(width) + 0.5f);
+}
+
+int Plot::mapY(float displacementMm, int bottom, int height) const {
+    const float span = range_.yMax - range_.yMin;
+    if (span <= 0.0f) return bottom;
+    float t = (displacementMm - range_.yMin) / span;
+    if (t < 0.0f) t = 0.0f;
+    if (t > 1.0f) t = 1.0f;
+    return bottom - static_cast<int>(t * static_cast<float>(height) + 0.5f);
 }
 
 void Plot::render() {
@@ -140,41 +154,20 @@ void Plot::render() {
     }
     surface.drawRect(left, top, plotWidth + 1, plotHeight + 1, COLOR_AXIS);
 
-    auto mapY = [&](float value) {
-        const float span = range_.yMax - range_.yMin;
-        if (span <= 0.0f) return bottom;
-        float t = (value - range_.yMin) / span;
-        if (t < 0.0f) t = 0.0f;
-        if (t > 1.0f) t = 1.0f;
-        return static_cast<int>(bottom - t * plotHeight);
-    };
-
-    // Draw the accumulated data: map each pixel column back to its force range, merge the
-    // min/max of the bins that fall into it, and draw a vertical span.
-    const float forceSpan = range_.xMax - range_.xMin;
-    if (forceSpan > 0.0f && !binMin_.empty()) {
-        for (int column = left; column <= right; column++) {
-            const float f0 = range_.xMin + forceSpan * (column - left) / static_cast<float>(plotWidth);
-            const float f1 = range_.xMin + forceSpan * (column - left + 1) / static_cast<float>(plotWidth);
-            int b0 = binFor(f0);
-            int b1 = binFor(f1);
-            if (b1 < b0) std::swap(b0, b1);
-
-            float yMin = FLT_MAX;
-            float yMax = -FLT_MAX;
-            for (int b = b0; b <= b1; b++) {
-                if (binMax_[static_cast<size_t>(b)] >= binMin_[static_cast<size_t>(b)]) {
-                    yMin = std::min(yMin, binMin_[static_cast<size_t>(b)]);
-                    yMax = std::max(yMax, binMax_[static_cast<size_t>(b)]);
-                }
-            }
-            if (yMax < yMin) continue;
-
-            int y0 = mapY(yMin);
-            int y1 = mapY(yMax);
-            if (y1 < y0) std::swap(y0, y1);
-            surface.vline(column, y0, y1 - y0 + 1, COLOR_LINE);
-        }
+    // The curve, as a chronological polyline: consecutive samples are joined, so a force that drops
+    // after the peak (while the displacement keeps growing) draws a line back instead of a span.
+    if (points_.size() == 1) {
+        surface.pixel(mapX(points_[0].forceN, left, plotWidth),
+                      mapY(points_[0].displacementMm, bottom, plotHeight), COLOR_LINE);
+    }
+    for (size_t i = 1; i < points_.size(); i++) {
+        const Sample& previous = points_[i - 1];
+        const Sample& current = points_[i];
+        surface.line(mapX(previous.forceN, left, plotWidth),
+                     mapY(previous.displacementMm, bottom, plotHeight),
+                     mapX(current.forceN, left, plotWidth),
+                     mapY(current.displacementMm, bottom, plotHeight),
+                     COLOR_LINE);
     }
 
     // Axis unit labels (ASCII, as the gfx bitmap fonts cover ASCII/Latin-1).
