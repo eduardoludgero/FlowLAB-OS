@@ -788,51 +788,32 @@ void addEssayImage(Context* ctx, lv_obj_t* parent, uint8_t scale) {
 
 /** The configuration screen: the essay artwork centred, with the fields on both sides. */
 void buildTestConfig(Context* ctx) {
-    // Centre every direct child horizontally (the image and the two field groups).
-    lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    // Centre the image + side columns (and the area label) on the screen, in both orientations.
+    lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
     const ConfigSchema schema = configSchemaFor(ctx->assay);
     ctx->configFieldCount = schema.count;
     const lv_font_t* font = lvgl_get_text_font(FONT_SIZE_DEFAULT);
     const lv_coord_t leftW = columnWidth(schema, true, font);
     const lv_coord_t rightW = columnWidth(schema, false, font);
+    // The landscape has more room: show the artwork doubled there.
+    const uint8_t imageScale = isLandscape() ? 2 : 1;
 
-    if (isLandscape()) {
-        // Landscape: one centred row — left column | image | right column, with 10 px gaps.
-        lv_obj_t* group = lv_obj_create(ctx->content);
-        lv_obj_remove_style_all(group);
-        lv_obj_set_width(group, LV_SIZE_CONTENT);
-        lv_obj_set_height(group, LV_SIZE_CONTENT);
-        lv_obj_set_flex_flow(group, LV_FLEX_FLOW_ROW);
-        lv_obj_set_flex_align(group, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        lv_obj_set_style_pad_column(group, 10, 0);
+    // One centred row: left column | image | right column, with 10 px gaps.
+    lv_obj_t* group = lv_obj_create(ctx->content);
+    lv_obj_remove_style_all(group);
+    lv_obj_set_width(group, LV_SIZE_CONTENT);
+    lv_obj_set_height(group, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(group, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(group, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(group, 10, 0);
 
-        lv_obj_t* leftColumn = makeFieldColumn(group, leftW);
-        addEssayImage(ctx, group, 2);
-        lv_obj_t* rightColumn = makeFieldColumn(group, rightW);
+    lv_obj_t* leftColumn = makeFieldColumn(group, leftW);
+    addEssayImage(ctx, group, imageScale);
+    lv_obj_t* rightColumn = makeFieldColumn(group, rightW);
 
-        for (uint8_t i = 0; i < schema.count; i++) {
-            addConfigField(ctx, isLeftField(schema.fields[i].id) ? leftColumn : rightColumn, schema, i);
-        }
-    } else {
-        // Portrait: the image centred at the top, then two columns 10 px below it.
-        addEssayImage(ctx, ctx->content, 1);
-
-        lv_obj_t* group = lv_obj_create(ctx->content);
-        lv_obj_remove_style_all(group);
-        lv_obj_set_width(group, LV_SIZE_CONTENT);
-        lv_obj_set_height(group, LV_SIZE_CONTENT);
-        lv_obj_set_flex_flow(group, LV_FLEX_FLOW_ROW);
-        lv_obj_set_flex_align(group, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-        lv_obj_set_style_pad_column(group, 10, 0);
-        lv_obj_set_style_margin_top(group, 10, 0);
-
-        lv_obj_t* leftColumn = makeFieldColumn(group, leftW);
-        lv_obj_t* rightColumn = makeFieldColumn(group, rightW);
-
-        for (uint8_t i = 0; i < schema.count; i++) {
-            addConfigField(ctx, isLeftField(schema.fields[i].id) ? leftColumn : rightColumn, schema, i);
-        }
+    for (uint8_t i = 0; i < schema.count; i++) {
+        addConfigField(ctx, isLeftField(schema.fields[i].id) ? leftColumn : rightColumn, schema, i);
     }
 
     ctx->configAreaLabel = lv_label_create(ctx->content);
