@@ -20,10 +20,10 @@ constexpr uint16_t COLOR_AXIS       = 0xE71C; // light grey
 constexpr uint16_t COLOR_LINE       = 0x07E0; // green
 
 /** Space kept around the plot area for the numeric scales. */
-constexpr int MARGIN_LEFT   = 56;
-constexpr int MARGIN_RIGHT  = 10;
-constexpr int MARGIN_TOP    = 8;
-constexpr int MARGIN_BOTTOM = 22;
+constexpr int MARGIN_LEFT   = 92;
+constexpr int MARGIN_RIGHT  = 12;
+constexpr int MARGIN_TOP    = 10;
+constexpr int MARGIN_BOTTOM = 34;
 
 /** Tick marks per axis. */
 constexpr int DIVISIONS = 4;
@@ -43,6 +43,16 @@ float niceStep(float span, int divisions) {
         step = 5.0f;
     }
     return step * magnitude;
+}
+
+/** Style of the numeric scales: the 8x8 font at double size, so the numbers read from a distance. */
+gfx::TextStyle tickStyle() {
+    gfx::TextStyle style;
+    style.font = &gfx::FONT_8X8;
+    style.foreground = COLOR_AXIS;
+    style.scale = 2;
+    style.opaque = false;
+    return style;
 }
 
 /** Formats a tick value without trailing zeros ("0", "500", "7.5"). */
@@ -179,12 +189,10 @@ void Plot::render() {
         return;
     }
 
-    // Frame.
-    surface.drawRect(left, top, plotWidth + 1, plotHeight + 1, COLOR_AXIS);
 
     // Numeric scales: a "round" step per axis, with a grid line and the value next to it.
     char label[16];
-    constexpr int CHAR_WIDTH = 8; // gfx::FONT_8X8 advances 8 px per character
+    constexpr int CHAR_WIDTH = 16; // gfx::FONT_8X8 at scale 2 advances 16 px per character
 
     const float dispStep = niceStep(range_.dispMax - range_.dispMin, DIVISIONS);
     if (dispStep > 0.0f) {
@@ -194,7 +202,7 @@ void Plot::render() {
             surface.vline(x, top, plotHeight + 1, COLOR_GRID);
             formatTick(label, sizeof(label), value, dispStep);
             const int textWidth = static_cast<int>(strlen(label)) * CHAR_WIDTH;
-            surface.drawText(x - textWidth / 2, bottom + 4, label, gfx::FONT_8X8, COLOR_AXIS);
+            surface.drawText(x - textWidth / 2, bottom + 6, label, tickStyle());
         }
     }
 
@@ -206,7 +214,7 @@ void Plot::render() {
             surface.hline(left, y, plotWidth + 1, COLOR_GRID);
             formatTick(label, sizeof(label), value, forceStep);
             const int textWidth = static_cast<int>(strlen(label)) * CHAR_WIDTH;
-            surface.drawText(left - 4 - textWidth, y - 4, label, gfx::FONT_8X8, COLOR_AXIS);
+            surface.drawText(left - 6 - textWidth, y - 8, label, tickStyle());
         }
     }
 

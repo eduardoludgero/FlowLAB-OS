@@ -117,7 +117,8 @@ bool themeIsDark() {
  * by default, so a full-size container would swallow the click and the button would never hear it.
  */
 lv_obj_t* makeImageTile(lv_obj_t* parent, const ImageButton& asset, const char* labelText,
-                        lv_coord_t artWidth, lv_coord_t artHeight, lv_event_cb_t callback, void* userData) {
+                        lv_coord_t artWidth, lv_coord_t artHeight, lv_event_cb_t callback, void* userData,
+                        bool alignBottom = false) {
     const lv_coord_t tileWidth = artWidth + 2 * TILE_PAD;
     const lv_coord_t tileHeight = artHeight + LABEL_HEIGHT + 2 * TILE_PAD + 4;
 
@@ -148,7 +149,10 @@ lv_obj_t* makeImageTile(lv_obj_t* parent, const ImageButton& asset, const char* 
     // (visible, and reported in the log) instead of being cut in the middle.
     lv_obj_add_flag(art, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
     lv_obj_set_flex_flow(art, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(art, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    // Bottom aligned when the artworks have different heights (the mode avatars): they then stand on
+    // the same baseline instead of floating at different heights.
+    lv_obj_set_flex_align(art, LV_FLEX_ALIGN_CENTER,
+                          alignBottom ? LV_FLEX_ALIGN_END : LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
     if (asset.image.data != nullptr && asset.image.header.w > 0 && asset.image.header.h > 0) {
         lv_obj_t* image = lv_image_create(art);
@@ -478,7 +482,7 @@ void buildModeSelection(Context* ctx) {
 
     for (const ImageButton& asset : ctx->modeButtons) {
         const char* label = isStudentAsset(asset.fileName) ? tr("Student") : tr("Teacher");
-        makeImageTile(row, asset, label, artWidth, artHeight, onModeButton, ctx);
+        makeImageTile(row, asset, label, artWidth, artHeight, onModeButton, ctx, true);
     }
     LOG_I(TAG, "mode screen: %u buttons, art box %dx%d, row height %d",
           static_cast<unsigned>(ctx->modeButtons.size()), static_cast<int>(artWidth),

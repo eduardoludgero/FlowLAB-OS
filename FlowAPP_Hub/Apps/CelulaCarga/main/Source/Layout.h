@@ -15,7 +15,7 @@ constexpr lv_coord_t SCREEN_MARGIN = 12;
 /** Gap between two buttons, horizontally and vertically. */
 constexpr lv_coord_t TILE_GAP = 10;
 /** Gap between the two mode buttons: they are the main choice, so they get more air. */
-constexpr lv_coord_t MODE_GAP = 30;
+constexpr lv_coord_t MODE_GAP = 150;
 /** Padding inside a button. */
 constexpr lv_coord_t TILE_PAD = 6;
 /** Room reserved for the label under the artwork (two lines of the default font). */
