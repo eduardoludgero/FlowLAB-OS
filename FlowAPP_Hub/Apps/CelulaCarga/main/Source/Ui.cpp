@@ -684,58 +684,116 @@ void buildUnavailable(Context* ctx) {
     lv_label_set_long_mode(ctx->unavailableLabel, LV_LABEL_LONG_MODE_WRAP);
 }
 
-/** The configuration screen of the current assay, rendered from its schema. */
-void buildTestConfig(Context* ctx) {
-    // Vertical, scrollable form: each control sits under its own label, so long option texts no
-    // longer squeeze the label off the screen.
-    lv_obj_add_flag(ctx->content, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+/** True when the display is wider than it is tall (landscape). */
+bool isLandscape() {
+    return lv_display_get_horizontal_resolution(nullptr) > lv_display_get_vertical_resolution(nullptr);
+}
 
-    // Reuse the artwork of the selected essay at the top of the screen.
-    if (ctx->selectedEssayAsset != nullptr && ctx->selectedEssayAsset->image.data != nullptr) {
-        const lv_image_dsc_t& dsc = ctx->selectedEssayAsset->image;
-        lv_obj_t* image = lv_image_create(ctx->content);
-        lv_image_set_src(image, &dsc);
-        lv_obj_remove_flag(image, LV_OBJ_FLAG_CLICKABLE);
-        const lv_coord_t maxHeight = 120;
-        const lv_coord_t height = dsc.header.h > maxHeight ? maxHeight : dsc.header.h;
-        const lv_coord_t width = (dsc.header.h > 0)
-                                     ? static_cast<lv_coord_t>(dsc.header.w * height / dsc.header.h)
-                                     : height;
-        lv_obj_set_size(image, width, height);
-    }
+/** A flex column that holds the fields of one side (left = control, right = specimen). */
+lv_obj_t* makeFieldColumn(lv_obj_t* parent) {
+    lv_obj_t* column = lv_obj_create(parent);
+    lv_obj_remove_style_all(column);
+    lv_obj_set_flex_grow(column, 1);
+    lv_obj_set_flex_flow(column, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(column, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_row(column, 8, 0);
+    return column;
+}
+
+/** Whether a field belongs to the left column (test control) rather than the right (specimen). */
+bool isLeftField(ConfigFieldId id) {
+    return id != ConfigFieldId::Shape && id != ConfigFieldId::DimA && id != ConfigFieldId::DimB;
+}
+
+/** Adds one field (label above a dropdown) to a column. */
+void addConfigField(Context* ctx, lv_obj_t* column, const ConfigSchema& schema, uint8_t index) {
+    const ConfigField& field = schema.fields[index];
+
+    lv_obj_t* block = lv_obj_create(column);
+    lv_obj_remove_style_all(block);
+    lv_obj_set_width(block, LV_PCT(100));
+    lv_obj_set_height(block, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(block, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_row(block, 4, 0);
+    ctx->configFieldRows[index] = block;
+
+    lv_obj_t* label = lv_label_create(block);
+    lv_label_set_text(label, tr(field.label));
+    lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_WRAP);
+    lv_obj_set_width(label, LV_PCT(100));
+    ctx->configFieldLabels[index] = label;
+
+    lv_obj_t* dropdown = lv_dropdown_create(block);
+    const std::string options = translatedOptions(field.options);
+    lv_dropdown_set_options(dropdown, options.c_str());
+    lv_dropdown_set_selected(dropdown, ctx->configValues[index].index);
+    lv_obj_set_width(dropdown, LV_PCT(100));
+    lv_obj_set_user_data(dropdown, reinterpret_cast<void*>(static_cast<uintptr_t>(index)));
+    lv_obj_add_event_cb(dropdown, onConfigChanged, LV_EVENT_VALUE_CHANGED, ctx);
+}
+
+/** The essay artwork, at its natural size. */
+void addEssayImage(Context* ctx, lv_obj_t* parent) {
+    if (ctx->selectedEssayAsset == nullptr || ctx->selectedEssayAsset->image.data == nullptr) return;
+    const lv_image_dsc_t& dsc = ctx->selectedEssayAsset->image;
+    lv_obj_t* image = lv_image_create(parent);
+    lv_image_set_src(image, &dsc);
+    lv_obj_remove_flag(image, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_size(image, dsc.header.w, dsc.header.h);
+}
+
+/** The configuration screen: the essay artwork centred, with the fields on both sides. */
+void buildTestConfig(Context* ctx) {
+    lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
 
     const ConfigSchema schema = configSchemaFor(ctx->assay);
     ctx->configFieldCount = schema.count;
 
+    lv_obj_t* leftColumn = nullptr;
+    lv_obj_t* rightColumn = nullptr;
+
+    if (isLandscape()) {
+        // Landscape: one row with the left column, the centred image and the right column.
+        lv_obj_t* row = lv_obj_create(ctx->content);
+        lv_obj_remove_style_all(row);
+        lv_obj_set_width(row, LV_PCT(100));
+        lv_obj_set_flex_grow(row, 1);
+        lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+        lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        lv_obj_set_style_pad_column(row, 12, 0);
+
+        leftColumn = makeFieldColumn(row);
+        addEssayImage(ctx, row);
+        rightColumn = makeFieldColumn(row);
+    } else {
+        // Portrait: the image centred at the top, then two columns below it.
+        lv_obj_t* imageRow = lv_obj_create(ctx->content);
+        lv_obj_remove_style_all(imageRow);
+        lv_obj_set_width(imageRow, LV_PCT(100));
+        lv_obj_set_flex_flow(imageRow, LV_FLEX_FLOW_ROW);
+        lv_obj_set_flex_align(imageRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        addEssayImage(ctx, imageRow);
+
+        lv_obj_t* columnsRow = lv_obj_create(ctx->content);
+        lv_obj_remove_style_all(columnsRow);
+        lv_obj_set_width(columnsRow, LV_PCT(100));
+        lv_obj_set_flex_grow(columnsRow, 1);
+        lv_obj_set_flex_flow(columnsRow, LV_FLEX_FLOW_ROW);
+        lv_obj_set_flex_align(columnsRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+        lv_obj_set_style_pad_column(columnsRow, 12, 0);
+
+        leftColumn = makeFieldColumn(columnsRow);
+        rightColumn = makeFieldColumn(columnsRow);
+    }
+
     for (uint8_t i = 0; i < schema.count; i++) {
-        const ConfigField& field = schema.fields[i];
-
-        lv_obj_t* block = lv_obj_create(ctx->content);
-        lv_obj_remove_style_all(block);
-        lv_obj_set_width(block, LV_PCT(100));
-        lv_obj_set_height(block, LV_SIZE_CONTENT);
-        lv_obj_set_flex_flow(block, LV_FLEX_FLOW_COLUMN);
-        lv_obj_set_style_pad_row(block, 4, 0);
-        ctx->configFieldRows[i] = block;
-
-        lv_obj_t* label = lv_label_create(block);
-        lv_label_set_text(label, tr(field.label));
-        lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_WRAP);
-        lv_obj_set_width(label, LV_PCT(100));
-        ctx->configFieldLabels[i] = label;
-
-        lv_obj_t* dropdown = lv_dropdown_create(block);
-        const std::string options = translatedOptions(field.options);
-        lv_dropdown_set_options(dropdown, options.c_str());
-        lv_dropdown_set_selected(dropdown, ctx->configValues[i].index);
-        lv_obj_set_width(dropdown, LV_PCT(100));
-        lv_obj_set_user_data(dropdown, reinterpret_cast<void*>(static_cast<uintptr_t>(i)));
-        lv_obj_add_event_cb(dropdown, onConfigChanged, LV_EVENT_VALUE_CHANGED, ctx);
+        addConfigField(ctx, isLeftField(schema.fields[i].id) ? leftColumn : rightColumn, schema, i);
     }
 
     ctx->configAreaLabel = lv_label_create(ctx->content);
     lv_obj_set_style_text_font(ctx->configAreaLabel, lvgl_get_text_font(FONT_SIZE_DEFAULT), 0);
+    lv_obj_set_width(ctx->configAreaLabel, LV_PCT(100));
+    lv_obj_set_style_text_align(ctx->configAreaLabel, LV_TEXT_ALIGN_CENTER, 0);
     updateConfigArea(ctx);
     updateDimFields(ctx);
 }
