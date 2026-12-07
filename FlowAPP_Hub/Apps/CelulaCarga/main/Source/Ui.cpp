@@ -2,6 +2,7 @@
 
 #include "AppContext.h"
 #include "Assays.h"
+#include "Config.h"
 #include "Layout.h"
 
 #include <AppLocalisation.h>
@@ -13,6 +14,7 @@
 #include <tactility/log.h>
 
 #include <cctype>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <string>
@@ -108,6 +110,21 @@ bool themeIsDark() {
     LvglThemeSettings settings {};
     lvgl_theme_get_settings(&settings);
     return settings.is_dark;
+}
+
+/** Translates each '\n'-separated option of a Choice field (each option is an English msgid). */
+std::string translatedOptions(const char* options) {
+    std::string result;
+    std::string remaining(options);
+    while (!remaining.empty()) {
+        const size_t pos = remaining.find('\n');
+        const std::string part = (pos == std::string::npos) ? remaining : remaining.substr(0, pos);
+        result += tr(part.c_str());
+        if (pos == std::string::npos) break;
+        result += '\n';
+        remaining.erase(0, pos + 1);
+    }
+    return result;
 }
 
 /**
@@ -209,6 +226,24 @@ const ImageButton* clickedAsset(lv_event_t* event) {
 void showView(Context* ctx, View view);
 void buildView(Context* ctx);
 
+/** Opens the test view for an assay and resets its configuration to the defaults. */
+void openTest(Context* ctx, AssayType assay) {
+    ctx->assay = assay;
+    ctx->configFieldCount = configSchemaFor(assay).count;
+    configDefaultsFor(assay, ctx->configValues);
+    showView(ctx, View::Test);
+}
+
+/** Refreshes the live area label of the configuration screen. */
+void updateConfigArea(Context* ctx) {
+    if (ctx->configAreaLabel == nullptr) return;
+    const ConfigSchema schema = configSchemaFor(ctx->assay);
+    const float area = specimenArea(schema, ctx->configValues);
+    char buf[64];
+    snprintf(buf, sizeof(buf), "%s: %.1f mm²", tr("Area"), static_cast<double>(area));
+    lv_label_set_text(ctx->configAreaLabel, buf);
+}
+
 // ── Run control ───────────────────────────────────────────────────────────────
 
 void updateValueLabels(Context* ctx) {
@@ -241,7 +276,13 @@ void startRun(Context* ctx) {
     ctx->lastPlotMs = 0;
     ctx->lastSample = Sample{};
 
-    ctx->sensor.begin(SensorAds1261::RATES[ctx->rateIndex]);
+    const ConfigSchema schema = configSchemaFor(ctx->assay);
+    const uint8_t stopMode = configChoice(schema, ctx->configValues, ConfigFieldId::StopMode);
+    const float stopValue = configNumber(schema, ctx->configValues, ConfigFieldId::StopValue);
+    // Time-controlled tests play the curve over the stop value; force/displacement-controlled tests
+    // play a generous curve and end early when the reading reaches the target.
+    const float duration = (stopMode == 0) ? stopValue : (RUN_DURATION_SEC * 4.0f);
+    ctx->sensor.begin(SensorAds1261::RATES[ctx->rateIndex], duration);
     ctx->plot.beginData(plotRangeFor(ctx->assay));
 
     const std::string subject = (ctx->mode == AccessMode::Student) ? ctx->email : "professor";
@@ -317,9 +358,21 @@ void onRefresh(lv_timer_t* timer) {
               static_cast<unsigned>(samplesMs), static_cast<unsigned>(flushMs), static_cast<unsigned>(plotMs));
     }
 
-    // The simulated test is limited to RUN_DURATION_SEC: the curve is complete at that point, so the
-    // run closes itself (CSV flushed) instead of running forever.
-    if (ctx->elapsedSec >= RUN_DURATION_SEC) {
+    // The test ends by itself: by time, by force or by displacement, according to the configuration.
+    // The playback duration is an extra safety net so the run never goes on forever.
+    const ConfigSchema schema = configSchemaFor(ctx->assay);
+    const uint8_t stopMode = configChoice(schema, ctx->configValues, ConfigFieldId::StopMode);
+    const float stopValue = configNumber(schema, ctx->configValues, ConfigFieldId::StopValue);
+    bool finished = false;
+    if (stopMode == 0) {
+        finished = ctx->elapsedSec >= stopValue;
+    } else if (stopMode == 1) {
+        finished = std::fabs(static_cast<double>(ctx->lastSample.forceN)) >= stopValue;
+    } else {
+        finished = std::fabs(static_cast<double>(ctx->lastSample.displacementMm)) >= stopValue;
+    }
+    if (!finished && ctx->elapsedSec >= ctx->sensor.durationSec()) finished = true;
+    if (finished) {
         LOG_I(TAG, "run finished after %.1f s", static_cast<double>(ctx->elapsedSec));
         stopRun(ctx);
         if (ctx->statusLabel) lv_label_set_text(ctx->statusLabel, tr("Finished"));
@@ -344,6 +397,9 @@ void onBack(lv_event_t* event) {
             break;
         case View::Test:
             showView(ctx, View::AssaySelection);
+            break;
+        case View::TestConfig:
+            showView(ctx, View::Test);
             break;
         default:
             break;
@@ -402,25 +458,22 @@ void onEssayButton(lv_event_t* event) {
     ctx->selectedEssay = asset->label;
     // Every essay has its own simulated curve; only a file the app doesn't recognise ends up as
     // "Other", which shows the "not available yet" screen.
-    ctx->assay = assayTypeForName(asset->fileName);
-    LOG_I(TAG, "essay button clicked: %s (assay %d)", asset->fileName.c_str(),
-          static_cast<int>(ctx->assay));
-    showView(ctx, View::Test);
+    const AssayType assay = assayTypeForName(asset->fileName);
+    LOG_I(TAG, "essay button clicked: %s (assay %d)", asset->fileName.c_str(), static_cast<int>(assay));
+    openTest(ctx, assay);
 }
 
 /** Fallback for a folder without artwork: open the two tests the app acquires data for. */
 void onAssayTraction(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
-    ctx->assay = AssayType::Traction;
     ctx->selectedEssay.clear();
-    showView(ctx, View::Test);
+    openTest(ctx, AssayType::Traction);
 }
 
 void onAssayCompression(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
-    ctx->assay = AssayType::Compression;
     ctx->selectedEssay.clear();
-    showView(ctx, View::Test);
+    openTest(ctx, AssayType::Compression);
 }
 
 void onStartStop(lv_event_t* event) {
@@ -440,9 +493,25 @@ void onRateChanged(lv_event_t* event) {
     const uint32_t index = lv_dropdown_get_selected(ctx->rateDropdown);
     if (index < SensorAds1261::RATE_COUNT) {
         ctx->rateIndex = index;
-        ctx->sensor.begin(SensorAds1261::RATES[ctx->rateIndex]);
+        ctx->sensor.begin(SensorAds1261::RATES[ctx->rateIndex], ctx->sensor.durationSec());
         LOG_I(TAG, "rate -> %u S/s", static_cast<unsigned>(SensorAds1261::RATES[ctx->rateIndex]));
     }
+}
+
+void onSettings(lv_event_t* event) {
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    LOG_I(TAG, "settings pressed (assay %d)", static_cast<int>(ctx->assay));
+    showView(ctx, View::TestConfig);
+}
+
+void onConfigChanged(lv_event_t* event) {
+    if (lv_event_get_code(event) != LV_EVENT_VALUE_CHANGED) return;
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    auto* dropdown = static_cast<lv_obj_t*>(lv_event_get_target_obj(event));
+    const uintptr_t fieldIndex = reinterpret_cast<uintptr_t>(lv_obj_get_user_data(dropdown));
+    if (fieldIndex >= ctx->configFieldCount) return;
+    ctx->configValues[fieldIndex].index = static_cast<uint8_t>(lv_dropdown_get_selected(dropdown));
+    updateConfigArea(ctx);
 }
 
 void onGraphSizeChanged(lv_event_t* event) {
@@ -590,6 +659,38 @@ void buildUnavailable(Context* ctx) {
     lv_label_set_long_mode(ctx->unavailableLabel, LV_LABEL_LONG_MODE_WRAP);
 }
 
+/** The configuration screen of the current assay, rendered from its schema. */
+void buildTestConfig(Context* ctx) {
+    lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+
+    const ConfigSchema schema = configSchemaFor(ctx->assay);
+    ctx->configFieldCount = schema.count;
+
+    for (uint8_t i = 0; i < schema.count; i++) {
+        const ConfigField& field = schema.fields[i];
+
+        lv_obj_t* row = makeRow(ctx->content);
+        lv_obj_set_style_pad_column(row, 12, 0);
+
+        lv_obj_t* label = lv_label_create(row);
+        lv_label_set_text(label, tr(field.label));
+        lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_WRAP);
+        lv_obj_set_width(label, LV_PCT(55));
+
+        lv_obj_t* dropdown = lv_dropdown_create(row);
+        const std::string options = translatedOptions(field.options);
+        lv_dropdown_set_options(dropdown, options.c_str());
+        lv_dropdown_set_selected(dropdown, ctx->configValues[i].index);
+        lv_obj_set_width(dropdown, LV_PCT(45));
+        lv_obj_set_user_data(dropdown, reinterpret_cast<void*>(static_cast<uintptr_t>(i)));
+        lv_obj_add_event_cb(dropdown, onConfigChanged, LV_EVENT_VALUE_CHANGED, ctx);
+    }
+
+    ctx->configAreaLabel = lv_label_create(ctx->content);
+    lv_obj_set_style_text_font(ctx->configAreaLabel, lvgl_get_text_font(FONT_SIZE_DEFAULT), 0);
+    updateConfigArea(ctx);
+}
+
 void buildTest(Context* ctx) {
     if (ctx->assay == AssayType::Other) {
         buildUnavailable(ctx);
@@ -699,6 +800,7 @@ void buildView(Context* ctx) {
     ctx->emailInput = nullptr;
     ctx->emailErrorLabel = nullptr;
     ctx->unavailableLabel = nullptr;
+    ctx->configAreaLabel = nullptr;
 
     // Toolbar: title and navigation action depend on the current view.
     switch (ctx->view) {
@@ -717,6 +819,11 @@ void buildView(Context* ctx) {
             ctx->toolbar = lvgl_toolbar_create(ctx->root,
                                                ctx->selectedEssay.empty() ? tr("Load Cell") : ctx->selectedEssay.c_str());
             lvgl_toolbar_set_nav_action(ctx->toolbar, LV_SYMBOL_LEFT, onBack, ctx);
+            lvgl_toolbar_add_text_button_action(ctx->toolbar, LV_SYMBOL_SETTINGS, onSettings, ctx);
+            break;
+        case View::TestConfig:
+            ctx->toolbar = lvgl_toolbar_create(ctx->root, tr("Configure"));
+            lvgl_toolbar_set_nav_action(ctx->toolbar, LV_SYMBOL_LEFT, onBack, ctx);
             break;
     }
 
@@ -734,6 +841,7 @@ void buildView(Context* ctx) {
         case View::Email: buildEmail(ctx); break;
         case View::AssaySelection: buildAssaySelection(ctx); break;
         case View::Test: buildTest(ctx); break;
+        case View::TestConfig: buildTestConfig(ctx); break;
     }
 
     lv_obj_update_layout(ctx->root);
@@ -786,6 +894,7 @@ void uiDestroyWidgets(void* userData) {
     ctx->emailInput = nullptr;
     ctx->emailErrorLabel = nullptr;
     ctx->unavailableLabel = nullptr;
+    ctx->configAreaLabel = nullptr;
 
     // The artwork is owned by the app, not by the window: it stays loaded when the window is
     // re-created (e.g. after switching apps) and is released by main() when the app exits.

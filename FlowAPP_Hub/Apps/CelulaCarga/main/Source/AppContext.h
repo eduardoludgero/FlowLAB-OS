@@ -2,6 +2,7 @@
 
 #include "Types.h"
 #include "Assets.h"
+#include "Config.h"
 #include "SensorAds1261.h"
 #include "Plot.h"
 #include "CsvWriter.h"
@@ -58,6 +59,12 @@ struct Context {
     SensorAds1261 sensor;
     Plot plot;
     CsvWriter csv;
+
+    // ── Configuration (current assay; reset to defaults when the assay is chosen) ──
+    ConfigValue configValues[MAX_CONFIG_FIELDS] = {};
+    uint8_t configFieldCount = 0;
+    /** Live "Area: …" label on the configuration screen. */
+    lv_obj_t* configAreaLabel = nullptr;
 
     // ── Widgets (NULL while the window has no live widgets) ──────────────────
     lv_obj_t* root = nullptr;

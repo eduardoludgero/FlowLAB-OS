@@ -35,13 +35,16 @@ public:
     /** '\n'-separated options string for lv_dropdown_set_options(). */
     static const char* rateOptions();
 
-    /** Sets the acquisition rate (clamped to [1, 5000]) and resets the generator. */
-    void begin(float sampleRateHz);
+    /** Sets the acquisition rate (clamped to [1, 5000]) and the playback duration, and resets the generator. */
+    void begin(float sampleRateHz, float durationSec);
 
     /** Seconds between two samples at the current rate. */
     float sampleIntervalSec() const;
 
     float sampleRateHz() const { return sampleRateHz_; }
+
+    /** Playback duration of the simulated curve (the test never runs past it). */
+    float durationSec() const { return durationSec_; }
 
     /** Returns the next simulated sample at absolute time `timeSec`. */
     Sample next(float timeSec, AssayType assay);
@@ -50,6 +53,7 @@ private:
     float nextNoise();
 
     float sampleRateHz_ = 10.0f;
+    float durationSec_ = 5.0f;
     uint32_t seed_ = 0x12345678u;
 };
 

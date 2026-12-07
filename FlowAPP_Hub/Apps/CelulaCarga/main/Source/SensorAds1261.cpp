@@ -15,10 +15,12 @@ const char* SensorAds1261::rateOptions() {
     return "1\n2.5\n5\n10\n20\n50\n100\n200\n400\n800\n1200\n2400\n4800\n5000";
 }
 
-void SensorAds1261::begin(float sampleRateHz) {
+void SensorAds1261::begin(float sampleRateHz, float durationSec) {
     if (sampleRateHz < 1.0f) sampleRateHz = 1.0f;
     if (sampleRateHz > 5000.0f) sampleRateHz = 5000.0f;
     sampleRateHz_ = sampleRateHz;
+    if (durationSec < 0.1f) durationSec = 0.1f;
+    durationSec_ = durationSec;
     seed_ = 0x12345678u;
 }
 
@@ -36,11 +38,12 @@ float SensorAds1261::nextNoise() {
 Sample SensorAds1261::next(float timeSec, AssayType assay) {
     const AssayProfile& profile = assayProfile(assay);
 
-    // Every test is played back over RUN_DURATION_SEC, so the curve is complete when the run ends.
+    // Every test is played back over the configured duration, so the curve is complete when it ends.
+    const float duration = durationSec_;
     float t = timeSec;
     if (t < 0.0f) t = 0.0f;
-    if (t > RUN_DURATION_SEC) t = RUN_DURATION_SEC;
-    const float progress = t / RUN_DURATION_SEC;
+    if (t > duration) t = duration;
+    const float progress = t / duration;
 
     float forceN = 0.0f;
     float dispMm = 0.0f;

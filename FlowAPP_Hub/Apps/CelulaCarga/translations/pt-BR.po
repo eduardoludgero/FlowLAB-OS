@@ -82,3 +82,42 @@ msgstr "Gravando"
 
 msgid "Finished"
 msgstr "Concluído"
+
+msgid "Configure"
+msgstr "Configurar"
+
+msgid "Stop when"
+msgstr "Parar quando"
+
+msgid "Stop value"
+msgstr "Valor de parada"
+
+msgid "Specimen shape"
+msgstr "Forma do corpo de prova"
+
+msgid "Width / diameter"
+msgstr "Largura / diâmetro"
+
+msgid "Thickness"
+msgstr "Espessura"
+
+msgid "Cycles"
+msgstr "Ciclos"
+
+msgid "Span"
+msgstr "Vão"
+
+msgid "Normal load"
+msgstr "Carga normal"
+
+msgid "Area"
+msgstr "Área"
+
+msgid "Circular"
+msgstr "Circular"
+
+msgid "Square"
+msgstr "Quadrado"
+
+msgid "Rectangular"
+msgstr "Retangular"
