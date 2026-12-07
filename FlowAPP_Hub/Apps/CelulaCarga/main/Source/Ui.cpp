@@ -244,6 +244,27 @@ void updateConfigArea(Context* ctx) {
     lv_label_set_text(ctx->configAreaLabel, buf);
 }
 
+/** Adjusts the dimension labels and visibility to the selected specimen shape. */
+void updateDimFields(Context* ctx) {
+    const ConfigSchema schema = configSchemaFor(ctx->assay);
+    const int shapeIdx = configFieldIndex(schema, ConfigFieldId::Shape);
+    const int dimAIdx = configFieldIndex(schema, ConfigFieldId::DimA);
+    const int dimBIdx = configFieldIndex(schema, ConfigFieldId::DimB);
+    const uint8_t shape = (shapeIdx >= 0) ? ctx->configValues[shapeIdx].index : 0;
+
+    if (dimAIdx >= 0 && ctx->configFieldLabels[dimAIdx] != nullptr) {
+        const char* text = (shape == 0) ? tr("Diameter") : (shape == 1) ? tr("Side") : tr("Width");
+        lv_label_set_text(ctx->configFieldLabels[dimAIdx], text);
+    }
+    if (dimBIdx >= 0 && ctx->configFieldRows[dimBIdx] != nullptr) {
+        if (shape == 2) {
+            lv_obj_remove_flag(ctx->configFieldRows[dimBIdx], LV_OBJ_FLAG_HIDDEN);
+        } else {
+            lv_obj_add_flag(ctx->configFieldRows[dimBIdx], LV_OBJ_FLAG_HIDDEN);
+        }
+    }
+}
+
 // ── Run control ───────────────────────────────────────────────────────────────
 
 void updateValueLabels(Context* ctx) {
@@ -456,6 +477,7 @@ void onEssayButton(lv_event_t* event) {
     if (asset == nullptr) return;
 
     ctx->selectedEssay = asset->label;
+    ctx->selectedEssayAsset = asset;
     // Every essay has its own simulated curve; only a file the app doesn't recognise ends up as
     // "Other", which shows the "not available yet" screen.
     const AssayType assay = assayTypeForName(asset->fileName);
@@ -467,12 +489,14 @@ void onEssayButton(lv_event_t* event) {
 void onAssayTraction(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
     ctx->selectedEssay.clear();
+    ctx->selectedEssayAsset = nullptr;
     openTest(ctx, AssayType::Traction);
 }
 
 void onAssayCompression(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
     ctx->selectedEssay.clear();
+    ctx->selectedEssayAsset = nullptr;
     openTest(ctx, AssayType::Compression);
 }
 
@@ -512,6 +536,7 @@ void onConfigChanged(lv_event_t* event) {
     if (fieldIndex >= ctx->configFieldCount) return;
     ctx->configValues[fieldIndex].index = static_cast<uint8_t>(lv_dropdown_get_selected(dropdown));
     updateConfigArea(ctx);
+    updateDimFields(ctx);
 }
 
 void onGraphSizeChanged(lv_event_t* event) {
@@ -661,7 +686,24 @@ void buildUnavailable(Context* ctx) {
 
 /** The configuration screen of the current assay, rendered from its schema. */
 void buildTestConfig(Context* ctx) {
+    // Vertical, scrollable form: each control sits under its own label, so long option texts no
+    // longer squeeze the label off the screen.
+    lv_obj_add_flag(ctx->content, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+
+    // Reuse the artwork of the selected essay at the top of the screen.
+    if (ctx->selectedEssayAsset != nullptr && ctx->selectedEssayAsset->image.data != nullptr) {
+        const lv_image_dsc_t& dsc = ctx->selectedEssayAsset->image;
+        lv_obj_t* image = lv_image_create(ctx->content);
+        lv_image_set_src(image, &dsc);
+        lv_obj_remove_flag(image, LV_OBJ_FLAG_CLICKABLE);
+        const lv_coord_t maxHeight = 120;
+        const lv_coord_t height = dsc.header.h > maxHeight ? maxHeight : dsc.header.h;
+        const lv_coord_t width = (dsc.header.h > 0)
+                                     ? static_cast<lv_coord_t>(dsc.header.w * height / dsc.header.h)
+                                     : height;
+        lv_obj_set_size(image, width, height);
+    }
 
     const ConfigSchema schema = configSchemaFor(ctx->assay);
     ctx->configFieldCount = schema.count;
@@ -669,19 +711,25 @@ void buildTestConfig(Context* ctx) {
     for (uint8_t i = 0; i < schema.count; i++) {
         const ConfigField& field = schema.fields[i];
 
-        lv_obj_t* row = makeRow(ctx->content);
-        lv_obj_set_style_pad_column(row, 12, 0);
+        lv_obj_t* block = lv_obj_create(ctx->content);
+        lv_obj_remove_style_all(block);
+        lv_obj_set_width(block, LV_PCT(100));
+        lv_obj_set_height(block, LV_SIZE_CONTENT);
+        lv_obj_set_flex_flow(block, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_style_pad_row(block, 4, 0);
+        ctx->configFieldRows[i] = block;
 
-        lv_obj_t* label = lv_label_create(row);
+        lv_obj_t* label = lv_label_create(block);
         lv_label_set_text(label, tr(field.label));
         lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_WRAP);
-        lv_obj_set_width(label, LV_PCT(55));
+        lv_obj_set_width(label, LV_PCT(100));
+        ctx->configFieldLabels[i] = label;
 
-        lv_obj_t* dropdown = lv_dropdown_create(row);
+        lv_obj_t* dropdown = lv_dropdown_create(block);
         const std::string options = translatedOptions(field.options);
         lv_dropdown_set_options(dropdown, options.c_str());
         lv_dropdown_set_selected(dropdown, ctx->configValues[i].index);
-        lv_obj_set_width(dropdown, LV_PCT(45));
+        lv_obj_set_width(dropdown, LV_PCT(100));
         lv_obj_set_user_data(dropdown, reinterpret_cast<void*>(static_cast<uintptr_t>(i)));
         lv_obj_add_event_cb(dropdown, onConfigChanged, LV_EVENT_VALUE_CHANGED, ctx);
     }
@@ -689,6 +737,7 @@ void buildTestConfig(Context* ctx) {
     ctx->configAreaLabel = lv_label_create(ctx->content);
     lv_obj_set_style_text_font(ctx->configAreaLabel, lvgl_get_text_font(FONT_SIZE_DEFAULT), 0);
     updateConfigArea(ctx);
+    updateDimFields(ctx);
 }
 
 void buildTest(Context* ctx) {

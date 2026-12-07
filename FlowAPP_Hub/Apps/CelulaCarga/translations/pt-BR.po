@@ -86,17 +86,23 @@ msgstr "Concluído"
 msgid "Configure"
 msgstr "Configurar"
 
-msgid "Stop when"
-msgstr "Parar quando"
+msgid "Stop criterion"
+msgstr "Critério de parada"
 
-msgid "Stop value"
-msgstr "Valor de parada"
+msgid "Criterion value"
+msgstr "Valor do critério"
 
 msgid "Specimen shape"
 msgstr "Forma do corpo de prova"
 
-msgid "Width / diameter"
-msgstr "Largura / diâmetro"
+msgid "Width"
+msgstr "Largura"
+
+msgid "Diameter"
+msgstr "Diâmetro"
+
+msgid "Side"
+msgstr "Lado"
 
 msgid "Thickness"
 msgstr "Espessura"

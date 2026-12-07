@@ -44,6 +44,8 @@ struct Context {
     std::vector<ImageButton> modeButtons;
     /** Toolbar title of the test screen: the label of the essay button that was pressed. */
     std::string selectedEssay;
+    /** The artwork of the selected essay (shown again on the configuration screen). */
+    const ImageButton* selectedEssayAsset = nullptr;
 
     // ── Acquisition ───────────────────────────────────────────────────────────
     size_t rateIndex = SensorAds1261::DEFAULT_RATE_INDEX;
@@ -65,6 +67,9 @@ struct Context {
     uint8_t configFieldCount = 0;
     /** Live "Area: …" label on the configuration screen. */
     lv_obj_t* configAreaLabel = nullptr;
+    /** Per-field label and block widgets, so shape-dependent labels/visibility can be updated. */
+    lv_obj_t* configFieldLabels[MAX_CONFIG_FIELDS] = {};
+    lv_obj_t* configFieldRows[MAX_CONFIG_FIELDS] = {};
 
     // ── Widgets (NULL while the window has no live widgets) ──────────────────
     lv_obj_t* root = nullptr;

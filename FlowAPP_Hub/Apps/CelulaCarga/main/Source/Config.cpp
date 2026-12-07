@@ -14,11 +14,11 @@ constexpr float V_SPAN[]   = { 50.0f, 80.0f, 96.0f, 100.0f, 150.0f, 200.0f };
 constexpr float V_NORMAL[] = { 10.0f, 20.0f, 50.0f, 100.0f, 200.0f, 500.0f };
 
 constexpr ConfigField F_STOP_MODE = {
-    ConfigFieldId::StopMode, "Stop when",
+    ConfigFieldId::StopMode, "Stop criterion",
     "Time\nForce\nDisplacement", nullptr, 0, 3,
 };
 constexpr ConfigField F_STOP_VALUE = {
-    ConfigFieldId::StopValue, "Stop value",
+    ConfigFieldId::StopValue, "Criterion value",
     "1\n2\n5\n10\n20\n50\n100\n200\n500\n1000\n2000", V_STOP, 2, 11,
 };
 constexpr ConfigField F_SHAPE = {
@@ -26,7 +26,7 @@ constexpr ConfigField F_SHAPE = {
     "Circular\nSquare\nRectangular", nullptr, 0, 3,
 };
 constexpr ConfigField F_DIM_A = {
-    ConfigFieldId::DimA, "Width / diameter",
+    ConfigFieldId::DimA, "Width",
     "6\n8\n10\n12.7\n16\n20\n25\n32\n40\n50", V_DIM_A, 3, 10,
 };
 constexpr ConfigField F_DIM_B = {
