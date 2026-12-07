@@ -17,6 +17,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <string>
 
 namespace celulacarga {
@@ -689,20 +690,61 @@ bool isLandscape() {
     return lv_display_get_horizontal_resolution(nullptr) > lv_display_get_vertical_resolution(nullptr);
 }
 
-/** A flex column that holds the fields of one side (left = control, right = specimen). */
-lv_obj_t* makeFieldColumn(lv_obj_t* parent) {
-    lv_obj_t* column = lv_obj_create(parent);
-    lv_obj_remove_style_all(column);
-    lv_obj_set_flex_grow(column, 1);
-    lv_obj_set_flex_flow(column, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_align(column, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_row(column, 8, 0);
-    return column;
-}
-
 /** Whether a field belongs to the left column (test control) rather than the right (specimen). */
 bool isLeftField(ConfigFieldId id) {
     return id != ConfigFieldId::Shape && id != ConfigFieldId::DimA && id != ConfigFieldId::DimB;
+}
+
+/** Width (px) of a text at the given font, measured with a temporary label. */
+lv_coord_t measureTextWidth(const char* text, const lv_font_t* font) {
+    lv_obj_t* label = lv_label_create(lv_scr_act());
+    lv_obj_set_style_text_font(label, font, 0);
+    lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_WRAP);
+    lv_label_set_text(label, text);
+    lv_obj_update_layout(label);
+    const lv_coord_t w = lv_obj_get_width(label);
+    lv_obj_delete(label);
+    return w;
+}
+
+/** Width (px) of the widest translated text of a field: its label and every option. */
+lv_coord_t fieldTextWidth(const ConfigField& field, const lv_font_t* font) {
+    lv_coord_t maxW = measureTextWidth(tr(field.label), font);
+
+    const std::string options = translatedOptions(field.options);
+    std::string remaining = options;
+    while (!remaining.empty()) {
+        const size_t pos = remaining.find('\n');
+        const std::string part = (pos == std::string::npos) ? remaining : remaining.substr(0, pos);
+        const lv_coord_t w = measureTextWidth(part.c_str(), font);
+        if (w > maxW) maxW = w;
+        if (pos == std::string::npos) break;
+        remaining.erase(0, pos + 1);
+    }
+    return maxW;
+}
+
+/** Width of one column: the widest field text plus room for the dropdown arrow and padding. */
+lv_coord_t columnWidth(const ConfigSchema& schema, bool left, const lv_font_t* font) {
+    lv_coord_t maxW = 0;
+    for (uint8_t i = 0; i < schema.count; i++) {
+        if (isLeftField(schema.fields[i].id) != left) continue;
+        const lv_coord_t w = fieldTextWidth(schema.fields[i], font);
+        if (w > maxW) maxW = w;
+    }
+    return maxW + 48;
+}
+
+/** A flex column that holds the fields of one side, sized to its content. */
+lv_obj_t* makeFieldColumn(lv_obj_t* parent, lv_coord_t width) {
+    lv_obj_t* column = lv_obj_create(parent);
+    lv_obj_remove_style_all(column);
+    lv_obj_set_width(column, width);
+    lv_obj_set_height(column, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(column, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(column, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_set_style_pad_row(column, 8, 0);
+    return column;
 }
 
 /** Adds one field (label above a dropdown) to a column. */
@@ -739,61 +781,64 @@ void addEssayImage(Context* ctx, lv_obj_t* parent) {
     lv_obj_t* image = lv_image_create(parent);
     lv_image_set_src(image, &dsc);
     lv_obj_remove_flag(image, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_flag(image, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
     lv_obj_set_size(image, dsc.header.w, dsc.header.h);
 }
 
 /** The configuration screen: the essay artwork centred, with the fields on both sides. */
 void buildTestConfig(Context* ctx) {
-    lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    // Centre every direct child horizontally (the image and the two field groups).
+    lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
 
     const ConfigSchema schema = configSchemaFor(ctx->assay);
     ctx->configFieldCount = schema.count;
-
-    lv_obj_t* leftColumn = nullptr;
-    lv_obj_t* rightColumn = nullptr;
+    const lv_font_t* font = lvgl_get_text_font(FONT_SIZE_DEFAULT);
+    const lv_coord_t leftW = columnWidth(schema, true, font);
+    const lv_coord_t rightW = columnWidth(schema, false, font);
 
     if (isLandscape()) {
-        // Landscape: one row with the left column, the centred image and the right column.
-        lv_obj_t* row = lv_obj_create(ctx->content);
-        lv_obj_remove_style_all(row);
-        lv_obj_set_width(row, LV_PCT(100));
-        lv_obj_set_flex_grow(row, 1);
-        lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
-        lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        lv_obj_set_style_pad_column(row, 12, 0);
+        // Landscape: one centred row — left column | image | right column, with 10 px gaps.
+        lv_obj_t* group = lv_obj_create(ctx->content);
+        lv_obj_remove_style_all(group);
+        lv_obj_set_width(group, LV_SIZE_CONTENT);
+        lv_obj_set_height(group, LV_SIZE_CONTENT);
+        lv_obj_set_flex_flow(group, LV_FLEX_FLOW_ROW);
+        lv_obj_set_flex_align(group, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        lv_obj_set_style_pad_column(group, 10, 0);
 
-        leftColumn = makeFieldColumn(row);
-        addEssayImage(ctx, row);
-        rightColumn = makeFieldColumn(row);
+        lv_obj_t* leftColumn = makeFieldColumn(group, leftW);
+        addEssayImage(ctx, group);
+        lv_obj_t* rightColumn = makeFieldColumn(group, rightW);
+
+        for (uint8_t i = 0; i < schema.count; i++) {
+            addConfigField(ctx, isLeftField(schema.fields[i].id) ? leftColumn : rightColumn, schema, i);
+        }
     } else {
-        // Portrait: the image centred at the top, then two columns below it.
-        lv_obj_t* imageRow = lv_obj_create(ctx->content);
-        lv_obj_remove_style_all(imageRow);
-        lv_obj_set_width(imageRow, LV_PCT(100));
-        lv_obj_set_flex_flow(imageRow, LV_FLEX_FLOW_ROW);
-        lv_obj_set_flex_align(imageRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        addEssayImage(ctx, imageRow);
+        // Portrait: the image centred at the top, then two columns 10 px below it.
+        addEssayImage(ctx, ctx->content);
 
-        lv_obj_t* columnsRow = lv_obj_create(ctx->content);
-        lv_obj_remove_style_all(columnsRow);
-        lv_obj_set_width(columnsRow, LV_PCT(100));
-        lv_obj_set_flex_grow(columnsRow, 1);
-        lv_obj_set_flex_flow(columnsRow, LV_FLEX_FLOW_ROW);
-        lv_obj_set_flex_align(columnsRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-        lv_obj_set_style_pad_column(columnsRow, 12, 0);
+        lv_obj_t* group = lv_obj_create(ctx->content);
+        lv_obj_remove_style_all(group);
+        lv_obj_set_width(group, LV_SIZE_CONTENT);
+        lv_obj_set_height(group, LV_SIZE_CONTENT);
+        lv_obj_set_flex_flow(group, LV_FLEX_FLOW_ROW);
+        lv_obj_set_flex_align(group, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+        lv_obj_set_style_pad_column(group, 10, 0);
+        lv_obj_set_style_margin_top(group, 10, 0);
 
-        leftColumn = makeFieldColumn(columnsRow);
-        rightColumn = makeFieldColumn(columnsRow);
-    }
+        lv_obj_t* leftColumn = makeFieldColumn(group, leftW);
+        lv_obj_t* rightColumn = makeFieldColumn(group, rightW);
 
-    for (uint8_t i = 0; i < schema.count; i++) {
-        addConfigField(ctx, isLeftField(schema.fields[i].id) ? leftColumn : rightColumn, schema, i);
+        for (uint8_t i = 0; i < schema.count; i++) {
+            addConfigField(ctx, isLeftField(schema.fields[i].id) ? leftColumn : rightColumn, schema, i);
+        }
     }
 
     ctx->configAreaLabel = lv_label_create(ctx->content);
     lv_obj_set_style_text_font(ctx->configAreaLabel, lvgl_get_text_font(FONT_SIZE_DEFAULT), 0);
     lv_obj_set_width(ctx->configAreaLabel, LV_PCT(100));
     lv_obj_set_style_text_align(ctx->configAreaLabel, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_margin_top(ctx->configAreaLabel, 10, 0);
     updateConfigArea(ctx);
     updateDimFields(ctx);
 }
