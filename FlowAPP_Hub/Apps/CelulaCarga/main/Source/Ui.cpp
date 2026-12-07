@@ -774,15 +774,16 @@ void addConfigField(Context* ctx, lv_obj_t* column, const ConfigSchema& schema, 
     lv_obj_add_event_cb(dropdown, onConfigChanged, LV_EVENT_VALUE_CHANGED, ctx);
 }
 
-/** The essay artwork, at its natural size. */
-void addEssayImage(Context* ctx, lv_obj_t* parent) {
+/** The essay artwork, at `scale`× its natural size. */
+void addEssayImage(Context* ctx, lv_obj_t* parent, uint8_t scale) {
     if (ctx->selectedEssayAsset == nullptr || ctx->selectedEssayAsset->image.data == nullptr) return;
     const lv_image_dsc_t& dsc = ctx->selectedEssayAsset->image;
     lv_obj_t* image = lv_image_create(parent);
     lv_image_set_src(image, &dsc);
     lv_obj_remove_flag(image, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_flag(image, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
-    lv_obj_set_size(image, dsc.header.w, dsc.header.h);
+    lv_obj_set_size(image, static_cast<lv_coord_t>(dsc.header.w) * scale,
+                    static_cast<lv_coord_t>(dsc.header.h) * scale);
 }
 
 /** The configuration screen: the essay artwork centred, with the fields on both sides. */
@@ -807,7 +808,7 @@ void buildTestConfig(Context* ctx) {
         lv_obj_set_style_pad_column(group, 10, 0);
 
         lv_obj_t* leftColumn = makeFieldColumn(group, leftW);
-        addEssayImage(ctx, group);
+        addEssayImage(ctx, group, 2);
         lv_obj_t* rightColumn = makeFieldColumn(group, rightW);
 
         for (uint8_t i = 0; i < schema.count; i++) {
@@ -815,7 +816,7 @@ void buildTestConfig(Context* ctx) {
         }
     } else {
         // Portrait: the image centred at the top, then two columns 10 px below it.
-        addEssayImage(ctx, ctx->content);
+        addEssayImage(ctx, ctx->content, 1);
 
         lv_obj_t* group = lv_obj_create(ctx->content);
         lv_obj_remove_style_all(group);
