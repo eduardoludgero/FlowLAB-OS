@@ -11,12 +11,12 @@
 
 namespace celulacarga {
 
-/** Axis bounds for the plot. */
+/** Axis bounds for the plot: displacement on X (mm), force on Y (N). */
 struct PlotRange {
-    float xMin = 0.0f; // Força (N)
-    float xMax = 1.0f;
-    float yMin = 0.0f; // Deformação (mm)
-    float yMax = 1.0f;
+    float dispMin = 0.0f;
+    float dispMax = 1.0f;
+    float forceMin = 0.0f;
+    float forceMax = 1.0f;
 };
 
 /** @return the plot range of a given assay (its own force/displacement scale). */
@@ -30,6 +30,9 @@ PlotRange plotRangeFor(AssayType assay);
  * point is dropped. Keeping the samples in time order is what makes a curve that comes back
  * (force dropping after the peak while the displacement still grows) draw as a line instead of
  * filling the area between its two branches.
+ *
+ * X is the displacement (mm) and Y the force (N), each with its own numeric scale; the axis titles
+ * are drawn by LVGL labels around the canvas, so they can be translated and accented.
  */
 class Plot {
 public:
@@ -56,10 +59,8 @@ public:
 
 private:
     void updateDescriptor();
-    int mapX(float forceN, int left, int width) const;
-    int mapY(float displacementMm, int bottom, int height) const;
-
-    static constexpr int MARGIN = 8;
+    int mapX(float displacementMm, int left, int width) const;
+    int mapY(float forceN, int top, int height) const;
 
     lv_obj_t* image_ = nullptr;
     std::unique_ptr<gfx::Canvas> canvas_;

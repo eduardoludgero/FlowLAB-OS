@@ -592,16 +592,40 @@ void buildTest(Context* ctx) {
     updateValueLabels(ctx);
 
     // Graph area: half of the height it used to take, so the readings and the controls breathe.
-    ctx->graphContainer = lv_obj_create(ctx->content);
+    // The axis titles are LVGL labels (translated and accented); the numeric scales are drawn
+    // inside the canvas by Plot::render().
+    lv_obj_t* graphBox = lv_obj_create(ctx->content);
+    lv_obj_remove_style_all(graphBox);
+    lv_obj_set_width(graphBox, LV_PCT(100));
+    lv_obj_set_height(graphBox, LV_PCT(45));
+    lv_obj_remove_flag(graphBox, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_flex_flow(graphBox, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_all(graphBox, 0, 0);
+    lv_obj_set_style_pad_row(graphBox, 2, 0);
+
+    char axisText[64];
+    snprintf(axisText, sizeof(axisText), "%s (N)", tr("Force"));
+    lv_obj_t* forceAxis = lv_label_create(graphBox);
+    lv_label_set_text(forceAxis, axisText);
+    lv_obj_set_style_text_font(forceAxis, lvgl_get_text_font(FONT_SIZE_SMALL), 0);
+
+    ctx->graphContainer = lv_obj_create(graphBox);
     lv_obj_remove_style_all(ctx->graphContainer);
     lv_obj_set_width(ctx->graphContainer, LV_PCT(100));
-    lv_obj_set_height(ctx->graphContainer, LV_PCT(45));
+    lv_obj_set_flex_grow(ctx->graphContainer, 1);
     lv_obj_remove_flag(ctx->graphContainer, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_event_cb(ctx->graphContainer, onGraphSizeChanged, LV_EVENT_SIZE_CHANGED, ctx);
     ctx->plot.attach(ctx->graphContainer,
                      lv_obj_get_content_width(ctx->graphContainer),
                      lv_obj_get_content_height(ctx->graphContainer));
     ctx->plot.beginData(plotRangeFor(ctx->assay));
+
+    snprintf(axisText, sizeof(axisText), "%s (mm)", tr("Displacement"));
+    lv_obj_t* displacementAxis = lv_label_create(graphBox);
+    lv_label_set_text(displacementAxis, axisText);
+    lv_obj_set_style_text_font(displacementAxis, lvgl_get_text_font(FONT_SIZE_SMALL), 0);
+    lv_obj_set_width(displacementAxis, LV_PCT(100));
+    lv_obj_set_style_text_align(displacementAxis, LV_TEXT_ALIGN_CENTER, 0);
 
     // Spacer: keeps the status/start row at the bottom of the screen.
     lv_obj_t* spacer = lv_obj_create(ctx->content);

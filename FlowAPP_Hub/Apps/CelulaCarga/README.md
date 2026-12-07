@@ -1,6 +1,6 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.3.2):
+App da célula de carga do FlowLAB OS. Estado atual (0.3.3):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total, sem e-mail; o CSV é nomeado `professor_<data>`.
@@ -10,7 +10,7 @@ App da célula de carga do FlowLAB OS. Estado atual (0.3.2):
   curva próprios (ver `main/Source/Assays.cpp`) — tração com patamar e estricção, compressão endurecendo,
   flexão/dobramento com queda após o pico, atrito em stick-slip, esmagamento serrilhado, fadiga cíclica…
 - **Ensaio de 5 s**: a aquisição simulada termina sozinha em `RUN_DURATION_SEC` (5 s), fechando o CSV.
-- **Gráfico** Força (N) × Deformação (mm) desenhado com a lib `gfx` (fora do LVGL), atualizado a ~30 FPS,
+- **Gráfico** Deformação (mm) no eixo X e Força (N) no eixo Y, com escalas numéricas e legendas nos dois eixos, desenhado com a lib `gfx` (fora do LVGL), atualizado a ~30 FPS,
   ocupando ~45% da altura do conteúdo.
 - **Leitura do ADS1261 simulada** (pinos SPI reservados em `SensorAds1261.h`; driver real virá depois).
 - **Combobox** com as taxas de aquisição do ADS (1–5000 S/s) e **gravação CSV** (`;`) iniciada pelo botão "Iniciar ensaio...".
@@ -130,7 +130,8 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.3.0 (curva por ensaio, gráfico pela metade, ensaio de 5 s) | 0.3.0 | 17 |
 | 0.3.1 (30 px entre os botões de modo) | 0.3.1 | 18 |
 | 0.3.2 (curva desenhada como polilinha cronológica, sem preenchimento) | 0.3.2 | 19 |
-| próxima | 0.3.3 | 20 |
+| 0.3.3 (eixos com escalas numéricas, X = deslocamento, legendas por eixo) | 0.3.3 | 20 |
+| próxima | 0.3.4 | 21 |
 
 ## Publicação no FlowApp Hub
 

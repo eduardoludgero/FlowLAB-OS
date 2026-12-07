@@ -6,6 +6,9 @@
 
 #include <algorithm>
 #include <cfloat>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
 
 namespace celulacarga {
 
@@ -16,6 +19,41 @@ constexpr uint16_t COLOR_GRID       = 0x3186; // grey
 constexpr uint16_t COLOR_AXIS       = 0xE71C; // light grey
 constexpr uint16_t COLOR_LINE       = 0x07E0; // green
 
+/** Space kept around the plot area for the numeric scales. */
+constexpr int MARGIN_LEFT   = 56;
+constexpr int MARGIN_RIGHT  = 10;
+constexpr int MARGIN_TOP    = 8;
+constexpr int MARGIN_BOTTOM = 22;
+
+/** Tick marks per axis. */
+constexpr int DIVISIONS = 4;
+
+/** A "round" step (1, 2 or 5 × 10^n) that splits the span into about `divisions` parts. */
+float niceStep(float span, int divisions) {
+    if (span <= 0.0f || divisions <= 0) return 0.0f;
+    const float raw = span / static_cast<float>(divisions);
+    const float magnitude = std::pow(10.0f, std::floor(std::log10(raw)));
+    const float normalized = raw / magnitude;
+    float step = 10.0f;
+    if (normalized <= 1.0f) {
+        step = 1.0f;
+    } else if (normalized <= 2.0f) {
+        step = 2.0f;
+    } else if (normalized <= 5.0f) {
+        step = 5.0f;
+    }
+    return step * magnitude;
+}
+
+/** Formats a tick value without trailing zeros ("0", "500", "7.5"). */
+void formatTick(char* buffer, size_t size, float value, float step) {
+    if (step >= 1.0f) {
+        snprintf(buffer, size, "%.0f", static_cast<double>(value));
+    } else {
+        snprintf(buffer, size, "%.1f", static_cast<double>(value));
+    }
+}
+
 } // namespace
 
 PlotRange plotRangeFor(AssayType assay) {
@@ -25,9 +63,9 @@ PlotRange plotRangeFor(AssayType assay) {
     const float force = profile.maxForceN * 1.05f;
     const float displacement = profile.maxDispMm * 1.10f;
     if (profile.sign < 0) {
-        return PlotRange{ -force, 0.0f, -displacement, 0.0f };
+        return PlotRange{ -displacement, 0.0f, -force, 0.0f };
     }
-    return PlotRange{ 0.0f, force, 0.0f, displacement };
+    return PlotRange{ 0.0f, displacement, 0.0f, force };
 }
 
 Plot::~Plot() {
@@ -59,8 +97,8 @@ void Plot::resize(int w, int h) {
     w_ = w;
     h_ = h;
 
-    // Recreate only the canvas; the accumulated bins are kept (they are in force space,
-    // not pixel space), so the curve survives a portrait/landscape switch.
+    // Recreate only the canvas; the accumulated points are kept (they are in force/displacement
+    // space, not pixel space), so the curve survives a portrait/landscape switch.
     canvas_ = std::make_unique<gfx::Canvas>(w, h);
     if (!canvas_->valid()) {
         canvas_.reset();
@@ -104,22 +142,22 @@ void Plot::addSample(const Sample& sample) {
     points_.push_back(sample);
 }
 
-int Plot::mapX(float forceN, int left, int width) const {
-    const float span = range_.xMax - range_.xMin;
+int Plot::mapX(float displacementMm, int left, int width) const {
+    const float span = range_.dispMax - range_.dispMin;
     if (span <= 0.0f) return left;
-    float t = (forceN - range_.xMin) / span;
+    float t = (displacementMm - range_.dispMin) / span;
     if (t < 0.0f) t = 0.0f;
     if (t > 1.0f) t = 1.0f;
     return left + static_cast<int>(t * static_cast<float>(width) + 0.5f);
 }
 
-int Plot::mapY(float displacementMm, int bottom, int height) const {
-    const float span = range_.yMax - range_.yMin;
-    if (span <= 0.0f) return bottom;
-    float t = (displacementMm - range_.yMin) / span;
+int Plot::mapY(float forceN, int top, int height) const {
+    const float span = range_.forceMax - range_.forceMin;
+    if (span <= 0.0f) return top + height;
+    float t = (forceN - range_.forceMin) / span;
     if (t < 0.0f) t = 0.0f;
     if (t > 1.0f) t = 1.0f;
-    return bottom - static_cast<int>(t * static_cast<float>(height) + 0.5f);
+    return top + height - static_cast<int>(t * static_cast<float>(height) + 0.5f);
 }
 
 void Plot::render() {
@@ -130,10 +168,10 @@ void Plot::render() {
 
     surface.clear(COLOR_BACKGROUND);
 
-    const int left = MARGIN;
-    const int top = MARGIN;
-    const int right = w - MARGIN - 1;
-    const int bottom = h - MARGIN - 1;
+    const int left = MARGIN_LEFT;
+    const int top = MARGIN_TOP;
+    const int right = w - MARGIN_RIGHT;
+    const int bottom = h - MARGIN_BOTTOM;
     const int plotWidth = right - left;
     const int plotHeight = bottom - top;
     if (plotWidth <= 0 || plotHeight <= 0) {
@@ -141,38 +179,52 @@ void Plot::render() {
         return;
     }
 
-    // Grid + border.
-    constexpr int GRID_X = 4;
-    constexpr int GRID_Y = 4;
-    for (int i = 0; i <= GRID_X; i++) {
-        const int x = left + plotWidth * i / GRID_X;
-        surface.vline(x, top, plotHeight + 1, COLOR_GRID);
-    }
-    for (int i = 0; i <= GRID_Y; i++) {
-        const int y = top + plotHeight * i / GRID_Y;
-        surface.hline(left, y, plotWidth + 1, COLOR_GRID);
-    }
+    // Frame.
     surface.drawRect(left, top, plotWidth + 1, plotHeight + 1, COLOR_AXIS);
+
+    // Numeric scales: a "round" step per axis, with a grid line and the value next to it.
+    char label[16];
+    constexpr int CHAR_WIDTH = 8; // gfx::FONT_8X8 advances 8 px per character
+
+    const float dispStep = niceStep(range_.dispMax - range_.dispMin, DIVISIONS);
+    if (dispStep > 0.0f) {
+        float value = std::ceil(range_.dispMin / dispStep) * dispStep;
+        for (; value <= range_.dispMax + dispStep * 0.001f; value += dispStep) {
+            const int x = mapX(value, left, plotWidth);
+            surface.vline(x, top, plotHeight + 1, COLOR_GRID);
+            formatTick(label, sizeof(label), value, dispStep);
+            const int textWidth = static_cast<int>(strlen(label)) * CHAR_WIDTH;
+            surface.drawText(x - textWidth / 2, bottom + 4, label, gfx::FONT_8X8, COLOR_AXIS);
+        }
+    }
+
+    const float forceStep = niceStep(range_.forceMax - range_.forceMin, DIVISIONS);
+    if (forceStep > 0.0f) {
+        float value = std::ceil(range_.forceMin / forceStep) * forceStep;
+        for (; value <= range_.forceMax + forceStep * 0.001f; value += forceStep) {
+            const int y = mapY(value, top, plotHeight);
+            surface.hline(left, y, plotWidth + 1, COLOR_GRID);
+            formatTick(label, sizeof(label), value, forceStep);
+            const int textWidth = static_cast<int>(strlen(label)) * CHAR_WIDTH;
+            surface.drawText(left - 4 - textWidth, y - 4, label, gfx::FONT_8X8, COLOR_AXIS);
+        }
+    }
 
     // The curve, as a chronological polyline: consecutive samples are joined, so a force that drops
     // after the peak (while the displacement keeps growing) draws a line back instead of a span.
     if (points_.size() == 1) {
-        surface.pixel(mapX(points_[0].forceN, left, plotWidth),
-                      mapY(points_[0].displacementMm, bottom, plotHeight), COLOR_LINE);
+        surface.pixel(mapX(points_[0].displacementMm, left, plotWidth),
+                      mapY(points_[0].forceN, top, plotHeight), COLOR_LINE);
     }
     for (size_t i = 1; i < points_.size(); i++) {
         const Sample& previous = points_[i - 1];
         const Sample& current = points_[i];
-        surface.line(mapX(previous.forceN, left, plotWidth),
-                     mapY(previous.displacementMm, bottom, plotHeight),
-                     mapX(current.forceN, left, plotWidth),
-                     mapY(current.displacementMm, bottom, plotHeight),
+        surface.line(mapX(previous.displacementMm, left, plotWidth),
+                     mapY(previous.forceN, top, plotHeight),
+                     mapX(current.displacementMm, left, plotWidth),
+                     mapY(current.forceN, top, plotHeight),
                      COLOR_LINE);
     }
-
-    // Axis unit labels (ASCII, as the gfx bitmap fonts cover ASCII/Latin-1).
-    surface.drawText(right - 8, bottom - 8, "N", gfx::FONT_5X7, COLOR_AXIS);
-    surface.drawText(left + 2, top + 1, "mm", gfx::FONT_5X7, COLOR_AXIS);
 
     lv_obj_invalidate(image_);
 }
