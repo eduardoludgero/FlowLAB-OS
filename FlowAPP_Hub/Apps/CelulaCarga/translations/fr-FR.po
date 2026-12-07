@@ -79,3 +79,6 @@ msgstr "Prêt"
 
 msgid "Recording"
 msgstr "Enregistrement"
+
+msgid "Finished"
+msgstr "Terminé"

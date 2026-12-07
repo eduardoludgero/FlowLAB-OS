@@ -1,5 +1,7 @@
 #include "SensorAds1261.h"
 
+#include "Assays.h"
+
 #include <cmath>
 #include <cstdio>
 #include <string>
@@ -32,25 +34,54 @@ float SensorAds1261::nextNoise() {
 }
 
 Sample SensorAds1261::next(float timeSec, AssayType assay) {
-    // Asymptotic rise toward full scale, with a small ripple and noise.
-    constexpr float TAU = 4.0f;
-    const float progress = 1.0f - std::exp(-timeSec / TAU);
-    float force = FULL_SCALE_FORCE_N * progress
-                + 0.02f * FULL_SCALE_FORCE_N * std::sin(timeSec * 2.5f)
-                + 0.008f * FULL_SCALE_FORCE_N * nextNoise();
-    if (force < 0.0f) force = 0.0f;
-    if (force > FULL_SCALE_FORCE_N) force = FULL_SCALE_FORCE_N;
+    const AssayProfile& profile = assayProfile(assay);
 
-    // Linear elastic relation force -> displacement, plus a small ripple.
-    float displacement = (force / FULL_SCALE_FORCE_N) * FULL_SCALE_DISPLACEMENT_MM
-                       + 0.002f * FULL_SCALE_DISPLACEMENT_MM * std::sin(timeSec * 5.0f);
+    // Every test is played back over RUN_DURATION_SEC, so the curve is complete when the run ends.
+    float t = timeSec;
+    if (t < 0.0f) t = 0.0f;
+    if (t > RUN_DURATION_SEC) t = RUN_DURATION_SEC;
+    const float progress = t / RUN_DURATION_SEC;
 
-    if (assay == AssayType::Compression) {
-        force = -force;
-        displacement = -displacement;
+    float forceN = 0.0f;
+    float dispMm = 0.0f;
+
+    if (profile.cyclic != 0) {
+        // Fatigue: the force oscillates while the displacement creeps forward, which the plot shows
+        // as a band instead of a single line.
+        constexpr float TWO_PI = 6.2831853f;
+        constexpr float CYCLES = 6.0f;
+        const float osc = std::sin(TWO_PI * CYCLES * progress);
+        forceN = profile.maxForceN * (0.35f + 0.30f * osc);
+        dispMm = profile.maxDispMm * (0.85f * progress + 0.05f * osc);
+    } else {
+        // Walk the keyframes: each one is a fraction of the run, and the shape between two of them
+        // is a straight line.
+        const int last = profile.count > 1 ? profile.count - 1 : 0;
+        float keyPos = progress * static_cast<float>(last);
+        int index = static_cast<int>(keyPos);
+        if (index < 0) index = 0;
+        if (index > last - 1) index = last > 0 ? last - 1 : 0;
+        const float fraction = keyPos - static_cast<float>(index);
+
+        const CurvePoint a = profile.points[index];
+        const CurvePoint b = profile.points[index + (last > 0 ? 1 : 0)];
+        const float shapeForce = a.force + (b.force - a.force) * fraction;
+        const float shapeDisp = a.disp + (b.disp - a.disp) * fraction;
+
+        forceN = profile.maxForceN * shapeForce;
+        dispMm = profile.maxDispMm * shapeDisp;
     }
 
-    return Sample{ timeSec, force, displacement };
+    // A little transducer noise, so the curve looks measured rather than drawn.
+    forceN += profile.maxForceN * 0.006f * nextNoise();
+    dispMm += profile.maxDispMm * 0.004f * nextNoise();
+
+    if (profile.sign < 0) {
+        forceN = -forceN;
+        dispMm = -dispMm;
+    }
+
+    return Sample{ timeSec, forceN, dispMm };
 }
 
 } // namespace celulacarga

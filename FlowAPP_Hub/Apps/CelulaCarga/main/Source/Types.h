@@ -13,17 +13,32 @@ constexpr float FULL_SCALE_FORCE_N = 2000.0f;
 /** Full scale used for the simulated displacement (and the plot's fixed Y range). */
 constexpr float FULL_SCALE_DISPLACEMENT_MM = 40.0f;
 
+/** How long one simulated test runs: it stops by itself after this many seconds. */
+constexpr float RUN_DURATION_SEC = 5.0f;
+
 /** Access level. The student has limited features; the teacher has full control. */
 enum class AccessMode : uint8_t {
     Student,
     Teacher,
 };
 
-/** The mechanical test being run. `Other` covers the essays that the app can already show as a
- *  button but doesn't acquire data for yet (see the assets/btns_essays folder). */
+/**
+ * The mechanical test being run: one per artwork in assets/btns_essays. `Other` covers a file that
+ * the app doesn't recognise yet (it still becomes a button, but there is no curve for it).
+ */
 enum class AssayType : uint8_t {
-    Traction,
-    Compression,
+    Adhesion,     // Ensaio de Aderência
+    PullOut,      // Ensaio de Arrancamento
+    Friction,     // Ensaio de Atrito
+    Shear,        // Ensaio de Cisalhamento
+    Compression,  // Ensaio de Compressão
+    Peel,         // Ensaio de Descolamento
+    Bending,      // Ensaio de Dobramento
+    DeepDrawing,  // Ensaio de Embutimento
+    Crushing,     // Ensaio de Esmagamento
+    Fatigue,      // Ensaio de Fadiga
+    Flexure,      // Ensaio de Flexão
+    Traction,     // Ensaio de Tração
     Other,
 };
 

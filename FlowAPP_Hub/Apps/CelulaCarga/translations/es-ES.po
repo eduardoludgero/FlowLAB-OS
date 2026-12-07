@@ -79,3 +79,6 @@ msgstr "Listo"
 
 msgid "Recording"
 msgstr "Grabando"
+
+msgid "Finished"
+msgstr "Finalizado"

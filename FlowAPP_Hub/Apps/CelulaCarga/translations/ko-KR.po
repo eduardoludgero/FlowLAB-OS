@@ -79,3 +79,6 @@ msgstr "준비됨"
 
 msgid "Recording"
 msgstr "기록 중"
+
+msgid "Finished"
+msgstr "완료"

@@ -1,12 +1,17 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.2.0):
+App da célula de carga do FlowLAB OS. Estado atual (0.3.0):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total, sem e-mail; o CSV é nomeado `professor_<data>`.
 - **Botões com imagem**: cada `.svg` de `assets/btns_essays` vira um botão, com o rótulo tirado do
-  próprio nome do arquivo. A grade se ajusta à quantidade de imagens (6 colunas na tela 800×1280).
-- **Gráfico** Força (N) × Deformação (mm) desenhado com a lib `gfx` (fora do LVGL), atualizado a ~30 FPS.
+  próprio nome do arquivo. A grade se ajusta à quantidade de imagens (4 colunas no retrato, 7 na paisagem).
+- **Curva própria por ensaio**: cada um dos 12 ensaios tem escala de força/deformação e formato de
+  curva próprios (ver `main/Source/Assays.cpp`) — tração com patamar e estricção, compressão endurecendo,
+  flexão/dobramento com queda após o pico, atrito em stick-slip, esmagamento serrilhado, fadiga cíclica…
+- **Ensaio de 5 s**: a aquisição simulada termina sozinha em `RUN_DURATION_SEC` (5 s), fechando o CSV.
+- **Gráfico** Força (N) × Deformação (mm) desenhado com a lib `gfx` (fora do LVGL), atualizado a ~30 FPS,
+  ocupando ~45% da altura do conteúdo.
 - **Leitura do ADS1261 simulada** (pinos SPI reservados em `SensorAds1261.h`; driver real virá depois).
 - **Combobox** com as taxas de aquisição do ADS (1–5000 S/s) e **gravação CSV** (`;`) iniciada pelo botão "Iniciar ensaio...".
 
@@ -70,6 +75,7 @@ CelulaCarga/
         ├── AppContext.h    # estado do app (Context) — tudo roda na thread LVGL
         ├── Assets.h/.cpp   # lista as imagens, rasteriza/decodifica e deriva o rótulo do nome
         ├── Layout.h        # métricas da grade de botões (compartilhadas com main.cpp)
+        ├── Assays.h/.cpp   # perfil de cada ensaio: escalas, sentido e formato da curva
         ├── SensorAds1261.h/.cpp  # ADS1261 simulado + pinos SPI + taxas 1–5000 S/s
         ├── Plot.h/.cpp     # gráfico leve (lib gfx) Força×Deformação, bins de força
         ├── CsvWriter.h/.cpp # CSV ";" escrito na file_ops_task (nunca na thread LVGL)
@@ -121,7 +127,8 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.2.7 (grade de 4 colunas no retrato, rótulos sem quebra) | 0.2.7 | 14 |
 | 0.2.8 (margem do tema zerada: 4 colunas de fato no retrato) | 0.2.8 | 15 |
 | 0.2.9 (logs de depuração dos botões removidos) | 0.2.9 | 16 |
-| próxima | 0.2.10 | 17 |
+| 0.3.0 (curva por ensaio, gráfico pela metade, ensaio de 5 s) | 0.3.0 | 17 |
+| próxima | 0.3.1 | 18 |
 
 ## Publicação no FlowApp Hub
 

@@ -79,3 +79,6 @@ msgstr "準備完了"
 
 msgid "Recording"
 msgstr "記録中"
+
+msgid "Finished"
+msgstr "完了"

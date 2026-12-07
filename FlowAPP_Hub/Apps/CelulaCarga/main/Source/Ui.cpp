@@ -1,6 +1,7 @@
 #include "Ui.h"
 
 #include "AppContext.h"
+#include "Assays.h"
 #include "Layout.h"
 
 #include <AppLocalisation.h>
@@ -96,16 +97,6 @@ bool matchesAnyStem(const std::string& fileName, const char* const* stems, size_
 
 bool isStudentAsset(const std::string& fileName) {
     static const char* const STEMS[] = { "modo aluno", "aluno", "student", "modo student" };
-    return matchesAnyStem(fileName, STEMS, sizeof(STEMS) / sizeof(STEMS[0]));
-}
-
-bool isTractionAsset(const std::string& fileName) {
-    static const char* const STEMS[] = { "ensaio de tracao", "tracao", "traction", "tensile" };
-    return matchesAnyStem(fileName, STEMS, sizeof(STEMS) / sizeof(STEMS[0]));
-}
-
-bool isCompressionAsset(const std::string& fileName) {
-    static const char* const STEMS[] = { "ensaio de compressao", "compressao", "compression", "compressao axial" };
     return matchesAnyStem(fileName, STEMS, sizeof(STEMS) / sizeof(STEMS[0]));
 }
 
@@ -295,6 +286,14 @@ void onRefresh(lv_timer_t* timer) {
 
     updateValueLabels(ctx);
     ctx->plot.render();
+
+    // The simulated test is limited to RUN_DURATION_SEC: the curve is complete at that point, so the
+    // run closes itself (CSV flushed) instead of running forever.
+    if (ctx->elapsedSec >= RUN_DURATION_SEC) {
+        LOG_I(TAG, "run finished after %.1f s", static_cast<double>(ctx->elapsedSec));
+        stopRun(ctx);
+        if (ctx->statusLabel) lv_label_set_text(ctx->statusLabel, tr("Finished"));
+    }
 }
 
 void onViewTimer(lv_timer_t* timer) {
@@ -371,14 +370,9 @@ void onEssayButton(lv_event_t* event) {
     if (asset == nullptr) return;
 
     ctx->selectedEssay = asset->label;
-    if (isCompressionAsset(asset->fileName)) {
-        ctx->assay = AssayType::Compression;
-    } else if (isTractionAsset(asset->fileName)) {
-        ctx->assay = AssayType::Traction;
-    } else {
-        // The button exists (the artwork is there) but the acquisition isn't implemented yet.
-        ctx->assay = AssayType::Other;
-    }
+    // Every essay has its own simulated curve; only a file the app doesn't recognise ends up as
+    // "Other", which shows the "not available yet" screen.
+    ctx->assay = assayTypeForName(asset->fileName);
     LOG_I(TAG, "essay button clicked: %s (assay %d)", asset->fileName.c_str(),
           static_cast<int>(ctx->assay));
     showView(ctx, View::Test);
@@ -585,25 +579,35 @@ void buildTest(Context* ctx) {
     lv_obj_set_width(ctx->rateDropdown, 120);
     lv_obj_add_event_cb(ctx->rateDropdown, onRateChanged, LV_EVENT_VALUE_CHANGED, ctx);
 
-    // Value row.
+    // Value row: the three readings in the large font, since the graph no longer fills the screen.
     lv_obj_t* valueRow = makeRow(ctx->content);
-    lv_obj_set_flex_align(valueRow, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_set_flex_align(valueRow, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     ctx->forceLabel = lv_label_create(valueRow);
     ctx->displacementLabel = lv_label_create(valueRow);
     ctx->timeLabel = lv_label_create(valueRow);
+    lv_obj_set_style_text_font(ctx->forceLabel, lvgl_get_text_font(FONT_SIZE_LARGE), 0);
+    lv_obj_set_style_text_font(ctx->displacementLabel, lvgl_get_text_font(FONT_SIZE_LARGE), 0);
+    lv_obj_set_style_text_font(ctx->timeLabel, lvgl_get_text_font(FONT_SIZE_LARGE), 0);
     updateValueLabels(ctx);
 
-    // Graph area.
+    // Graph area: half of the height it used to take, so the readings and the controls breathe.
     ctx->graphContainer = lv_obj_create(ctx->content);
     lv_obj_remove_style_all(ctx->graphContainer);
     lv_obj_set_width(ctx->graphContainer, LV_PCT(100));
-    lv_obj_set_flex_grow(ctx->graphContainer, 1);
+    lv_obj_set_height(ctx->graphContainer, LV_PCT(45));
     lv_obj_remove_flag(ctx->graphContainer, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_event_cb(ctx->graphContainer, onGraphSizeChanged, LV_EVENT_SIZE_CHANGED, ctx);
     ctx->plot.attach(ctx->graphContainer,
                      lv_obj_get_content_width(ctx->graphContainer),
                      lv_obj_get_content_height(ctx->graphContainer));
     ctx->plot.beginData(plotRangeFor(ctx->assay));
+
+    // Spacer: keeps the status/start row at the bottom of the screen.
+    lv_obj_t* spacer = lv_obj_create(ctx->content);
+    lv_obj_remove_style_all(spacer);
+    lv_obj_set_width(spacer, LV_PCT(100));
+    lv_obj_set_flex_grow(spacer, 1);
+    lv_obj_remove_flag(spacer, LV_OBJ_FLAG_SCROLLABLE);
 
     // Bottom row: status on the left, the start button on the right.
     lv_obj_t* bottomRow = makeRow(ctx->content);

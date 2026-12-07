@@ -79,3 +79,6 @@ msgstr "Bereit"
 
 msgid "Recording"
 msgstr "Aufnahme"
+
+msgid "Finished"
+msgstr "Fertig"

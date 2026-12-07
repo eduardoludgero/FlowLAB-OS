@@ -79,3 +79,6 @@ msgstr "就緒"
 
 msgid "Recording"
 msgstr "記錄中"
+
+msgid "Finished"
+msgstr "已完成"

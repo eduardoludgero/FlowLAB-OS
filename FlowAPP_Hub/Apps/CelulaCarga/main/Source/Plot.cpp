@@ -1,5 +1,7 @@
 #include "Plot.h"
 
+#include "Assays.h"
+
 #include <graphics/pixel_buffer.h>
 
 #include <algorithm>
@@ -17,10 +19,15 @@ constexpr uint16_t COLOR_LINE       = 0x07E0; // green
 } // namespace
 
 PlotRange plotRangeFor(AssayType assay) {
-    if (assay == AssayType::Compression) {
-        return PlotRange{ -FULL_SCALE_FORCE_N, 0.0f, -FULL_SCALE_DISPLACEMENT_MM, 0.0f };
+    // Each essay has its own force/displacement scale (a peel test peaks at a few hundred newtons,
+    // a compression test at two thousand), so the axes follow the assay's profile.
+    const AssayProfile& profile = assayProfile(assay);
+    const float force = profile.maxForceN * 1.05f;
+    const float displacement = profile.maxDispMm * 1.10f;
+    if (profile.sign < 0) {
+        return PlotRange{ -force, 0.0f, -displacement, 0.0f };
     }
-    return PlotRange{ 0.0f, FULL_SCALE_FORCE_N, 0.0f, FULL_SCALE_DISPLACEMENT_MM };
+    return PlotRange{ 0.0f, force, 0.0f, displacement };
 }
 
 Plot::~Plot() {
