@@ -7,6 +7,7 @@
 
 #include <AppLocalisation.h>
 
+#include <lvgl/devices/keyboard.h>
 #include <lvgl/fonts.h>
 #include <lvgl/lvgl.h>
 #include <lvgl/theme.h>
@@ -574,6 +575,26 @@ void onConfigNumberChanged(lv_event_t* event) {
     }
 }
 
+/** Sets the on-screen keyboard's mode (e.g. numeric for the dimension fields). */
+void setKeyboardMode(lv_keyboard_mode_t mode) {
+    LvglSoftwareKeyboard* keyboard = lvgl_software_keyboard_get_last();
+    if (keyboard != nullptr && keyboard->object != nullptr) {
+        lv_keyboard_set_mode(keyboard->object, mode);
+    }
+}
+
+/** Numeric fields show the on-screen keyboard in number mode. */
+void onNumericFieldFocused(lv_event_t* event) {
+    (void)event;
+    setKeyboardMode(LV_KEYBOARD_MODE_NUMBER);
+}
+
+/** Text fields (e.g. the e-mail) restore the regular text keyboard. */
+void onTextAreaFocused(lv_event_t* event) {
+    (void)event;
+    setKeyboardMode(LV_KEYBOARD_MODE_TEXT_LOWER);
+}
+
 void onGraphSizeChanged(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
     if (ctx->graphContainer == nullptr) return;
@@ -654,6 +675,7 @@ void buildEmail(Context* ctx) {
     lv_textarea_set_one_line(ctx->emailInput, true);
     lv_textarea_set_placeholder_text(ctx->emailInput, tr("name@example.com"));
     lv_textarea_set_max_length(ctx->emailInput, 64);
+    lv_obj_add_event_cb(ctx->emailInput, onTextAreaFocused, LV_EVENT_FOCUSED, nullptr);
 
     ctx->emailErrorLabel = lv_label_create(ctx->content);
     lv_label_set_text(ctx->emailErrorLabel, tr("Email is required"));
@@ -837,6 +859,7 @@ void addConfigField(Context* ctx, lv_obj_t* column, const ConfigSchema& schema, 
         lv_obj_set_flex_grow(textarea, 1);
         lv_obj_set_user_data(textarea, reinterpret_cast<void*>(static_cast<uintptr_t>(index)));
         lv_obj_add_event_cb(textarea, onConfigNumberChanged, LV_EVENT_VALUE_CHANGED, ctx);
+        lv_obj_add_event_cb(textarea, onNumericFieldFocused, LV_EVENT_FOCUSED, nullptr);
 
         lv_obj_t* unit = lv_label_create(row);
         lv_label_set_text(unit, field.unit);
