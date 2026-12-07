@@ -1,6 +1,6 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.3.1):
+App da célula de carga do FlowLAB OS. Estado atual (0.3.2):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total, sem e-mail; o CSV é nomeado `professor_<data>`.
@@ -21,9 +21,9 @@ App da célula de carga do FlowLAB OS. Estado atual (0.3.1):
 Modo (btns_mode)  →  [e-mail, só no modo aluno]  →  Ensaio (btns_essays)  →  Ensaio em execução
 ```
 
-O ensaio escolhido define o título da barra e o que a tela de execução mostra: tração e compressão
-têm aquisição e gráfico; os demais ensaios já aparecem como botão e abrem um aviso de
-"ainda não disponível" (basta implementar a aquisição para eles).
+O ensaio escolhido define o título da barra e a curva desenhada na tela de execução: todos os 12
+ensaios têm aquisição simulada e gráfico; só um arquivo não reconhecido cai no aviso de
+"ainda não disponível".
 
 ## Imagens dos botões
 
@@ -77,7 +77,7 @@ CelulaCarga/
         ├── Layout.h        # métricas da grade de botões (compartilhadas com main.cpp)
         ├── Assays.h/.cpp   # perfil de cada ensaio: escalas, sentido e formato da curva
         ├── SensorAds1261.h/.cpp  # ADS1261 simulado + pinos SPI + taxas 1–5000 S/s
-        ├── Plot.h/.cpp     # gráfico leve (lib gfx) Força×Deformação, bins de força
+        ├── Plot.h/.cpp     # gráfico leve (lib gfx) Força×Deformação, polilinha cronológica
         ├── CsvWriter.h/.cpp # CSV ";" escrito na file_ops_task (nunca na thread LVGL)
         └── Ui.h/.cpp       # telas, navegação e timer de ~30 FPS
 ```
@@ -129,7 +129,8 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.2.9 (logs de depuração dos botões removidos) | 0.2.9 | 16 |
 | 0.3.0 (curva por ensaio, gráfico pela metade, ensaio de 5 s) | 0.3.0 | 17 |
 | 0.3.1 (30 px entre os botões de modo) | 0.3.1 | 18 |
-| próxima | 0.3.2 | 19 |
+| 0.3.2 (curva desenhada como polilinha cronológica, sem preenchimento) | 0.3.2 | 19 |
+| próxima | 0.3.3 | 20 |
 
 ## Publicação no FlowApp Hub
 
