@@ -51,6 +51,7 @@ struct Context {
     float nextSampleTime = 0.0f;
     uint32_t lastTickMs = 0;
     uint32_t lastFlushMs = 0;
+    uint32_t lastPlotMs = 0;
     Sample lastSample{};
 
     // ── Subsystems ────────────────────────────────────────────────────────────

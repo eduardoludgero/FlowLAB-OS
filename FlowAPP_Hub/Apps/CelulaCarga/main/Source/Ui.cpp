@@ -24,7 +24,9 @@ namespace {
 /** Tag of the app's log lines (`idf.py monitor` / WebServer logs). */
 constexpr auto* TAG = "CelulaCarga";
 
-constexpr uint32_t REFRESH_PERIOD_MS = 33; // ~30 FPS
+constexpr uint32_t REFRESH_PERIOD_MS = 33; // ~30 FPS for the readings
+/** The curve is a full-canvas redraw, so it is refreshed at 10 FPS instead of 30. */
+constexpr uint32_t PLOT_PERIOD_MS = 100;
 
 using layout::ESSAY_ART_HEIGHT;
 using layout::LABEL_HEIGHT;
@@ -236,6 +238,7 @@ void startRun(Context* ctx) {
     ctx->nextSampleTime = 0.0f;
     ctx->lastTickMs = 0;
     ctx->lastFlushMs = lv_tick_get();
+    ctx->lastPlotMs = 0;
     ctx->lastSample = Sample{};
 
     ctx->sensor.begin(SensorAds1261::RATES[ctx->rateIndex]);
@@ -268,6 +271,7 @@ void onRefresh(lv_timer_t* timer) {
     if (window_manager_get_state(ctx->window) != WINDOW_STATE_GRANTED) return;
     if (!ctx->running) return;
 
+    const uint32_t startMs = lv_tick_get();
     const uint32_t now = lv_tick_get();
     float dt = (ctx->lastTickMs == 0) ? (1.0f / 30.0f) : static_cast<float>(now - ctx->lastTickMs) / 1000.0f;
     if (dt > 0.2f) dt = 0.2f; // long stall (app buried): don't lurch
@@ -282,15 +286,36 @@ void onRefresh(lv_timer_t* timer) {
         ctx->lastSample = sample;
         ctx->nextSampleTime += ctx->sensor.sampleIntervalSec();
     }
+    const uint32_t afterSamplesMs = lv_tick_get();
     ctx->elapsedSec += dt;
 
+    // The flash write is queued only once per second: the kernel's file_ops queue allocates and may
+    // wait on its worker, so it is kept off the hot path of the 30 FPS timer.
     if (now - ctx->lastFlushMs >= 1000) {
         ctx->csv.flush();
         ctx->lastFlushMs = now;
     }
+    const uint32_t afterFlushMs = lv_tick_get();
 
     updateValueLabels(ctx);
-    ctx->plot.render();
+
+    // The plot is a full-canvas redraw: 10 FPS is plenty for a 5 s curve and leaves the LVGL task
+    // free to handle touch input (the UI froze when it was redrawn at the full 30 FPS).
+    if (now - ctx->lastPlotMs >= PLOT_PERIOD_MS) {
+        ctx->plot.render();
+        ctx->lastPlotMs = now;
+    }
+    const uint32_t endMs = lv_tick_get();
+
+    // Timing that only shows up when something is wrong: a slow phase here is what starves the
+    // LVGL task (and freezes the buttons), so it is worth seeing in the log.
+    const uint32_t samplesMs = afterSamplesMs - startMs;
+    const uint32_t flushMs = afterFlushMs - afterSamplesMs;
+    const uint32_t plotMs = endMs - afterFlushMs;
+    if (samplesMs + flushMs + plotMs > 120) {
+        LOG_W(TAG, "slow tick: %u samples in %u ms, flush %u ms, plot %u ms", static_cast<unsigned>(generated),
+              static_cast<unsigned>(samplesMs), static_cast<unsigned>(flushMs), static_cast<unsigned>(plotMs));
+    }
 
     // The simulated test is limited to RUN_DURATION_SEC: the curve is complete at that point, so the
     // run closes itself (CSV flushed) instead of running forever.

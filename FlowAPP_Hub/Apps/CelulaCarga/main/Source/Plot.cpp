@@ -115,6 +115,11 @@ void Plot::resize(int w, int h) {
         return;
     }
     updateDescriptor();
+    // Pin the widget to the canvas size: any difference between them makes LVGL draw the image
+    // through the scaled (per-pixel) path instead of a straight blit, which is far too slow.
+    if (image_ != nullptr) {
+        lv_obj_set_size(image_, w, h);
+    }
 }
 
 void Plot::updateDescriptor() {

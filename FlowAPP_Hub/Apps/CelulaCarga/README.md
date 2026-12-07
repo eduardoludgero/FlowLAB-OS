@@ -1,6 +1,6 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.3.4):
+App da célula de carga do FlowLAB OS. Estado atual (0.3.5):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total, sem e-mail; o CSV é nomeado `professor_<data>`.
@@ -132,7 +132,8 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.3.2 (curva desenhada como polilinha cronológica, sem preenchimento) | 0.3.2 | 19 |
 | 0.3.3 (eixos com escalas numéricas, X = deslocamento, legendas por eixo) | 0.3.3 | 20 |
 | 0.3.4 (escalas em dobro, sem moldura, modos com 150 px e alinhados pela base) | 0.3.4 | 21 |
-| próxima | 0.3.5 | 22 |
+| 0.3.5 (curva a 10 FPS e tempo por etapa do timer) | 0.3.5 | 22 |
+| próxima | 0.3.6 | 23 |
 
 ## Publicação no FlowApp Hub
 
