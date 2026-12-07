@@ -28,6 +28,7 @@ constexpr uint32_t REFRESH_PERIOD_MS = 33; // ~30 FPS
 
 using layout::ESSAY_ART_HEIGHT;
 using layout::LABEL_HEIGHT;
+using layout::MODE_GAP;
 using layout::MODE_ART_HEIGHT;
 using layout::MODE_ART_WIDTH;
 using layout::SCREEN_MARGIN;
@@ -467,7 +468,7 @@ void buildModeSelection(Context* ctx) {
     lv_obj_set_width(row, LV_PCT(100));
     lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(row, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_column(row, 2 * TILE_GAP, 0);
+    lv_obj_set_style_pad_column(row, MODE_GAP, 0);
     lv_obj_set_style_pad_all(row, 0, 0);
     lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
     // Explicit height: a row that sized itself from its content was measured before the tiles got
