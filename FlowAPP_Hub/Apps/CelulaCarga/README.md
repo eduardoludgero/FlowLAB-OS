@@ -41,10 +41,17 @@ o barramento I2C de 400 kHz. O log mostra `ADS1261 ID register = ...`, `ADS1261 
 `raw = ... counts` a cada ~10 leituras. Se a detecção falhar, o app continua com a curva simulada e
 registra `ADS1261 unavailable; using simulated curve`.
 
-A chave física de 4/6 fios deve rotear a excitação para AIN0/AIN1 no modo 4 fios (referência
-ratiométrica); o software usa a mesma configuração nos dois modos. No modo 6 fios, AIN0/AIN1 vêm das
-linhas de sense. Se a chave não ligar a excitação em AIN0/AIN1, será preciso alternar a referência para
-interna no firmware.
+### Chave 4/6 fios
+
+| Posição | AIN0 / AIN1 | Modo |
+|---|---|---|
+| **1** | +Sense/REFP0 em **5 V**, −Sense/REFN0 em **GND** | **4 fios** — referência fixa de 5 V |
+| **2** | deixa a referência fixa flutuando; AIN0/AIN1 vêm do **sense da célula** | **6 fios** — referência ratiométrica |
+
+O driver usa a mesma configuração nos dois modos: sinal em **AIN6/AIN7**, referência externa em
+**AIN0/AIN1**, ganho **128**. A tensão de excitação máxima é **5 V**; o AVDD do ADS1261 também precisa
+ser 5 V para a referência de 5 V da posição 1. A configuração de **mV/V**, capacidade e calibração
+fica para uma próxima versão; por enquanto o bring-up usa tare e a escala provisória de 0,1 N/count.
 
 ### Modo bring-up do gráfico
 
