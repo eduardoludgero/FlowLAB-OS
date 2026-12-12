@@ -22,8 +22,6 @@ constexpr uint32_t BIT_DELAY_US = 5;
 constexpr uint32_t RESET_LOW_MS = 10;
 constexpr uint32_t RESET_SETTLE_MS = 50;
 constexpr uint32_t REF_SETTLE_MS = 50;
-constexpr uint32_t START_SETTLE_MS = 100;
-constexpr uint32_t DRDY_TIMEOUT_MS = 250;
 
 /** ADS1261 is a 24-bit ADC: full scale is ±2^23. */
 
@@ -44,7 +42,7 @@ const char* SensorAds1261::rateOptions() {
     // String literal on purpose: a function-local `static std::string` has a non-trivial
     // destructor, which pulls in `__dso_handle` — unavailable in a FlowLAB relocatable
     // app ELF (linked with -nostdlib). Keep this in sync with RATES[].
-    return "1\n2.5\n5\n10\n20\n50\n100\n200\n400\n800\n1200\n2400\n4800\n5000";
+    return "2.5\n5\n10\n16.6\n20\n50\n60\n100\n400\n1200";
 }
 
 void SensorAds1261::pinSet(GpioDescriptor* pin, bool high) {
@@ -120,7 +118,10 @@ bool SensorAds1261::waitDrdy(uint32_t timeoutMs) {
 }
 
 bool SensorAds1261::readData(int32_t& value) {
-    if (!waitDrdy(DRDY_TIMEOUT_MS)) return false;
+    // Allow three conversion periods, with a floor for the fast rates.
+    uint32_t timeoutMs = static_cast<uint32_t>(3000.0f / (adsRateHz_ > 0.0f ? adsRateHz_ : 20.0f));
+    if (timeoutMs < 250) timeoutMs = 250;
+    if (!waitDrdy(timeoutMs)) return false;
 
     uint8_t rx[5] = { 0, 0, 0, 0, 0 };
     pinSet(cs_, false);
@@ -148,6 +149,46 @@ bool SensorAds1261::readRaw(int32_t& value) {
         return readData(value);
     }
     return false;
+}
+
+bool SensorAds1261::applyRate(float requestedHz) {
+    size_t best = 0;
+    float bestDiff = std::fabs(requestedHz - RATES[0]);
+    for (size_t i = 1; i < RATE_COUNT; ++i) {
+        const float diff = std::fabs(requestedHz - RATES[i]);
+        if (diff < bestDiff) {
+            bestDiff = diff;
+            best = i;
+        }
+    }
+
+    if (bestDiff > 0.01f) {
+        LOG_W(TAG, "SPS %.2f is not an ADS1261 rate; using %.2f SPS", static_cast<double>(requestedHz),
+            static_cast<double>(RATES[best]));
+    }
+
+    // SINC4 for the lower rates (better 50/60 Hz rejection); SINC1 at 400/1200 SPS.
+    const uint8_t filter = RATES[best] <= 100.0f ? MODE0_SINC4 : MODE0_SINC1;
+    const uint8_t mode0 = static_cast<uint8_t>(RATE_CODES[best].code | filter);
+
+    sendCommand(OPCODE_STOP);
+    writeRegister(REG_MODE0, mode0);
+    const uint8_t readback = readRegister(REG_MODE0);
+
+    adsRateHz_ = RATES[best];
+    // The bit-bang read takes ~0.6 ms; keep at least 20 SPS so the LVGL task is not
+    // blocked for hundreds of milliseconds at 2.5/5/10 SPS. The ADC itself still runs
+    // at the selected rate; the app reads the latest conversion.
+    readRateHz_ = RATES[best] < 20.0f ? 20.0f : RATES[best];
+    sampleRateHz_ = RATES[best];
+
+    sendCommand(OPCODE_START);
+
+    LOG_I(TAG, "ADS1261 rate: requested %.2f -> %.2f SPS, MODE0=0x%02X (readback 0x%02X, read loop %.2f SPS)",
+        static_cast<double>(requestedHz), static_cast<double>(adsRateHz_),
+        static_cast<unsigned>(mode0), static_cast<unsigned>(readback),
+        static_cast<double>(readRateHz_));
+    return readback == mode0;
 }
 
 bool SensorAds1261::beginHardware() {
@@ -204,10 +245,8 @@ bool SensorAds1261::beginHardware() {
         return false;
     }
 
-    // 20 SPS, SINC4, continuous conversion, external reference on AIN0/AIN1 (sense),
-    // gain 128, differential signal on AIN6/AIN7. The 4/6-wire switch is expected to
-    // route the excitation to AIN0/AIN1 in 4-wire mode, keeping the same ratiometric setup.
-    writeRegister(REG_MODE0, MODE0_20_SPS_SINC4);
+    // Continuous conversion, external reference on AIN0/AIN1 (sense), gain 128,
+    // differential signal on AIN6/AIN7. MODE0 (data rate) is written by applyRate().
     writeRegister(REG_MODE1, MODE1_CONTINUOUS);
     writeRegister(REG_MODE2, 0x00);
     writeRegister(REG_MODE3, 0x00);
@@ -219,22 +258,20 @@ bool SensorAds1261::beginHardware() {
     writeRegister(REG_IMAG, 0x00);
     writeRegister(REG_INPBIAS, 0x00);
 
-    const uint8_t mode0 = readRegister(REG_MODE0);
     const uint8_t ref = readRegister(REG_REF);
     const uint8_t pga = readRegister(REG_PGA);
     const uint8_t mux = readRegister(REG_INPMUX);
-    LOG_I(TAG, "config readback: MODE0=0x%02X REF=0x%02X PGA=0x%02X INPMUX=0x%02X",
-        mode0, ref, pga, mux);
-    if (mode0 != MODE0_20_SPS_SINC4 || ref != REF_EXTERNAL_AIN0_AIN1 || pga != PGA_GAIN_128 ||
-        mux != INPMUX_AIN6_AIN7) {
+    LOG_I(TAG, "config readback: REF=0x%02X PGA=0x%02X INPMUX=0x%02X", ref, pga, mux);
+    if (ref != REF_EXTERNAL_AIN0_AIN1 || pga != PGA_GAIN_128 || mux != INPMUX_AIN6_AIN7) {
         LOG_W(TAG, "ADS1261 register readback differs from the requested configuration");
     }
 
-    sendCommand(OPCODE_START);
-    vTaskDelay(pdMS_TO_TICKS(START_SETTLE_MS));
-
     real_ = true;
-    LOG_I(TAG, "ADS1261 ready: 20 SPS, SINC4, ext ref AIN0/AIN1, gain 128, signal AIN6/AIN7");
+    if (!applyRate(sampleRateHz_)) {
+        LOG_W(TAG, "ADS1261 rate readback mismatch");
+    }
+
+    LOG_I(TAG, "ADS1261 ready: ext ref AIN0/AIN1, gain 128, signal AIN6/AIN7");
     return true;
 }
 
@@ -250,10 +287,9 @@ void SensorAds1261::releaseHardware() {
 }
 
 void SensorAds1261::begin(float sampleRateHz, float durationSec) {
-    if (sampleRateHz < 1.0f) sampleRateHz = 1.0f;
-    if (sampleRateHz > 5000.0f) sampleRateHz = 5000.0f;
+    if (sampleRateHz < RATES[0]) sampleRateHz = RATES[0];
+    if (sampleRateHz > RATES[RATE_COUNT - 1]) sampleRateHz = RATES[RATE_COUNT - 1];
     sampleRateHz_ = sampleRateHz;
-    realRateHz_ = sampleRateHz < 20.0f ? sampleRateHz : 20.0f;
     if (durationSec < 0.1f) durationSec = 0.1f;
     durationSec_ = durationSec;
     seed_ = 0x12345678u;
@@ -269,6 +305,8 @@ void SensorAds1261::begin(float sampleRateHz, float durationSec) {
             hardwareAttempted_ = false;
             LOG_W(TAG, "ADS1261 unavailable; using simulated curve");
         }
+    } else if (real_) {
+        applyRate(sampleRateHz_);
     }
 }
 
@@ -278,7 +316,7 @@ void SensorAds1261::end() {
 }
 
 float SensorAds1261::sampleIntervalSec() const {
-    const float rate = real_ ? realRateHz_ : sampleRateHz_;
+    const float rate = real_ ? readRateHz_ : sampleRateHz_;
     return 1.0f / static_cast<float>(rate);
 }
 

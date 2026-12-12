@@ -1,6 +1,6 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.5.0):
+App da célula de carga do FlowLAB OS. Estado atual (0.5.1):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total, sem e-mail; o CSV é nomeado `professor_<data>`.
@@ -14,7 +14,7 @@ App da célula de carga do FlowLAB OS. Estado atual (0.5.0):
   ocupando ~45% da altura do conteúdo.
 - **Leitura real do ADS1261** por SPI bit-bang nos GPIOs 28–33, a ~100 kHz; se o ID não responder,
   o app registra o motivo e volta para a curva simulada.
-- **Combobox** com as taxas de aquisição do ADS (1–5000 S/s) e **gravação CSV** (`;`) iniciada pelo botão "Iniciar ensaio...".
+- **Combobox** com as taxas **válidas** do ADS1261 (2,5–1200 S/s) e **gravação CSV** (`;`) iniciada pelo botão "Iniciar ensaio...".
 
 ## ADS1261
 
@@ -35,11 +35,15 @@ App da célula de carga do FlowLAB OS. Estado atual (0.5.0):
 | AIN7 | −Signal |
 
 O driver faz um reset por hardware, lê o registrador de ID (`0x00`; ADS1261 = `0x8x`, ADS1260 = `0xAx`)
-e configura: **20 SPS, SINC4, referência externa diferencial em AIN0/AIN1, ganho 128, sinal diferencial em AIN6/AIN7**.
+e configura: **taxa selecionada no combo (padrão 20 SPS), SINC4 até 100 SPS e SINC1 em 400/1200 SPS,
+referência externa diferencial em AIN0/AIN1, ganho 128, sinal diferencial em AIN6/AIN7**. A taxa é
+escrita em `MODE0` e relida; o log mostra o valor efetivo (`ADS1261 rate: requested ... -> ...`).
+Valores fora da lista (ex.: 800 SPS) são mapeados para a taxa válida mais próxima com um aviso.
 A leitura é feita por software (bit-bang) para ficar perto de 100 kHz, mais tolerante a cabo flat do que
-o barramento I2C de 400 kHz. O log mostra `ADS1261 ID register = ...`, `ADS1261 ready...` e amostras
-`raw = ... counts` a cada ~10 leituras. Se a detecção falhar, o app continua com a curva simulada e
-registra `ADS1261 unavailable; using simulated curve`.
+o barramento I2C de 400 kHz. O laço de leitura tem piso de 20 SPS para não travar a LVGL nas taxas
+baixas; o ADC continua na taxa configurada. O log mostra `ADS1261 ID register = ...`, `ADS1261 ready...`
+e amostras `raw = ... counts` a cada ~10 leituras. Se a detecção falhar, o app continua com a curva
+simulada e registra `ADS1261 unavailable; using simulated curve`.
 
 ### Chave 4/6 fios
 
@@ -195,6 +199,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.4.8 (ADS1261 real por bit-bang, ID e fallback simulado) | 0.4.8 | 33 |
 | 0.4.9 (bring-up: tare, X=tempo, Y=(raw-tare)*0,1 N, ADC no rótulo) | 0.4.9 | 34 |
 | 0.5.0 (sinal AIN6/AIN7 e referência externa AIN0/AIN1, 4/6 fios) | 0.5.0 | 35 |
+| 0.5.1 (taxa SPS real no MODE0, lista válida até 1200 SPS) | 0.5.1 | 36 |
 
 ## Publicação no FlowApp Hub
 

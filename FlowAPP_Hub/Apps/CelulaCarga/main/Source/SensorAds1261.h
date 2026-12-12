@@ -33,13 +33,13 @@ public:
     static constexpr int PIN_SPI_MOSI = 29;
     static constexpr int PIN_SPI_CLK  = 28;
 
-    /** Acquisition rates (S/s) offered by the combobox, from 1 to 5000 S/s. */
+    /** Valid ADS1261 data rates (SPS), straight from the datasheet. */
     static constexpr float RATES[] = {
-        1.0f, 2.5f, 5.0f, 10.0f, 20.0f, 50.0f, 100.0f, 200.0f,
-        400.0f, 800.0f, 1200.0f, 2400.0f, 4800.0f, 5000.0f,
+        2.5f, 5.0f, 10.0f, 16.6f, 20.0f, 50.0f, 60.0f, 100.0f, 400.0f,
+        1200.0f, 2400.0f, 4800.0f, 7200.0f, 14400.0f, 19200.0f, 25600.0f, 40000.0f,
     };
     static constexpr size_t RATE_COUNT = sizeof(RATES) / sizeof(RATES[0]);
-    static constexpr size_t DEFAULT_RATE_INDEX = 3; // 10 S/s
+    static constexpr size_t DEFAULT_RATE_INDEX = 4; // 20 S/s
 
     /** '\\n'-separated options string for lv_dropdown_set_options(). */
     static const char* rateOptions();
@@ -87,17 +87,32 @@ private:
     static constexpr uint8_t REG_INPMUX = 0x11;
     static constexpr uint8_t REG_INPBIAS = 0x12;
 
-    static constexpr uint8_t MODE0_20_SPS_SINC4 = 0x23; // 20 SPS, SINC4
+    static constexpr uint8_t MODE0_SINC1 = 0x00;
+    static constexpr uint8_t MODE0_SINC4 = 0x03;
     static constexpr uint8_t MODE1_CONTINUOUS = 0x00;
-    // External differential reference on AIN0 (+sense/REFP0) and AIN1 (-sense/REFN0):
-    // REFENB | RMUXP=AIN0 | RMUXN=AIN1.
     static constexpr uint8_t REF_EXTERNAL_AIN0_AIN1 = 0x1A;
     static constexpr uint8_t PGA_GAIN_128 = 0x07;
     // Differential signal on AIN6 (+) and AIN7 (-): MUXP=AIN6 | MUXN=AIN7.
     static constexpr uint8_t INPMUX_AIN6_AIN7 = 0x78;
 
+    struct RateCode {
+        float hz;
+        uint8_t code;
+    };
+
+    /** MODE0 DR[4:0] codes, in the same order as RATES[]. */
+    static constexpr RateCode RATE_CODES[] = {
+        { 2.5f, 0x00 }, { 5.0f, 0x08 }, { 10.0f, 0x10 }, { 16.6f, 0x18 },
+        { 20.0f, 0x20 }, { 50.0f, 0x28 }, { 60.0f, 0x30 }, { 100.0f, 0x38 },
+        { 400.0f, 0x40 }, { 1200.0f, 0x48 }, { 2400.0f, 0x50 }, { 4800.0f, 0x58 },
+        { 7200.0f, 0x60 }, { 14400.0f, 0x68 }, { 19200.0f, 0x70 }, { 25600.0f, 0x78 },
+        { 40000.0f, 0x80 },
+    };
+    static_assert(sizeof(RATE_CODES) / sizeof(RATE_CODES[0]) == RATE_COUNT);
+
     bool beginHardware();
     void releaseHardware();
+    bool applyRate(float requestedHz);
 
     uint8_t transfer(uint8_t out);
     uint8_t readRegister(uint8_t reg);
@@ -128,8 +143,11 @@ private:
     int32_t lastRaw_ = 0;
     bool tareSet_ = false;
 
-    float sampleRateHz_ = 10.0f;
-    float realRateHz_ = 20.0f;
+    float sampleRateHz_ = 20.0f;
+    /** Rate written to the ADS1261 MODE0 register (one of RATES). */
+    float adsRateHz_ = 20.0f;
+    /** Rate used by the bit-bang read loop; capped because 5 bytes take ~0.6 ms. */
+    float readRateHz_ = 20.0f;
     float durationSec_ = 5.0f;
     uint32_t seed_ = 0x12345678u;
 };
