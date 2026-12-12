@@ -142,6 +142,8 @@ private:
     int32_t tareRaw_ = 0;
     int32_t lastRaw_ = 0;
     bool tareSet_ = false;
+    bool firstRead_ = true;
+    uint32_t staleReads_ = 0;
 
     float sampleRateHz_ = 20.0f;
     /** Rate written to the ADS1261 MODE0 register (one of RATES). */

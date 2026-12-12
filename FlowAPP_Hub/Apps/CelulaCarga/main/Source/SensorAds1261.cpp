@@ -118,10 +118,22 @@ bool SensorAds1261::waitDrdy(uint32_t timeoutMs) {
 }
 
 bool SensorAds1261::readData(int32_t& value) {
-    // Allow three conversion periods, with a floor for the fast rates.
-    uint32_t timeoutMs = static_cast<uint32_t>(3000.0f / (adsRateHz_ > 0.0f ? adsRateHz_ : 20.0f));
-    if (timeoutMs < 250) timeoutMs = 250;
-    if (!waitDrdy(timeoutMs)) return false;
+    // Wait only for the first conversion after START. After that, poll DRDY without
+    // blocking: while the ADC is still converting, return the last value. This keeps the
+    // LVGL task from stalling at low rates (e.g. 20 SPS, one conversion every 50 ms).
+    if (firstRead_) {
+        uint32_t timeoutMs = static_cast<uint32_t>(3000.0f / (adsRateHz_ > 0.0f ? adsRateHz_ : 20.0f));
+        if (timeoutMs < 250) timeoutMs = 250;
+        if (!waitDrdy(timeoutMs)) return false;
+        firstRead_ = false;
+    } else if (pinGet(drdy_)) {
+        if (++staleReads_ > 200) {
+            LOG_W(TAG, "DRDY stayed high; no new conversion");
+            return false;
+        }
+        value = lastRaw_;
+        return true;
+    }
 
     uint8_t rx[5] = { 0, 0, 0, 0, 0 };
     pinSet(cs_, false);
@@ -141,6 +153,7 @@ bool SensorAds1261::readData(int32_t& value) {
         raw |= 0xFF000000;
     }
     value = raw;
+    staleReads_ = 0;
     return true;
 }
 
@@ -183,6 +196,8 @@ bool SensorAds1261::applyRate(float requestedHz) {
     readRateHz_ = RATES[best] < 20.0f ? 20.0f : (RATES[best] > MAX_READ_RATE_HZ ? MAX_READ_RATE_HZ : RATES[best]);
     sampleRateHz_ = RATES[best];
 
+    firstRead_ = true;
+    staleReads_ = 0;
     sendCommand(OPCODE_START);
 
     LOG_I(TAG, "ADS1261 rate: requested %.2f -> %.2f SPS, MODE0=0x%02X (readback 0x%02X, read loop %.2f SPS)",

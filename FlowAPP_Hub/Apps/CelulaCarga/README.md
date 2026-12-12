@@ -1,6 +1,6 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.5.2):
+App da célula de carga do FlowLAB OS. Estado atual (0.5.3):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total, sem e-mail; o CSV é nomeado `professor_<data>`.
@@ -39,10 +39,11 @@ referência externa diferencial em AIN0/AIN1, ganho 128, sinal diferencial em AI
 escrita em `MODE0` e relida; o log mostra o valor efetivo (`ADS1261 rate: requested ... -> ...`).
 Valores fora da lista (ex.: 800 SPS) são mapeados para a taxa válida mais próxima com um aviso.
 A leitura é feita por software (bit-bang) para ficar perto de 100 kHz, mais tolerante a cabo flat do que
-o barramento I2C de 400 kHz. O laço de leitura fica entre **20 e 60 SPS**: o ADS continua na taxa
-configurada, mas o gráfico consome no máximo 60 pontos/s (2,5 por frame a 24 FPS). O log mostra
-`ADS1261 ID register = ...`, `ADS1261 ready...` e amostras `raw = ... counts` a cada ~10 leituras.
-Se a detecção falhar, o app continua com a curva simulada e registra
+o barramento I2C de 400 kHz. Só a **primeira** amostra espera o DRDY; depois a leitura é não bloqueante
+e repete o último valor enquanto o ADC ainda converte. O laço de leitura fica entre **20 e 60 SPS**:
+o ADS continua na taxa configurada, mas o gráfico consome no máximo 60 pontos/s (2,5 por frame a 24 FPS).
+O log mostra `ADS1261 ID register = ...`, `ADS1261 ready...` e amostras `raw = ... counts` a cada
+~10 leituras. Se a detecção falhar, o app continua com a curva simulada e registra
 `ADS1261 unavailable; using simulated curve`.
 
 ### Chave 4/6 fios
@@ -201,6 +202,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.5.0 (sinal AIN6/AIN7 e referência externa AIN0/AIN1, 4/6 fios) | 0.5.0 | 35 |
 | 0.5.1 (taxa SPS real no MODE0, lista válida até 1200 SPS) | 0.5.1 | 36 |
 | 0.5.2 (gráfico a 24 FPS limitado a 60 pontos/s) | 0.5.2 | 37 |
+| 0.5.3 (leitura não bloqueante após a primeira amostra) | 0.5.3 | 38 |
 
 ## Publicação no FlowApp Hub
 
