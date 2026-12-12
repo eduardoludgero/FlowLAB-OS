@@ -58,6 +58,9 @@ public:
     /** True when the ADS1261 answered and the real readout is active. */
     bool isReal() const { return real_; }
 
+    /** Last raw 24-bit value read from the ADS1261 (valid when isReal()). */
+    int32_t lastRaw() const { return lastRaw_; }
+
     /** Playback duration of the simulated curve (the test never runs past it). */
     float durationSec() const { return durationSec_; }
 
@@ -118,6 +121,9 @@ private:
     bool hardwareAttempted_ = false;
     uint32_t sampleCount_ = 0;
     uint32_t readFailures_ = 0;
+    int32_t tareRaw_ = 0;
+    int32_t lastRaw_ = 0;
+    bool tareSet_ = false;
 
     float sampleRateHz_ = 10.0f;
     float realRateHz_ = 20.0f;

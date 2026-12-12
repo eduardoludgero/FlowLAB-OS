@@ -282,7 +282,12 @@ void updateDimFields(Context* ctx) {
 void updateValueLabels(Context* ctx) {
     char buf[64];
     if (ctx->forceLabel) {
-        snprintf(buf, sizeof(buf), "%s: %.1f N", tr("Force"), static_cast<double>(ctx->lastSample.forceN));
+        if (ctx->sensor.isReal()) {
+            snprintf(buf, sizeof(buf), "%s: %.1f N  ADC %ld", tr("Force"),
+                static_cast<double>(ctx->lastSample.forceN), static_cast<long>(ctx->sensor.lastRaw()));
+        } else {
+            snprintf(buf, sizeof(buf), "%s: %.1f N", tr("Force"), static_cast<double>(ctx->lastSample.forceN));
+        }
         lv_label_set_text(ctx->forceLabel, buf);
     }
     if (ctx->displacementLabel) {

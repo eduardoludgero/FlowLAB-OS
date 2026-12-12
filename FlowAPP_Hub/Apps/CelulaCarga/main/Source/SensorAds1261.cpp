@@ -26,7 +26,6 @@ constexpr uint32_t START_SETTLE_MS = 100;
 constexpr uint32_t DRDY_TIMEOUT_MS = 250;
 
 /** ADS1261 is a 24-bit ADC: full scale is ±2^23. */
-constexpr float ADC_FULL_SCALE_COUNTS = 8388608.0f;
 
 /**
  * Short busy-wait for the bit-banged clock. The exact delay is not critical: anything
@@ -257,6 +256,8 @@ void SensorAds1261::begin(float sampleRateHz, float durationSec) {
     if (durationSec < 0.1f) durationSec = 0.1f;
     durationSec_ = durationSec;
     seed_ = 0x12345678u;
+    tareSet_ = false;
+    lastRaw_ = 0;
 
     if (!real_ && !hardwareAttempted_) {
         hardwareAttempted_ = true;
@@ -291,11 +292,26 @@ Sample SensorAds1261::next(float timeSec, AssayType assay) {
     if (real_) {
         int32_t raw = 0;
         if (readRaw(raw)) {
-            if ((sampleCount_++ % 10) == 0) {
-                LOG_I(TAG, "raw = %ld counts", static_cast<long>(raw));
+            if (!tareSet_) {
+                tareRaw_ = raw;
+                tareSet_ = true;
+                LOG_I(TAG, "bring-up tare: raw=%ld counts", static_cast<long>(tareRaw_));
+                LOG_I(TAG, "bring-up plot: X=time, Y=(raw-tare)*0.1 N (not real displacement)");
             }
-            const float forceN = static_cast<float>(raw) * (FULL_SCALE_FORCE_N / ADC_FULL_SCALE_COUNTS);
-            return Sample{ timeSec, forceN, 0.0f };
+            lastRaw_ = raw;
+            if ((sampleCount_++ % 10) == 0) {
+                LOG_I(TAG, "raw = %ld counts, delta = %ld", static_cast<long>(raw),
+                    static_cast<long>(raw - tareRaw_));
+            }
+
+            // Bring-up mapping: the real displacement channel is not wired yet. Use the
+            // elapsed time as X so the curve fills the plot, and 0.1 N/count as a visible
+            // provisional Y scale. This is explicitly not a calibrated force.
+            const AssayProfile& profile = assayProfile(assay);
+            const float direction = profile.sign < 0 ? -1.0f : 1.0f;
+            const float forceN = direction * static_cast<float>(raw - tareRaw_) * 0.1f;
+            const float displacementMm = direction * timeSec * (profile.maxDispMm / durationSec_);
+            return Sample{ timeSec, forceN, displacementMm };
         }
         if (readFailures_++ == 0) {
             LOG_W(TAG, "read failed (DRDY timeout); falling back to simulation");

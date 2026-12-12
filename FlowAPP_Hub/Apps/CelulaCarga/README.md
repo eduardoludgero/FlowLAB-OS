@@ -1,6 +1,6 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.4.8):
+App da célula de carga do FlowLAB OS. Estado atual (0.4.9):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total, sem e-mail; o CSV é nomeado `professor_<data>`.
@@ -33,6 +33,17 @@ A leitura é feita por software (bit-bang) para ficar perto de 100 kHz, mais tol
 o barramento I2C de 400 kHz. O log mostra `ADS1261 ID register = ...`, `ADS1261 ready...` e amostras
 `raw = ... counts` a cada ~10 leituras. Se a detecção falhar, o app continua com a curva simulada e
 registra `ADS1261 unavailable; using simulated curve`.
+
+### Modo bring-up do gráfico
+
+Enquanto o canal de deformação não está ligado, o primeiro `raw` válido vira **tare** e o gráfico usa:
+
+- **X:** tempo normalizado pela duração do ensaio (não é deformação real);
+- **Y:** `(raw - tare) * 0,1 N/count` (escala provisória, não calibrada).
+
+O rótulo **Force** mostra também o `ADC` em counts. O log registra `bring-up tare: raw=...` e
+`bring-up plot: X=time...` no início do ensaio. Para a calibração real, basta trocar essa escala e
+passar a preencher `displacementMm` com o canal de deformação.
 
 ## Telas
 
@@ -163,6 +174,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.4.6 (dimensões do corpo de prova digitadas em campo numérico) | 0.4.6 | 31 |
 | 0.4.7 (teclado numérico nos campos de medida; e-mail volta ao texto) | 0.4.7 | 32 |
 | 0.4.8 (ADS1261 real por bit-bang, ID e fallback simulado) | 0.4.8 | 33 |
+| 0.4.9 (bring-up: tare, X=tempo, Y=(raw-tare)*0,1 N, ADC no rótulo) | 0.4.9 | 34 |
 
 ## Publicação no FlowApp Hub
 
