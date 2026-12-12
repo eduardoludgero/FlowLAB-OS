@@ -37,6 +37,13 @@ public:
     /** Reads the 16-bit device ID/revision register without changing the configuration. */
     bool probe(uint16_t& deviceId);
 
+    /**
+     * Reads the hot-junction register without requiring a valid ID and checks that the
+     * value is inside the type-T range. Used as a fallback when the ID register does not
+     * answer on a compatible breakout.
+     */
+    bool probeTemperature(float& celsius);
+
 private:
     static constexpr uint8_t REG_HOT_JUNCTION = 0x00;
     static constexpr uint8_t REG_SENSOR_CONFIG = 0x05;
@@ -48,9 +55,11 @@ private:
 
     bool readRegister(uint8_t reg, uint8_t* data, size_t length);
     bool writeRegister(uint8_t reg, uint8_t value);
+    bool readTemperatureRaw(float& celsius);
 
     Device* bus_ = nullptr;
     bool present_ = false;
+    bool failureLogged_ = false;
 };
 
 } // namespace temptest

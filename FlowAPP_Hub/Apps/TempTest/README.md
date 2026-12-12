@@ -41,6 +41,12 @@ registradores para confirmar tipo T e 18 bits. A leitura é feita a cada **250 m
 O valor é publicado como snapshot protegido por mutex; a UI só atualiza o texto quando ele
 muda (máximo de 5 redraws/s).
 
+Se a leitura do registrador de ID (`0x20`) falhar, o driver tenta um segundo caminho
+(write do ponteiro → STOP → 3 ms → read, em vez de repeated START) e, se ainda assim o ID
+não responder, tenta ler a junta quente (`0x00`). Se o valor estiver dentro da faixa do
+tipo T, ele continua a configuração e registra um aviso — útil em breakouts/level shifters
+que não implementam bem o registrador de ID.
+
 ## Estrutura
 
 ```
@@ -56,7 +62,7 @@ Apps/TempTest/
         ├── main.cpp        # ciclo de vida, descoberta do barramento, task do sensor
         ├── AppContext.h    # Context + snapshot protegido
         ├── Mcp9600.h/.cpp  # driver do sensor (registradores acima)
-        └── Ui.h/.cpp       # o único textarea central + timer de refresh
+        └── Ui.h/.cpp       # toolbar com Fechar + textarea central + timer
 ```
 
 A leitura do sensor roda em uma **task dedicada** (`temptest_sensor`, 4096 bytes,
@@ -71,23 +77,30 @@ Na raiz do repositório, com o `env.local.cmd` configurado:
 python build_and_publish.py build TempTest esp32p4
 ```
 
-O pacote sai em `FlowAPP_Hub/Apps/TempTest/build/flowlab.temptest.app`. Este app é de
-teste e **não** foi publicado no catálogo; para publicar, suba `version.code` e use
+O pacote sai em `FlowAPP_Hub/Apps/TempTest/build/flowlab.temptest.app`. O app é de teste
+e está publicado no catálogo; para publicar uma alteração, suba `version.code` e use
 `python build_and_publish.py publish TempTest esp32p4`.
 
 Validação recomendada após o build:
 
 ```powershell
 python build_and_publish.py check TempTest esp32p4
-pwsh -File FlowAPP_Hub\Scripts\check-elf-isa.ps1 -Elf FlowAPP_Hub\Apps\TempTest\build\cmake-build-esp32p4\temptest.elf
+pwsh -File FlowAPP_Hub\Scripts\check-elf-isa.ps1 -Elf FlowAPP_Hub\Apps\TempTest\build\cmake-build-esp32p4\temptest.app.elf
 ```
 
 Esperado: `Missing : 0` e `bitmanip (Zba) words : 0`.
 
 ## Diagnóstico
 
-- **`NO SENSOR`**: o ID em 0x20 não foi lido como 0x40xx/0x41xx. Verifique alimentação,
-  SDA/SCL, pull-ups e se o endereço é mesmo 0x67 (o MCP9600 permite 0x60–0x67).
+- **`NO SENSOR`**: o ID em `0x20` não respondeu e a leitura de temperatura também falhou.
+  Verifique alimentação, SDA/SCL, pull-ups e se o endereço é mesmo 0x67 (o MCP9600 permite
+  0x60–0x67).
+- **`ID register did not answer ... continuing`**: o ID não respondeu, mas a junta quente
+  respondeu e o valor está na faixa do tipo T. O app segue funcionando; verifique o
+  breakout/level shifter se quiser eliminar o aviso.
+- **`Address 0x67 acknowledges ... no MCP9600 register answered`**: o ACK pode ser falso
+  (o `i2c_master_probe` do ESP-IDF 6.1 pode dar falso-ACK); confira a fiação e a
+  alimentação antes de suspeitar do app.
 - **Leituras intermitentes**: o app reconfigura o sensor após 3 falhas seguidas e tenta
   de novo a cada 1 s.
 - **Temperatura errada**: confirme que o termopar é tipo T e que o firmware não está

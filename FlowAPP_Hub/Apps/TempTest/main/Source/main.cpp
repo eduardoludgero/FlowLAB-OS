@@ -64,6 +64,7 @@ Device* findSensorBus() {
     }
 
     Device* identified = nullptr;
+    Device* temperatureOnly = nullptr;
     Device* acknowledged = nullptr;
 
     for (size_t i = 0; i < scan.count; ++i) {
@@ -79,6 +80,15 @@ Device* findSensorBus() {
                 identified = bus;
                 break;
             }
+            LOG_W(TAG, "I2C bus %s: unexpected ID 0x%04X at 0x%02X", busName(bus),
+                static_cast<unsigned>(deviceId), static_cast<unsigned>(Mcp9600::ADDRESS));
+        } else if (temperatureOnly == nullptr) {
+            float temperature = 0.0f;
+            if (sensor.probeTemperature(temperature)) {
+                temperatureOnly = bus;
+                LOG_W(TAG, "I2C bus %s: ID register did not answer, but temperature register reads %.4f °C",
+                    busName(bus), temperature);
+            }
         }
 
         if (acknowledged == nullptr &&
@@ -87,7 +97,8 @@ Device* findSensorBus() {
         }
     }
 
-    Device* selected = identified != nullptr ? identified : acknowledged;
+    Device* selected = identified != nullptr ? identified
+        : (temperatureOnly != nullptr ? temperatureOnly : acknowledged);
     if (selected == nullptr) {
         for (size_t i = 0; i < scan.count; ++i) {
             device_put(scan.buses[i]);
@@ -100,11 +111,14 @@ Device* findSensorBus() {
         if (scan.buses[i] != selected) device_put(scan.buses[i]);
     }
 
-    if (identified == nullptr) {
-        LOG_W(TAG, "Address 0x%02X acknowledges on %s but the device ID is not MCP9600; trying anyway",
-            static_cast<unsigned>(Mcp9600::ADDRESS), busName(selected));
+    if (identified != nullptr) {
+        LOG_I(TAG, "Using I2C bus %s (MCP9600 ID confirmed)", busName(selected));
+    } else if (temperatureOnly != nullptr) {
+        LOG_W(TAG, "Using I2C bus %s: ID register did not answer, temperature register responds",
+            busName(selected));
     } else {
-        LOG_I(TAG, "Using I2C bus %s", busName(selected));
+        LOG_W(TAG, "Address 0x%02X acknowledges on %s but no MCP9600 register answered; will keep retrying",
+            static_cast<unsigned>(Mcp9600::ADDRESS), busName(selected));
     }
     return selected;
 }
