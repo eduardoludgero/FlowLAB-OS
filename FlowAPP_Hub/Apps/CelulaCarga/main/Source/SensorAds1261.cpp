@@ -176,10 +176,11 @@ bool SensorAds1261::applyRate(float requestedHz) {
     const uint8_t readback = readRegister(REG_MODE0);
 
     adsRateHz_ = RATES[best];
-    // The bit-bang read takes ~0.6 ms; keep at least 20 SPS so the LVGL task is not
-    // blocked for hundreds of milliseconds at 2.5/5/10 SPS. The ADC itself still runs
-    // at the selected rate; the app reads the latest conversion.
-    readRateHz_ = RATES[best] < 20.0f ? 20.0f : RATES[best];
+    // The plot does not need every conversion: ~60 points/s is plenty for 24 FPS
+    // (2.5 points per frame) and keeps the LVGL task responsive. The ADC itself still
+    // runs at the selected rate. The full-rate path belongs in a dedicated CSV task.
+    constexpr float MAX_READ_RATE_HZ = 60.0f;
+    readRateHz_ = RATES[best] < 20.0f ? 20.0f : (RATES[best] > MAX_READ_RATE_HZ ? MAX_READ_RATE_HZ : RATES[best]);
     sampleRateHz_ = RATES[best];
 
     sendCommand(OPCODE_START);

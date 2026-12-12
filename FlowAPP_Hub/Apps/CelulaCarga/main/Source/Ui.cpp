@@ -29,9 +29,9 @@ namespace {
 /** Tag of the app's log lines (`idf.py monitor` / WebServer logs). */
 constexpr auto* TAG = "CelulaCarga";
 
-constexpr uint32_t REFRESH_PERIOD_MS = 33; // ~30 FPS for the readings
-/** The curve is a full-canvas redraw, so it is refreshed at 10 FPS instead of 30. */
-constexpr uint32_t PLOT_PERIOD_MS = 100;
+constexpr uint32_t REFRESH_PERIOD_MS = 42; // ~24 FPS
+/** Plot on every refresh: 24 FPS with ~2.5 points per frame at 60 points/s. */
+constexpr uint32_t PLOT_PERIOD_MS = 40;
 
 using layout::ESSAY_ART_HEIGHT;
 using layout::LABEL_HEIGHT;
