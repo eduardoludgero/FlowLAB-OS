@@ -1,6 +1,6 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.4.9):
+App da célula de carga do FlowLAB OS. Estado atual (0.5.0):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total, sem e-mail; o CSV é nomeado `professor_<data>`.
@@ -27,12 +27,24 @@ App da célula de carga do FlowLAB OS. Estado atual (0.4.9):
 | RESET | 32 |
 | CS | 33 |
 
+| Entrada analógica | Ligação |
+|---|---|
+| AIN0 | +Sense / REFP0 |
+| AIN1 | −Sense / REFN0 |
+| AIN6 | +Signal |
+| AIN7 | −Signal |
+
 O driver faz um reset por hardware, lê o registrador de ID (`0x00`; ADS1261 = `0x8x`, ADS1260 = `0xAx`)
-e configura: **20 SPS, SINC4, referência interna de 2,5 V, ganho 128, entrada diferencial AIN0–AIN1**.
+e configura: **20 SPS, SINC4, referência externa diferencial em AIN0/AIN1, ganho 128, sinal diferencial em AIN6/AIN7**.
 A leitura é feita por software (bit-bang) para ficar perto de 100 kHz, mais tolerante a cabo flat do que
 o barramento I2C de 400 kHz. O log mostra `ADS1261 ID register = ...`, `ADS1261 ready...` e amostras
 `raw = ... counts` a cada ~10 leituras. Se a detecção falhar, o app continua com a curva simulada e
 registra `ADS1261 unavailable; using simulated curve`.
+
+A chave física de 4/6 fios deve rotear a excitação para AIN0/AIN1 no modo 4 fios (referência
+ratiométrica); o software usa a mesma configuração nos dois modos. No modo 6 fios, AIN0/AIN1 vêm das
+linhas de sense. Se a chave não ligar a excitação em AIN0/AIN1, será preciso alternar a referência para
+interna no firmware.
 
 ### Modo bring-up do gráfico
 
@@ -175,6 +187,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.4.7 (teclado numérico nos campos de medida; e-mail volta ao texto) | 0.4.7 | 32 |
 | 0.4.8 (ADS1261 real por bit-bang, ID e fallback simulado) | 0.4.8 | 33 |
 | 0.4.9 (bring-up: tare, X=tempo, Y=(raw-tare)*0,1 N, ADC no rótulo) | 0.4.9 | 34 |
+| 0.5.0 (sinal AIN6/AIN7 e referência externa AIN0/AIN1, 4/6 fios) | 0.5.0 | 35 |
 
 ## Publicação no FlowApp Hub
 

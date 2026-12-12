@@ -89,9 +89,12 @@ private:
 
     static constexpr uint8_t MODE0_20_SPS_SINC4 = 0x23; // 20 SPS, SINC4
     static constexpr uint8_t MODE1_CONTINUOUS = 0x00;
-    static constexpr uint8_t REF_INTERNAL = 0x10;      // REFENB | internal P/N
+    // External differential reference on AIN0 (+sense/REFP0) and AIN1 (-sense/REFN0):
+    // REFENB | RMUXP=AIN0 | RMUXN=AIN1.
+    static constexpr uint8_t REF_EXTERNAL_AIN0_AIN1 = 0x1A;
     static constexpr uint8_t PGA_GAIN_128 = 0x07;
-    static constexpr uint8_t INPMUX_AIN0_AIN1 = 0x11;  // AIN0 positive, AIN1 negative
+    // Differential signal on AIN6 (+) and AIN7 (-): MUXP=AIN6 | MUXN=AIN7.
+    static constexpr uint8_t INPMUX_AIN6_AIN7 = 0x78;
 
     bool beginHardware();
     void releaseHardware();

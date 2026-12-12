@@ -204,16 +204,17 @@ bool SensorAds1261::beginHardware() {
         return false;
     }
 
-    // 20 SPS, SINC4, continuous conversion, internal 2.5 V reference, gain 128,
-    // differential AIN0/AIN1. No IDAC excitation (the load cell is externally excited).
+    // 20 SPS, SINC4, continuous conversion, external reference on AIN0/AIN1 (sense),
+    // gain 128, differential signal on AIN6/AIN7. The 4/6-wire switch is expected to
+    // route the excitation to AIN0/AIN1 in 4-wire mode, keeping the same ratiometric setup.
     writeRegister(REG_MODE0, MODE0_20_SPS_SINC4);
     writeRegister(REG_MODE1, MODE1_CONTINUOUS);
     writeRegister(REG_MODE2, 0x00);
     writeRegister(REG_MODE3, 0x00);
-    writeRegister(REG_REF, REF_INTERNAL);
+    writeRegister(REG_REF, REF_EXTERNAL_AIN0_AIN1);
     vTaskDelay(pdMS_TO_TICKS(REF_SETTLE_MS));
     writeRegister(REG_PGA, PGA_GAIN_128);
-    writeRegister(REG_INPMUX, INPMUX_AIN0_AIN1);
+    writeRegister(REG_INPMUX, INPMUX_AIN6_AIN7);
     writeRegister(REG_IMUX, 0x00);
     writeRegister(REG_IMAG, 0x00);
     writeRegister(REG_INPBIAS, 0x00);
@@ -224,8 +225,8 @@ bool SensorAds1261::beginHardware() {
     const uint8_t mux = readRegister(REG_INPMUX);
     LOG_I(TAG, "config readback: MODE0=0x%02X REF=0x%02X PGA=0x%02X INPMUX=0x%02X",
         mode0, ref, pga, mux);
-    if (mode0 != MODE0_20_SPS_SINC4 || ref != REF_INTERNAL || pga != PGA_GAIN_128 ||
-        mux != INPMUX_AIN0_AIN1) {
+    if (mode0 != MODE0_20_SPS_SINC4 || ref != REF_EXTERNAL_AIN0_AIN1 || pga != PGA_GAIN_128 ||
+        mux != INPMUX_AIN6_AIN7) {
         LOG_W(TAG, "ADS1261 register readback differs from the requested configuration");
     }
 
@@ -233,7 +234,7 @@ bool SensorAds1261::beginHardware() {
     vTaskDelay(pdMS_TO_TICKS(START_SETTLE_MS));
 
     real_ = true;
-    LOG_I(TAG, "ADS1261 ready: 20 SPS, SINC4, internal ref, gain 128, AIN0-AIN1");
+    LOG_I(TAG, "ADS1261 ready: 20 SPS, SINC4, ext ref AIN0/AIN1, gain 128, signal AIN6/AIN7");
     return true;
 }
 
