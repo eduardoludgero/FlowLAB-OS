@@ -33,6 +33,12 @@ criação do app **CelulaCarga** (célula de carga / balança).
 | 11 | [guia_desenvolvimento_celulacarga](11_guia_desenvolvimento_celulacarga.md) | **Síntese (roteiro)** | passo a passo para construir o app CelulaCarga |
 | 12 | [build_e_publicacao](12_build_e_publicacao.md) | **Runbook de build** | compilar e publicar em outra máquina: o que trocar, validações, erros conhecidos |
 
+## Sistemas externos analisados
+
+| OS / plataforma | Documento | O que cobre |
+|---|---|---|
+| **NucleoOS-P4** | [NucleoOS-P4/](NucleoOS-P4/README.md) | Análise dos 289 apps do repositório (excluindo jogos), licenças e o que é portável para o FlowLAB-OS |
+
 ## Visão geral em 30 segundos
 
 - O FlowLAB-OS é um fork/rebrand do **FlowLAB**, rodando em **ESP32-P4** (placa Guition
