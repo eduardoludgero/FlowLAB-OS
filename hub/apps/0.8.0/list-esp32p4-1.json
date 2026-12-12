@@ -30,7 +30,7 @@
     {
       "id": "flowlab.temptest",
       "name": "TempTest",
-      "version": 1,
+      "version": 2,
       "description": "Teste do sensor MCP9600"
     }
   ]

@@ -2,8 +2,10 @@
 
 #include <AppLocalisation.h>
 
+#include <app/event.h>
 #include <lvgl/fonts.h>
 #include <lvgl/lvgl.h>
+#include <lvgl/widgets/toolbar.h>
 
 #include <cstdio>
 #include <cstring>
@@ -14,6 +16,11 @@ namespace {
 
 constexpr uint32_t UI_REFRESH_MS = 200;
 constexpr const char* PLACEHOLDER = "---- °C";
+
+void onClose(lv_event_t* event) {
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    app_event_emit_close(ctx->appInstanceId);
+}
 
 void onRefresh(lv_timer_t* timer) {
     auto* ctx = static_cast<Context*>(lv_timer_get_user_data(timer));
@@ -41,8 +48,21 @@ void onRefresh(lv_timer_t* timer) {
 void createWidgets(lv_obj_t* parent, void* userData) {
     auto* ctx = static_cast<Context*>(userData);
     lv_obj_set_scrollable(parent, false);
+    lv_obj_set_flex_flow(parent, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_row(parent, 0, LV_PART_MAIN);
 
-    lv_obj_t* textarea = lv_textarea_create(parent);
+    lv_obj_t* toolbar = lvgl_toolbar_create(parent, tr("TempTest"));
+    lvgl_toolbar_set_nav_action(toolbar, LV_SYMBOL_CLOSE, onClose, ctx);
+
+    lv_obj_t* content = lv_obj_create(parent);
+    lv_obj_set_width(content, LV_PCT(100));
+    lv_obj_set_flex_grow(content, 1);
+    lv_obj_set_style_border_width(content, 0, LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(content, LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(content, 0, LV_PART_MAIN);
+    lv_obj_set_scrollable(content, false);
+
+    lv_obj_t* textarea = lv_textarea_create(content);
     ctx->textarea = textarea;
 
     lv_textarea_set_one_line(textarea, true);

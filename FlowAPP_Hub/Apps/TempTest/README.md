@@ -4,9 +4,9 @@ App de teste para o **MCP9600-E/MX** (conversor EMF→temperatura para termopar)
 **ESP32-P4 / Guition JC8012P4A1C**, com **termopar tipo T** e **conversão em 18 bits**
 (resolução máxima do ADC).
 
-Ao abrir, o app mostra **um único `lv_textarea` centralizado** com a temperatura da junta
-quente em °C. Não há toolbar: a janela é só o campo de leitura. Se o sensor não responder,
-o campo mostra `NO SENSOR` (traduzido no locale ativo).
+Ao abrir, o app mostra uma **toolbar com o título e o botão Fechar** e, na área restante,
+**um único `lv_textarea` centralizado** com a temperatura da junta quente em °C. Se o sensor
+não responder, o campo mostra `NO SENSOR` (traduzido no locale ativo).
 
 ## Hardware
 
