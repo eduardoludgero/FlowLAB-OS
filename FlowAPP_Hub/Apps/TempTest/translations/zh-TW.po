@@ -1,0 +1,9 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "TempTest"
+msgstr "TempTest"
+
+msgid "NO SENSOR"
+msgstr "無感測器"

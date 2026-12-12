@@ -1,0 +1,15 @@
+{
+  "appId": "flowlab.temptest",
+  "appVersionName": "0.1.0",
+  "appVersionCode": 1,
+  "appName": "TempTest",
+  "appDescription": "App de teste do sensor de temperatura MCP9600-E/MX no endereço I2C 0x67, com termopar tipo T e conversão em 18 bits. Mostra a temperatura em um único campo central.",
+  "shortDescription": "Teste do sensor MCP9600",
+  "targetSdk": "0.8.0-dev",
+  "targetPlatforms": [
+    "esp32p4"
+  ],
+  "requiresDeviceId": [],
+  "requiresRam": 0,
+  "file": "flowlab.temptest-1.app"
+}
