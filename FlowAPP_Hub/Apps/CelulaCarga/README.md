@@ -1,6 +1,6 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.4.7):
+App da célula de carga do FlowLAB OS. Estado atual (0.4.8):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total, sem e-mail; o CSV é nomeado `professor_<data>`.
@@ -12,8 +12,27 @@ App da célula de carga do FlowLAB OS. Estado atual (0.4.7):
 - **Ensaio de 5 s**: a aquisição simulada termina sozinha em `RUN_DURATION_SEC` (5 s), fechando o CSV.
 - **Gráfico** Deformação (mm) no eixo X e Força (N) no eixo Y, com escalas numéricas e legendas nos dois eixos, desenhado com a lib `gfx` (fora do LVGL), atualizado a ~30 FPS,
   ocupando ~45% da altura do conteúdo.
-- **Leitura do ADS1261 simulada** (pinos SPI reservados em `SensorAds1261.h`; driver real virá depois).
+- **Leitura real do ADS1261** por SPI bit-bang nos GPIOs 28–33, a ~100 kHz; se o ID não responder,
+  o app registra o motivo e volta para a curva simulada.
 - **Combobox** com as taxas de aquisição do ADS (1–5000 S/s) e **gravação CSV** (`;`) iniciada pelo botão "Iniciar ensaio...".
+
+## ADS1261
+
+| Sinal | GPIO |
+|---|---|
+| SCLK | 28 |
+| MOSI | 29 |
+| DRDY | 30 |
+| MISO | 31 |
+| RESET | 32 |
+| CS | 33 |
+
+O driver faz um reset por hardware, lê o registrador de ID (`0x00`; ADS1261 = `0x8x`, ADS1260 = `0xAx`)
+e configura: **20 SPS, SINC4, referência interna de 2,5 V, ganho 128, entrada diferencial AIN0–AIN1**.
+A leitura é feita por software (bit-bang) para ficar perto de 100 kHz, mais tolerante a cabo flat do que
+o barramento I2C de 400 kHz. O log mostra `ADS1261 ID register = ...`, `ADS1261 ready...` e amostras
+`raw = ... counts` a cada ~10 leituras. Se a detecção falhar, o app continua com a curva simulada e
+registra `ADS1261 unavailable; using simulated curve`.
 
 ## Telas
 
@@ -76,7 +95,7 @@ CelulaCarga/
         ├── Assets.h/.cpp   # lista as imagens, rasteriza/decodifica e deriva o rótulo do nome
         ├── Layout.h        # métricas da grade de botões (compartilhadas com main.cpp)
         ├── Assays.h/.cpp   # perfil de cada ensaio: escalas, sentido e formato da curva
-        ├── SensorAds1261.h/.cpp  # ADS1261 simulado + pinos SPI + taxas 1–5000 S/s
+        ├── SensorAds1261.h/.cpp  # driver ADS1261 bit-bang + fallback simulado
         ├── Plot.h/.cpp     # gráfico leve (lib gfx) Força×Deformação, polilinha cronológica
         ├── CsvWriter.h/.cpp # CSV ";" escrito na file_ops_task (nunca na thread LVGL)
         └── Ui.h/.cpp       # telas, navegação e timer de ~30 FPS
@@ -143,7 +162,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.4.5 (retrato também com imagem central e combos nos dois lados) | 0.4.5 | 30 |
 | 0.4.6 (dimensões do corpo de prova digitadas em campo numérico) | 0.4.6 | 31 |
 | 0.4.7 (teclado numérico nos campos de medida; e-mail volta ao texto) | 0.4.7 | 32 |
-| próxima | 0.4.8 | 33 |
+| 0.4.8 (ADS1261 real por bit-bang, ID e fallback simulado) | 0.4.8 | 33 |
 
 ## Publicação no FlowApp Hub
 

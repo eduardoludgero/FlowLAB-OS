@@ -2,11 +2,44 @@
 
 #include "Assays.h"
 
+#include <tactility/device.h>
+#include <tactility/drivers/gpio.h>
+#include <tactility/drivers/gpio_controller.h>
+#include <tactility/freertos/task.h>
+#include <tactility/log.h>
+
 #include <cmath>
 #include <cstdio>
 #include <string>
 
 namespace celulacarga {
+
+namespace {
+constexpr auto* TAG = "ADS1261";
+
+/** Software SPI: five ~0.8 us delays per half-period put the clock near 100 kHz. */
+constexpr uint32_t BIT_DELAY_US = 5;
+constexpr uint32_t RESET_LOW_MS = 10;
+constexpr uint32_t RESET_SETTLE_MS = 50;
+constexpr uint32_t REF_SETTLE_MS = 50;
+constexpr uint32_t START_SETTLE_MS = 100;
+constexpr uint32_t DRDY_TIMEOUT_MS = 250;
+
+/** ADS1261 is a 24-bit ADC: full scale is ±2^23. */
+constexpr float ADC_FULL_SCALE_COUNTS = 8388608.0f;
+
+/**
+ * Short busy-wait for the bit-banged clock. The exact delay is not critical: anything
+ * between ~50 kHz and ~200 kHz is fine for the flat-cable test, and the loop avoids a
+ * dependency on ESP-ROM symbols that the firmware does not export.
+ */
+inline void busyDelayUs(uint32_t microseconds) {
+    const uint32_t loops = microseconds * 60;
+    for (uint32_t i = 0; i < loops; ++i) {
+        __asm__ __volatile__("nop");
+    }
+}
+} // namespace
 
 const char* SensorAds1261::rateOptions() {
     // String literal on purpose: a function-local `static std::string` has a non-trivial
@@ -15,17 +48,236 @@ const char* SensorAds1261::rateOptions() {
     return "1\n2.5\n5\n10\n20\n50\n100\n200\n400\n800\n1200\n2400\n4800\n5000";
 }
 
+void SensorAds1261::pinSet(GpioDescriptor* pin, bool high) {
+    if (pin != nullptr) {
+        gpio_descriptor_set_level(pin, high);
+    }
+}
+
+bool SensorAds1261::pinGet(GpioDescriptor* pin) {
+    bool high = false;
+    if (pin != nullptr && gpio_descriptor_get_level(pin, &high) == ERROR_NONE) {
+        return high;
+    }
+    return false;
+}
+
+uint8_t SensorAds1261::transfer(uint8_t out) {
+    uint8_t in = 0;
+    for (int bit = 7; bit >= 0; --bit) {
+        pinSet(mosi_, (out & (1u << bit)) != 0);
+        busyDelayUs(BIT_DELAY_US);
+        pinSet(clk_, true);
+        busyDelayUs(BIT_DELAY_US);
+        in = static_cast<uint8_t>((in << 1) | (pinGet(miso_) ? 1u : 0u));
+        pinSet(clk_, false);
+        busyDelayUs(BIT_DELAY_US);
+    }
+    return in;
+}
+
+void SensorAds1261::sendCommand(uint8_t command) {
+    pinSet(cs_, false);
+    busyDelayUs(BIT_DELAY_US);
+    transfer(command);
+    transfer(0x00);
+    busyDelayUs(BIT_DELAY_US);
+    pinSet(cs_, true);
+    busyDelayUs(BIT_DELAY_US);
+    vTaskDelay(pdMS_TO_TICKS(1));
+}
+
+uint8_t SensorAds1261::readRegister(uint8_t reg) {
+    pinSet(cs_, false);
+    busyDelayUs(BIT_DELAY_US);
+    transfer(static_cast<uint8_t>(OPCODE_RREG | (reg & 0x1F)));
+    transfer(0x00);
+    const uint8_t value = transfer(0x00);
+    busyDelayUs(BIT_DELAY_US);
+    pinSet(cs_, true);
+    busyDelayUs(BIT_DELAY_US);
+    return value;
+}
+
+void SensorAds1261::writeRegister(uint8_t reg, uint8_t value) {
+    pinSet(cs_, false);
+    busyDelayUs(BIT_DELAY_US);
+    transfer(static_cast<uint8_t>(OPCODE_WREG | (reg & 0x1F)));
+    transfer(value);
+    busyDelayUs(BIT_DELAY_US);
+    pinSet(cs_, true);
+    busyDelayUs(BIT_DELAY_US);
+    vTaskDelay(pdMS_TO_TICKS(1));
+}
+
+bool SensorAds1261::waitDrdy(uint32_t timeoutMs) {
+    const TickType_t start = xTaskGetTickCount();
+    const TickType_t timeout = pdMS_TO_TICKS(timeoutMs);
+    while (xTaskGetTickCount() - start < timeout) {
+        if (!pinGet(drdy_)) return true;
+        vTaskDelay(pdMS_TO_TICKS(1));
+    }
+    return false;
+}
+
+bool SensorAds1261::readData(int32_t& value) {
+    if (!waitDrdy(DRDY_TIMEOUT_MS)) return false;
+
+    uint8_t rx[5] = { 0, 0, 0, 0, 0 };
+    pinSet(cs_, false);
+    busyDelayUs(BIT_DELAY_US);
+    for (size_t i = 0; i < sizeof(rx); ++i) {
+        rx[i] = transfer(i == 0 ? OPCODE_RDATA : 0x00);
+    }
+    busyDelayUs(BIT_DELAY_US);
+    pinSet(cs_, true);
+    busyDelayUs(BIT_DELAY_US);
+
+    // Without STATUS/CRC: 0xFF, echo of RDATA, then three data bytes.
+    int32_t raw = (static_cast<int32_t>(rx[2]) << 16) |
+                  (static_cast<int32_t>(rx[3]) << 8) |
+                  static_cast<int32_t>(rx[4]);
+    if ((rx[2] & 0x80) != 0) {
+        raw |= 0xFF000000;
+    }
+    value = raw;
+    return true;
+}
+
+bool SensorAds1261::readRaw(int32_t& value) {
+    if (real_) {
+        return readData(value);
+    }
+    return false;
+}
+
+bool SensorAds1261::beginHardware() {
+    if (real_) return true;
+
+    if (gpio_ == nullptr && device_get_by_name("gpio0", &gpio_) != ERROR_NONE) {
+        LOG_W(TAG, "gpio0 not found");
+        return false;
+    }
+
+    if (cs_ == nullptr) {
+        cs_ = gpio_descriptor_acquire(gpio_, PIN_SPI_CS, GPIO_FLAG_DIRECTION_OUTPUT, GPIO_OWNER_GPIO);
+    }
+    if (reset_ == nullptr) {
+        reset_ = gpio_descriptor_acquire(gpio_, PIN_RESET, GPIO_FLAG_DIRECTION_OUTPUT, GPIO_OWNER_GPIO);
+    }
+    if (clk_ == nullptr) {
+        clk_ = gpio_descriptor_acquire(gpio_, PIN_SPI_CLK, GPIO_FLAG_DIRECTION_OUTPUT, GPIO_OWNER_GPIO);
+    }
+    if (mosi_ == nullptr) {
+        mosi_ = gpio_descriptor_acquire(gpio_, PIN_SPI_MOSI, GPIO_FLAG_DIRECTION_OUTPUT, GPIO_OWNER_GPIO);
+    }
+    if (miso_ == nullptr) {
+        miso_ = gpio_descriptor_acquire(gpio_, PIN_SPI_MISO, GPIO_FLAG_DIRECTION_INPUT | GPIO_FLAG_PULL_UP, GPIO_OWNER_GPIO);
+    }
+    if (drdy_ == nullptr) {
+        drdy_ = gpio_descriptor_acquire(gpio_, PIN_DRDY, GPIO_FLAG_DIRECTION_INPUT | GPIO_FLAG_PULL_UP, GPIO_OWNER_GPIO);
+    }
+
+    if (cs_ == nullptr || reset_ == nullptr || clk_ == nullptr || mosi_ == nullptr ||
+        miso_ == nullptr || drdy_ == nullptr) {
+        LOG_W(TAG, "failed to acquire one or more SPI pins (CS %d, RST %d, CLK %d, MOSI %d, MISO %d, DRDY %d)",
+            PIN_SPI_CS, PIN_RESET, PIN_SPI_CLK, PIN_SPI_MOSI, PIN_SPI_MISO, PIN_DRDY);
+        releaseHardware();
+        return false;
+    }
+
+    pinSet(cs_, true);
+    pinSet(clk_, false);
+    pinSet(mosi_, false);
+    pinSet(reset_, true);
+    vTaskDelay(pdMS_TO_TICKS(1));
+
+    pinSet(reset_, false);
+    vTaskDelay(pdMS_TO_TICKS(RESET_LOW_MS));
+    pinSet(reset_, true);
+    vTaskDelay(pdMS_TO_TICKS(RESET_SETTLE_MS));
+
+    const uint8_t id = readRegister(REG_ID);
+    LOG_I(TAG, "ID register = 0x%02X (ADS1261 expects 0x8x, ADS1260 0xAx)", id);
+    if ((id & 0xF0) != 0x80 && (id & 0xF0) != 0xA0) {
+        LOG_W(TAG, "ADS1261 ID not recognized; check flat cable/SPI pins and 3V3/GND");
+        releaseHardware();
+        return false;
+    }
+
+    // 20 SPS, SINC4, continuous conversion, internal 2.5 V reference, gain 128,
+    // differential AIN0/AIN1. No IDAC excitation (the load cell is externally excited).
+    writeRegister(REG_MODE0, MODE0_20_SPS_SINC4);
+    writeRegister(REG_MODE1, MODE1_CONTINUOUS);
+    writeRegister(REG_MODE2, 0x00);
+    writeRegister(REG_MODE3, 0x00);
+    writeRegister(REG_REF, REF_INTERNAL);
+    vTaskDelay(pdMS_TO_TICKS(REF_SETTLE_MS));
+    writeRegister(REG_PGA, PGA_GAIN_128);
+    writeRegister(REG_INPMUX, INPMUX_AIN0_AIN1);
+    writeRegister(REG_IMUX, 0x00);
+    writeRegister(REG_IMAG, 0x00);
+    writeRegister(REG_INPBIAS, 0x00);
+
+    const uint8_t mode0 = readRegister(REG_MODE0);
+    const uint8_t ref = readRegister(REG_REF);
+    const uint8_t pga = readRegister(REG_PGA);
+    const uint8_t mux = readRegister(REG_INPMUX);
+    LOG_I(TAG, "config readback: MODE0=0x%02X REF=0x%02X PGA=0x%02X INPMUX=0x%02X",
+        mode0, ref, pga, mux);
+    if (mode0 != MODE0_20_SPS_SINC4 || ref != REF_INTERNAL || pga != PGA_GAIN_128 ||
+        mux != INPMUX_AIN0_AIN1) {
+        LOG_W(TAG, "ADS1261 register readback differs from the requested configuration");
+    }
+
+    sendCommand(OPCODE_START);
+    vTaskDelay(pdMS_TO_TICKS(START_SETTLE_MS));
+
+    real_ = true;
+    LOG_I(TAG, "ADS1261 ready: 20 SPS, SINC4, internal ref, gain 128, AIN0-AIN1");
+    return true;
+}
+
+void SensorAds1261::releaseHardware() {
+    if (cs_ != nullptr) { gpio_descriptor_release(cs_); cs_ = nullptr; }
+    if (reset_ != nullptr) { gpio_descriptor_release(reset_); reset_ = nullptr; }
+    if (clk_ != nullptr) { gpio_descriptor_release(clk_); clk_ = nullptr; }
+    if (mosi_ != nullptr) { gpio_descriptor_release(mosi_); mosi_ = nullptr; }
+    if (miso_ != nullptr) { gpio_descriptor_release(miso_); miso_ = nullptr; }
+    if (drdy_ != nullptr) { gpio_descriptor_release(drdy_); drdy_ = nullptr; }
+    if (gpio_ != nullptr) { device_put(gpio_); gpio_ = nullptr; }
+    real_ = false;
+}
+
 void SensorAds1261::begin(float sampleRateHz, float durationSec) {
     if (sampleRateHz < 1.0f) sampleRateHz = 1.0f;
     if (sampleRateHz > 5000.0f) sampleRateHz = 5000.0f;
     sampleRateHz_ = sampleRateHz;
+    realRateHz_ = sampleRateHz < 20.0f ? sampleRateHz : 20.0f;
     if (durationSec < 0.1f) durationSec = 0.1f;
     durationSec_ = durationSec;
     seed_ = 0x12345678u;
+
+    if (!real_ && !hardwareAttempted_) {
+        hardwareAttempted_ = true;
+        if (beginHardware()) {
+            LOG_I(TAG, "real acquisition enabled (bit-bang SPI, ~100 kHz)");
+        } else {
+            // Allow the next Start/rate change to retry, e.g. after reseating the flat cable.
+            hardwareAttempted_ = false;
+            LOG_W(TAG, "ADS1261 unavailable; using simulated curve");
+        }
+    }
+}
+
+void SensorAds1261::end() {
+    releaseHardware();
+    hardwareAttempted_ = false;
 }
 
 float SensorAds1261::sampleIntervalSec() const {
-    return 1.0f / static_cast<float>(sampleRateHz_);
+    const float rate = real_ ? realRateHz_ : sampleRateHz_;
+    return 1.0f / static_cast<float>(rate);
 }
 
 float SensorAds1261::nextNoise() {
@@ -36,6 +288,21 @@ float SensorAds1261::nextNoise() {
 }
 
 Sample SensorAds1261::next(float timeSec, AssayType assay) {
+    if (real_) {
+        int32_t raw = 0;
+        if (readRaw(raw)) {
+            if ((sampleCount_++ % 10) == 0) {
+                LOG_I(TAG, "raw = %ld counts", static_cast<long>(raw));
+            }
+            const float forceN = static_cast<float>(raw) * (FULL_SCALE_FORCE_N / ADC_FULL_SCALE_COUNTS);
+            return Sample{ timeSec, forceN, 0.0f };
+        }
+        if (readFailures_++ == 0) {
+            LOG_W(TAG, "read failed (DRDY timeout); falling back to simulation");
+        }
+        real_ = false;
+    }
+
     const AssayProfile& profile = assayProfile(assay);
 
     // Every test is played back over the configured duration, so the curve is complete when it ends.

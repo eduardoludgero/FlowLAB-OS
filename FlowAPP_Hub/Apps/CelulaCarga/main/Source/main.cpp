@@ -54,6 +54,11 @@ int main(int argc, char* argv[]) {
                                         layout::ESSAY_ART_HEIGHT);
     ctx.modeButtons = loadImageButtons("btns_mode", layout::MODE_ART_WIDTH, layout::MODE_ART_HEIGHT);
 
+    // Probe the ADS1261 once on the app task (not on the LVGL task) so the log shows whether
+    // the flat cable/SPI link is alive as soon as the app opens. If it fails, the sensor
+    // falls back to the simulated curve.
+    ctx.sensor.begin(SensorAds1261::RATES[ctx.rateIndex], RUN_DURATION_SEC);
+
     struct TaskEventGroup eventGroup {};
     task_event_group_construct(&eventGroup);
     struct AppEventSubscription subscription {};
@@ -75,6 +80,7 @@ int main(int argc, char* argv[]) {
     }
 
     window_manager_remove(ctx.window);
+    ctx.sensor.end();
     check(app_event_unsubscribe(&subscription) == ERROR_NONE);
     task_event_group_destruct(&eventGroup);
 
