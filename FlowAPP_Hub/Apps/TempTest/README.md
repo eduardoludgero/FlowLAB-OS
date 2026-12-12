@@ -15,9 +15,21 @@ não responder, o campo mostra `NO SENSOR` (traduzido no locale ativo).
 | Sensor | Microchip **MCP9600-E/MX** |
 | Endereço I²C (7 bits) | **0x67** |
 | Barramento | `i2c0` — SDA GPIO 7, SCL GPIO 8, 400 kHz |
-| Conector | “Expand IO” (CN1), pinos `RS_TSC_SDA` / `RS_TSC_SCL` |
+| Conector | “Expand IO” (**CN4**), pinos `ES_I2C_SCL` / `ES_I2C_SDA` |
 | Termopar | Tipo **T** |
 | Resolução do ADC | **18 bits** (máxima) |
+
+### Pinagem do conector “Expand IO” (CN4)
+
+| Pino | Sinal | Observação |
+|---|---|---|
+| 1 | GND | comum com o sensor |
+| 2 | 3V3 | alimentação do sensor |
+| 3 | SCL | GPIO 8 |
+| 4 | SDA | GPIO 7 |
+
+Não inverta SDA/SCL e não use pull-ups para 5 V: o ESP32-P4 é 3,3 V. O barramento já tem
+pull-ups do touch/codec; o módulo do sensor pode adicionar os seus, mas eles devem ir para 3,3 V.
 
 O `i2c0` é o mesmo barramento do touch (GSL3680, 0x40) e do codec (ES8311, 0x18); o
 MCP9600 não conflita com nenhum dos dois. O firmware não cria um nó `grove` nesta placa,
