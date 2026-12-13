@@ -86,6 +86,9 @@ pela **engrenagem da tela inicial** (a tela pede apenas o segredo).
 - O segredo fica em texto no arquivo de Preferences; proteja o cartão SD e troque o segredo se ele
   vazar. A URL do Web App é pública, mas sem o segredo ela não envia e-mail.
 
+Handoff detalhado (configuração, diagnóstico e plano da próxima etapa):
+[docs/EMAIL_E_PROXIMOS_PASSOS.md](docs/EMAIL_E_PROXIMOS_PASSOS.md).
+
 ## Telas
 
 ```
