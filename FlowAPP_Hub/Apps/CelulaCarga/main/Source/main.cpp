@@ -1,6 +1,6 @@
 // CelulaCarga: load-cell app with two modes (student / teacher).
-// - Student mode: asks for an e-mail, then runs a test.
-// - Teacher mode: full control, no e-mail.
+// - Both modes ask for the student's e-mail; the CSV is e-mailed automatically at the end.
+// - Teacher mode has full control of the test configuration.
 // The test buttons are the .svg files of assets/btns_essays (one button per file, labelled with
 // the file name); the mode buttons come from assets/btns_mode. The acquisition is simulated
 // (ADS1261 SPI driver comes later); data is plotted with the lightweight `gfx` library (outside
@@ -58,6 +58,7 @@ int main(int argc, char* argv[]) {
     // the flat cable/SPI link is alive as soon as the app opens. If it fails, the sensor
     // falls back to the simulated curve.
     ctx.sensor.begin(SensorAds1261::RATES[ctx.rateIndex], RUN_DURATION_SEC);
+    ctx.emailSecretConfigured = EmailSender::hasSecret();
 
     struct TaskEventGroup eventGroup {};
     task_event_group_construct(&eventGroup);
@@ -80,6 +81,7 @@ int main(int argc, char* argv[]) {
     }
 
     window_manager_remove(ctx.window);
+    ctx.emailSender.stop();
     ctx.sensor.end();
     check(app_event_unsubscribe(&subscription) == ERROR_NONE);
     task_event_group_destruct(&eventGroup);

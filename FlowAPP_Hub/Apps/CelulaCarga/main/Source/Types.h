@@ -49,6 +49,7 @@ enum class View : uint8_t {
     AssaySelection,  // choose traction / compression
     Test,            // the assay screen (chart + start button)
     TestConfig,      // the configuration of the current assay (gear button)
+    Settings,        // app settings (email relay secret)
 };
 
 /** One measured sample. */

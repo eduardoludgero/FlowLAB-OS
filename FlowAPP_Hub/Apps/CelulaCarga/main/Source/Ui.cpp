@@ -336,10 +336,60 @@ void startRun(Context* ctx) {
 
 void stopRun(Context* ctx) {
     LOG_I(TAG, "stop after %.1f s", static_cast<double>(ctx->elapsedSec));
+
+    const std::string csvName = ctx->csv.fileName();
+    std::string csvPath;
+    if (!csvName.empty() && ctx->dataDirectory[0] != '\0') {
+        csvPath = std::string(ctx->dataDirectory) + "/" + csvName;
+    }
+
     ctx->running = false;
     ctx->csv.stop();
     updateStartButton(ctx);
+
     if (ctx->statusLabel) lv_label_set_text(ctx->statusLabel, tr("Ready"));
+
+    if (!csvPath.empty() && !ctx->email.empty()) {
+        std::string subject = "Ensaio FlowLAB";
+        if (!ctx->selectedEssay.empty()) {
+            subject += " - ";
+            subject += ctx->selectedEssay;
+        }
+        if (ctx->emailSender.send(csvPath, ctx->email, subject)) {
+            if (ctx->statusLabel) lv_label_set_text(ctx->statusLabel, tr("Sending email..."));
+        } else if (ctx->statusLabel) {
+            lv_label_set_text(ctx->statusLabel, tr("Email busy"));
+        }
+    } else if (ctx->statusLabel) {
+        lv_label_set_text(ctx->statusLabel, tr("Email not configured"));
+    }
+}
+
+void updateEmailStatus(Context* ctx) {
+    const EmailStatus status = ctx->emailSender.status();
+    if (status == ctx->lastEmailStatus) return;
+    ctx->lastEmailStatus = status;
+    if (ctx->statusLabel == nullptr) return;
+
+    switch (status) {
+        case EmailStatus::Sending:
+            lv_label_set_text(ctx->statusLabel, tr("Sending email..."));
+            break;
+        case EmailStatus::Sent:
+            lv_label_set_text(ctx->statusLabel, tr("Email sent"));
+            break;
+        case EmailStatus::Failed:
+            lv_label_set_text(ctx->statusLabel, tr("Email failed"));
+            break;
+        case EmailStatus::NoSecret:
+            lv_label_set_text(ctx->statusLabel, tr("Email not configured"));
+            break;
+        case EmailStatus::Busy:
+            lv_label_set_text(ctx->statusLabel, tr("Email busy"));
+            break;
+        case EmailStatus::Idle:
+            break;
+    }
 }
 
 // ── Callbacks ─────────────────────────────────────────────────────────────────
@@ -348,7 +398,10 @@ void onRefresh(lv_timer_t* timer) {
     auto* ctx = static_cast<Context*>(lv_timer_get_user_data(timer));
     if (ctx->root == nullptr) return;
     if (window_manager_get_state(ctx->window) != WINDOW_STATE_GRANTED) return;
-    if (!ctx->running) return;
+    if (!ctx->running) {
+        updateEmailStatus(ctx);
+        return;
+    }
 
     const uint32_t startMs = lv_tick_get();
     const uint32_t now = lv_tick_get();
@@ -431,13 +484,16 @@ void onBack(lv_event_t* event) {
             showView(ctx, View::ModeSelection);
             break;
         case View::AssaySelection:
-            showView(ctx, (ctx->mode == AccessMode::Student) ? View::Email : View::ModeSelection);
+            showView(ctx, View::Email);
             break;
         case View::Test:
             showView(ctx, View::AssaySelection);
             break;
         case View::TestConfig:
             showView(ctx, View::Test);
+            break;
+        case View::Settings:
+            showView(ctx, View::ModeSelection);
             break;
         default:
             break;
@@ -456,7 +512,7 @@ void onTeacher(lv_event_t* event) {
     LOG_I(TAG, "teacher mode selected");
     ctx->mode = AccessMode::Teacher;
     ctx->email.clear();
-    showView(ctx, View::AssaySelection);
+    showView(ctx, View::Email);
 }
 
 /** One of the two mode buttons: the asset's file name decides which mode it opens. */
@@ -543,6 +599,29 @@ void onSettings(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
     LOG_I(TAG, "settings pressed (assay %d)", static_cast<int>(ctx->assay));
     showView(ctx, View::TestConfig);
+}
+
+void onOpenSettings(lv_event_t* event) {
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    LOG_I(TAG, "app settings pressed");
+    showView(ctx, View::Settings);
+}
+
+void onSaveSecret(lv_event_t* event) {
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    const std::string secret = trim(ctx->secretInput ? lv_textarea_get_text(ctx->secretInput) : "");
+    if (secret.size() < 16) {
+        if (ctx->secretStatusLabel) lv_label_set_text(ctx->secretStatusLabel, tr("Secret too short"));
+        return;
+    }
+    if (!EmailSender::saveSecret(secret.c_str())) {
+        if (ctx->secretStatusLabel) lv_label_set_text(ctx->secretStatusLabel, tr("Could not save"));
+        return;
+    }
+    ctx->emailSecretConfigured = true;
+    if (ctx->secretInput) lv_textarea_set_text(ctx->secretInput, "");
+    if (ctx->secretStatusLabel) lv_label_set_text(ctx->secretStatusLabel, tr("Configured"));
+    LOG_I(TAG, "email relay secret saved");
 }
 
 void onConfigChanged(lv_event_t* event) {
@@ -687,6 +766,35 @@ void buildEmail(Context* ctx) {
     lv_obj_add_flag(ctx->emailErrorLabel, LV_OBJ_FLAG_HIDDEN);
 
     makeButton(ctx->content, tr("Continue"), onEmailContinue, ctx, LV_PCT(60));
+}
+
+void buildSettings(Context* ctx) {
+    lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+
+    lv_obj_t* title = lv_label_create(ctx->content);
+    lv_label_set_text(title, tr("Email configuration"));
+
+    lv_obj_t* help = lv_label_create(ctx->content);
+    lv_label_set_text(help, tr("Enter only the SHARED_SECRET from the Google relay."));
+    lv_obj_set_width(help, LV_PCT(85));
+    lv_label_set_long_mode(help, LV_LABEL_LONG_WRAP);
+    lv_obj_set_style_text_align(help, LV_TEXT_ALIGN_CENTER, 0);
+
+    lv_obj_t* secretLabel = lv_label_create(ctx->content);
+    lv_label_set_text(secretLabel, "SHARED_SECRET");
+
+    ctx->secretInput = lv_textarea_create(ctx->content);
+    lv_obj_set_width(ctx->secretInput, LV_PCT(85));
+    lv_textarea_set_one_line(ctx->secretInput, true);
+    lv_textarea_set_password_mode(ctx->secretInput, true);
+    lv_textarea_set_placeholder_text(ctx->secretInput, tr("Paste the secret here"));
+    lv_textarea_set_max_length(ctx->secretInput, 160);
+    lv_obj_add_event_cb(ctx->secretInput, onTextAreaFocused, LV_EVENT_FOCUSED, nullptr);
+
+    ctx->secretStatusLabel = lv_label_create(ctx->content);
+    lv_label_set_text(ctx->secretStatusLabel, ctx->emailSecretConfigured ? tr("Configured") : tr("Not configured"));
+
+    makeButton(ctx->content, tr("Save"), onSaveSecret, ctx, LV_PCT(60));
 }
 
 /** One image button per .svg file of assets/btns_essays, laid out as a wrapping grid. */
@@ -1031,6 +1139,8 @@ void buildView(Context* ctx) {
     ctx->rateDropdown = nullptr;
     ctx->emailInput = nullptr;
     ctx->emailErrorLabel = nullptr;
+    ctx->secretInput = nullptr;
+    ctx->secretStatusLabel = nullptr;
     ctx->unavailableLabel = nullptr;
     ctx->configAreaLabel = nullptr;
 
@@ -1038,9 +1148,10 @@ void buildView(Context* ctx) {
     switch (ctx->view) {
         case View::ModeSelection:
             ctx->toolbar = lvgl_toolbar_create(ctx->root, tr("Load Cell"));
+            lvgl_toolbar_add_text_button_action(ctx->toolbar, LV_SYMBOL_SETTINGS, onOpenSettings, ctx);
             break;
         case View::Email:
-            ctx->toolbar = lvgl_toolbar_create(ctx->root, tr("Student mode"));
+            ctx->toolbar = lvgl_toolbar_create(ctx->root, tr("Student email"));
             lvgl_toolbar_set_nav_action(ctx->toolbar, LV_SYMBOL_LEFT, onBack, ctx);
             break;
         case View::AssaySelection:
@@ -1054,6 +1165,10 @@ void buildView(Context* ctx) {
             lvgl_toolbar_add_text_button_action(ctx->toolbar, LV_SYMBOL_SETTINGS, onSettings, ctx);
             break;
         case View::TestConfig:
+            ctx->toolbar = lvgl_toolbar_create(ctx->root, tr("Configure"));
+            lvgl_toolbar_set_nav_action(ctx->toolbar, LV_SYMBOL_LEFT, onBack, ctx);
+            break;
+        case View::Settings:
             ctx->toolbar = lvgl_toolbar_create(ctx->root, tr("Configure"));
             lvgl_toolbar_set_nav_action(ctx->toolbar, LV_SYMBOL_LEFT, onBack, ctx);
             break;
@@ -1074,6 +1189,7 @@ void buildView(Context* ctx) {
         case View::AssaySelection: buildAssaySelection(ctx); break;
         case View::Test: buildTest(ctx); break;
         case View::TestConfig: buildTestConfig(ctx); break;
+        case View::Settings: buildSettings(ctx); break;
     }
 
     lv_obj_update_layout(ctx->root);

@@ -4,6 +4,7 @@
 #include "Assets.h"
 #include "Config.h"
 #include "SensorAds1261.h"
+#include "EmailSender.h"
 #include "Plot.h"
 #include "CsvWriter.h"
 
@@ -32,6 +33,8 @@ struct Context {
     AppInstanceId appInstanceId = 0;
     WindowId window = 0;
     char dataDirectory[192] = "";
+    /** Cached on the app task; the settings screen must not read flash on the LVGL task. */
+    bool emailSecretConfigured = false;
 
     // ── Navigation ────────────────────────────────────────────────────────────
     View view = View::ModeSelection;
@@ -59,8 +62,10 @@ struct Context {
 
     // ── Subsystems ────────────────────────────────────────────────────────────
     SensorAds1261 sensor;
+    EmailSender emailSender;
     Plot plot;
     CsvWriter csv;
+    EmailStatus lastEmailStatus = EmailStatus::Idle;
 
     // ── Configuration (current assay; reset to defaults when the assay is chosen) ──
     ConfigValue configValues[MAX_CONFIG_FIELDS] = {};
@@ -86,6 +91,8 @@ struct Context {
     lv_obj_t* rateDropdown = nullptr;
     lv_obj_t* emailInput = nullptr;
     lv_obj_t* emailErrorLabel = nullptr;
+    lv_obj_t* secretInput = nullptr;
+    lv_obj_t* secretStatusLabel = nullptr;
     lv_obj_t* unavailableLabel = nullptr;
 
     lv_timer_t* refreshTimer = nullptr;

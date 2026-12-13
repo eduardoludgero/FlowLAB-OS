@@ -1,9 +1,9 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.5.3):
+App da célula de carga do FlowLAB OS. Estado atual (0.6.0):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
-- **Modo professor**: controle total, sem e-mail; o CSV é nomeado `professor_<data>`.
+- **Modo professor**: controle total; também pede o e-mail do aluno no início. O CSV continua nomeado `professor_<data>`.
 - **Botões com imagem**: cada `.svg` de `assets/btns_essays` vira um botão, com o rótulo tirado do
   próprio nome do arquivo. A grade se ajusta à quantidade de imagens (4 colunas no retrato, 7 na paisagem).
 - **Curva própria por ensaio**: cada um dos 12 ensaios tem escala de força/deformação e formato de
@@ -14,6 +14,7 @@ App da célula de carga do FlowLAB OS. Estado atual (0.5.3):
 - **Leitura real do ADS1261** por SPI bit-bang nos GPIOs 28–33, a ~100 kHz; se o ID não responder,
   o app registra o motivo e volta para a curva simulada.
 - **Combobox** com as taxas **válidas** do ADS1261 (2,5–1200 S/s) e **gravação CSV** (`;`) iniciada pelo botão "Iniciar ensaio...".
+- **Envio automático por e-mail**: ao terminar o ensaio, o CSV é anexado e enviado ao e-mail informado, via um Web App do Google Apps Script. A engrenagem da tela inicial abre a configuração do `SHARED_SECRET`.
 
 ## ADS1261
 
@@ -69,10 +70,27 @@ O rótulo **Force** mostra também o `ADC` em counts. O log registra `bring-up t
 `bring-up plot: X=time...` no início do ensaio. Para a calibração real, basta trocar essa escala e
 passar a preencher `displacementMm` com o canal de deformação.
 
+## E-mail
+
+O CSV é enviado automaticamente quando o ensaio termina (ou é parado). O app usa um **Web App do
+Google Apps Script** (`tools/email_relay.gs`) como relay: o P4 faz um POST HTTPS com o CSV em base64 e
+o script chama `MailApp.sendEmail` com o anexo. A URL do Web App fica em `EmailConfig.h`; o único
+segredo no aparelho é o `SHARED_SECRET`, guardado em `Preferences` (`email.properties`) e configurado
+pela **engrenagem da tela inicial** (a tela pede apenas o segredo).
+
+- O e-mail é pedido nos **dois modos**; no modo professor ele é o destinatário do CSV.
+- O envio roda em uma task própria (`EmailSender`) e não bloqueia a LVGL.
+- `Sending email...`, `Email sent`, `Email failed` e `Email not configured` aparecem no rodapé.
+- O relay valida o destinatário e o `SHARED_SECRET`; a URL e o segredo precisam ser os mesmos do
+  deployment. A senha do Gmail não é usada no aparelho.
+- O segredo fica em texto no arquivo de Preferences; proteja o cartão SD e troque o segredo se ele
+  vazar. A URL do Web App é pública, mas sem o segredo ela não envia e-mail.
+
 ## Telas
 
 ```
-Modo (btns_mode)  →  [e-mail, só no modo aluno]  →  Ensaio (btns_essays)  →  Ensaio em execução
+Modo (btns_mode)  →  E-mail (aluno e professor)  →  Ensaio (btns_essays)  →  Ensaio em execução
+     ↳ engrenagem: configuração do SHARED_SECRET
 ```
 
 O ensaio escolhido define o título da barra e a curva desenhada na tela de execução: todos os 12
@@ -203,6 +221,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.5.1 (taxa SPS real no MODE0, lista válida até 1200 SPS) | 0.5.1 | 36 |
 | 0.5.2 (gráfico a 24 FPS limitado a 60 pontos/s) | 0.5.2 | 37 |
 | 0.5.3 (leitura não bloqueante após a primeira amostra) | 0.5.3 | 38 |
+| 0.6.0 (e-mail obrigatório nos dois modos, envio automático do CSV e tela do SHARED_SECRET) | 0.6.0 | 39 |
 
 ## Publicação no FlowApp Hub
 

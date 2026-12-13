@@ -127,3 +127,42 @@ msgstr "Quadrado"
 
 msgid "Rectangular"
 msgstr "Retangular"
+
+msgid "Email configuration"
+msgstr "Configuração de e-mail"
+
+msgid "Enter only the SHARED_SECRET from the Google relay."
+msgstr "Informe apenas o SHARED_SECRET do relay do Google."
+
+msgid "Paste the secret here"
+msgstr "Cole o segredo aqui"
+
+msgid "Configured"
+msgstr "Configurado"
+
+msgid "Not configured"
+msgstr "Não configurado"
+
+msgid "Save"
+msgstr "Salvar"
+
+msgid "Secret too short"
+msgstr "Segredo muito curto"
+
+msgid "Could not save"
+msgstr "Não foi possível salvar"
+
+msgid "Sending email..."
+msgstr "Enviando e-mail..."
+
+msgid "Email sent"
+msgstr "E-mail enviado"
+
+msgid "Email failed"
+msgstr "Falha ao enviar e-mail"
+
+msgid "Email not configured"
+msgstr "E-mail não configurado"
+
+msgid "Email busy"
+msgstr "Envio em andamento"

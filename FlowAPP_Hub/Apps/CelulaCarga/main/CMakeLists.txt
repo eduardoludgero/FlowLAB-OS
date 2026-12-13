@@ -13,4 +13,5 @@ tactility_component_register(
     SRCS ${SOURCE_FILES} ${GFX_FILES} ${L10N_DIR}/Source/AppLocalisation.c
     INCLUDE_DIRS ${L10N_DIR}/Include ../../../Libraries/Gfx/Include
     REQUIRES lvgl-module localisation-module graphics-module esp_driver_ppa
+             http-module esp_http_client mbedtls cjson-module
 )
