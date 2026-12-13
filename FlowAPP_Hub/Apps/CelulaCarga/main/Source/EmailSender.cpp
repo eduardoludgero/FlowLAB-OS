@@ -22,7 +22,7 @@ namespace {
 constexpr auto* TAG = "CelulaCarga";
 constexpr size_t MAX_CSV_BYTES = 2 * 1024 * 1024;
 constexpr size_t PATH_BUFFER_SIZE = 192;
-constexpr uint32_t HTTP_TIMEOUT_MS = 15000;
+constexpr uint32_t HTTP_TIMEOUT_MS = 25000;
 constexpr uint32_t EMAIL_TASK_STACK = 10240;
 constexpr UBaseType_t EMAIL_TASK_PRIORITY = 3;
 
@@ -116,6 +116,23 @@ void saveSecretJob(void* argument) {
 }
 
 esp_err_t onHttpEvent(esp_http_client_event_t* event) {
+    switch (event->event_id) {
+        case HTTP_EVENT_ON_CONNECTED:
+            LOG_I(TAG, "email: HTTP connected");
+            break;
+        case HTTP_EVENT_ON_HEADER:
+            LOG_I(TAG, "email: HTTP header");
+            break;
+        case HTTP_EVENT_ON_FINISH:
+            LOG_I(TAG, "email: HTTP finished");
+            break;
+        case HTTP_EVENT_DISCONNECTED:
+            LOG_I(TAG, "email: HTTP disconnected");
+            break;
+        default:
+            break;
+    }
+
     auto* buffer = static_cast<ResponseBuffer*>(event->user_data);
     if (event->event_id == HTTP_EVENT_ON_DATA && buffer != nullptr && event->data != nullptr &&
         event->data_len > 0 && buffer->data.size() < 4096) {
@@ -261,6 +278,7 @@ bool EmailSender::performRequest(const std::string& json, EmailStatus& result) {
     config.url = EMAIL_RELAY_URL;
     config.timeout_ms = HTTP_TIMEOUT_MS;
     config.buffer_size = 2048;
+    config.disable_auto_redirect = true;
     config.event_handler = onHttpEvent;
     config.user_data = &response;
 #if CONFIG_MBEDTLS_CERTIFICATE_BUNDLE
@@ -288,21 +306,24 @@ bool EmailSender::performRequest(const std::string& json, EmailStatus& result) {
         status = esp_http_client_perform(client);
     }
     const int httpStatus = esp_http_client_get_status_code(client);
+    const int errnoValue = esp_http_client_get_errno(client);
     esp_http_client_cleanup(client);
 
-    LOG_I(TAG, "email: HTTP status %d (transport %d)", httpStatus, static_cast<int>(status));
+    LOG_I(TAG, "email: HTTP status %d (transport %s, errno %d)", httpStatus,
+          esp_err_to_name(status), errnoValue);
 
     bool ok = false;
-    if (!response.data.empty()) {
+    if (httpStatus >= 300 && httpStatus < 400) {
+        // Apps Script answers a POST with 302 to googleusercontent. The POST has already
+        // executed (and sent the mail), so a redirect is success for our purposes.
+        ok = true;
+    } else if (!response.data.empty()) {
         cJSON* responseRoot = cJSON_Parse(response.data.c_str());
         if (responseRoot != nullptr) {
             const cJSON* okItem = cJSON_GetObjectItemCaseSensitive(responseRoot, "ok");
             ok = cJSON_IsTrue(okItem);
             cJSON_Delete(responseRoot);
         }
-    } else if (httpStatus >= 300 && httpStatus < 400) {
-        // Apps Script 302 to googleusercontent: the POST already ran and sent the mail.
-        ok = true;
     }
 
     result = ok ? EmailStatus::Sent : EmailStatus::Failed;
@@ -312,7 +333,7 @@ bool EmailSender::performRequest(const std::string& json, EmailStatus& result) {
 void EmailSender::stop() {
     if (task_ == nullptr) return;
     stopRequested_.store(true);
-    for (int i = 0; i < 400 && !taskDone_.load(); ++i) {
+    for (int i = 0; i < 600 && !taskDone_.load(); ++i) {
         vTaskDelay(pdMS_TO_TICKS(50));
     }
     if (!taskDone_.load()) {
