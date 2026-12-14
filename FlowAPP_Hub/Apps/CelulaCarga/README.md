@@ -61,18 +61,21 @@ O log mostra `ADS1261 ID register = ...`, `ADS1261 ready...` e amostras `raw = .
 
 O driver usa a mesma configuração nos dois modos: sinal em **AIN6/AIN7**, referência externa em
 **AIN0/AIN1**, ganho **128**. A tensão de excitação máxima é **5 V**; o AVDD do ADS1261 também precisa
-ser 5 V para a referência de 5 V da posição 1. A configuração de **mV/V**, capacidade e calibração
-fica para uma próxima versão; por enquanto o bring-up usa tare e a escala provisória de 0,1 N/count.
+ser 5 V para a referência de 5 V da posição 1. Cada célula cadastrada na aba **Célula de Carga** da
+engrenagem tem capacidade (kg) e sensibilidade (mV/V), guardadas em `Preferences` (`cell.properties`).
+A conversão usa excitação/referência de 5 V, ganho 128 e 2^23 códigos:
+`N_por_count = capacidade_kg * 9,80665 / (sensibilidade_mV/V / 1000 * 5 V * 128 / 5 V * 2^23)`.
+A calibração fina contra um dinamômetro/referência continua para uma próxima etapa.
 
 ### Modo bring-up do gráfico
 
 Enquanto o canal de deformação não está ligado, o primeiro `raw` válido vira **tare** e o gráfico usa:
 
 - **X:** tempo normalizado pela duração do ensaio (não é deformação real);
-- **Y:** `(raw - tare) * 0,1 N/count` (escala provisória, não calibrada).
+- **Y:** `(raw - tare) * N_por_count`, com o perfil da célula ativa.
 
 O rótulo **Force** mostra também o `ADC` em counts. O log registra `bring-up tare: raw=...` e
-`bring-up plot: X=time...` no início do ensaio. Para a calibração real, basta trocar essa escala e
+`bring-up plot: X=time...` no início do ensaio. Para a calibração real, basta trocar a escala e
 passar a preencher `displacementMm` com o canal de deformação.
 
 ## E-mail
@@ -98,8 +101,12 @@ Handoff detalhado (configuração, diagnóstico e plano da próxima etapa):
 
 ```
 Modo (btns_mode)  →  E-mail (aluno e professor)  →  Ensaio (btns_essays)  →  Ensaio em execução
-     ↳ engrenagem: configuração do SHARED_SECRET
+     ↳ engrenagem: abas [E-mail] e [Célula de Carga]
 ```
+
+A engrenagem abre a tela de configurações em abas: **E-mail** (SHARED_SECRET do relay) e **Célula de
+Carga** (células cadastradas, capacidade em kg, sensibilidade em mV/V e botão **Cadastrar**). A lista
+de células fica salva em `cell.properties` e pode ser alternada pelo combobox.
 
 O ensaio escolhido define o título da barra e a curva desenhada na tela de execução. A interface
 mostra apenas Tração e Flexão; os demais arquivos de arte ficam guardados, mas não aparecem como
@@ -157,6 +164,7 @@ CelulaCarga/
         ├── Assets.h/.cpp   # lista as imagens, rasteriza/decodifica e deriva o rótulo do nome
         ├── Layout.h        # métricas da grade de botões (compartilhadas com main.cpp)
         ├── Assays.h/.cpp   # perfil de cada ensaio: escalas, sentido e formato da curva
+        ├── LoadCellStore.h/.cpp  # células cadastradas (Preferences) e N por count
         ├── SensorAds1261.h/.cpp  # driver ADS1261 bit-bang + fallback simulado
         ├── Plot.h/.cpp     # gráfico leve (lib gfx) Força×Deformação, polilinha cronológica
         ├── CsvWriter.h/.cpp # CSV ";" escrito na file_ops_task (nunca na thread LVGL)
@@ -234,6 +242,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.6.1 (redirect 302 do Apps Script tratado como envio concluído, timeout maior) | 0.6.1 | 40 |
 | 0.6.2 (somente Tração e Flexão ativos; demais imagens mantidas sem botão) | 0.6.2 | 41 |
 | 0.7.0 (critério de parada por ruptura: queda do pico, confirmação e força mínima) | 0.7.0 | 42 |
+| 0.8.0 (engrenagem em abas: e-mail e cadastro de células de carga com capacidade e mV/V) | 0.8.0 | 43 |
 
 ## Publicação no FlowApp Hub
 

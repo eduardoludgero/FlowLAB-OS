@@ -10,6 +10,7 @@
 #include "Assets.h"
 #include "Assays.h"
 #include "Layout.h"
+#include "LoadCellStore.h"
 #include "Ui.h"
 
 #include <AppLocalisation.h>
@@ -60,6 +61,14 @@ int main(int argc, char* argv[]) {
     ctx.essayButtons = loadImageButtons("btns_essays", layout::essayRasterWidth(screenWidth),
                                         layout::ESSAY_ART_HEIGHT, isActiveEssay);
     ctx.modeButtons = loadImageButtons("btns_mode", layout::MODE_ART_WIDTH, layout::MODE_ART_HEIGHT);
+
+    // Load the registered load cells on the app task, then make the selected one the conversion
+    // profile before probing the ADS1261.
+    loadCellProfiles(ctx.cellProfiles, ctx.cellProfileCount, ctx.cellProfileSelected);
+    if (ctx.cellProfileSelected < ctx.cellProfileCount) {
+        const LoadCellProfile& profile = ctx.cellProfiles[ctx.cellProfileSelected];
+        ctx.sensor.setLoadCell(profile.capacityKg, profile.sensitivityMvPerV);
+    }
 
     // Probe the ADS1261 once on the app task (not on the LVGL task) so the log shows whether
     // the flat cable/SPI link is alive as soon as the app opens. If it fails, the sensor

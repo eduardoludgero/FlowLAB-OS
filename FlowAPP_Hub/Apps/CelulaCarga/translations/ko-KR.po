@@ -68,6 +68,30 @@ msgstr "최소 피크 힘"
 msgid "Rupture detected"
 msgstr "파단 감지"
 
+msgid "Email"
+msgstr "이메일"
+
+msgid "Load cell configuration"
+msgstr "로드셀 설정"
+
+msgid "Registered load cells"
+msgstr "등록된 로드셀"
+
+msgid "Capacity"
+msgstr "용량"
+
+msgid "Sensitivity"
+msgstr "감도"
+
+msgid "Register"
+msgstr "등록"
+
+msgid "Invalid value"
+msgstr "잘못된 값"
+
+msgid "Limit reached"
+msgstr "한도에 도달했습니다"
+
 msgid "Acquisition rate"
 msgstr "획득 속도"
 

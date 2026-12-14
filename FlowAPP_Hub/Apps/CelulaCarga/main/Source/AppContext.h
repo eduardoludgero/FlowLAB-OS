@@ -3,6 +3,7 @@
 #include "Types.h"
 #include "Assets.h"
 #include "Config.h"
+#include "LoadCellStore.h"
 #include "SensorAds1261.h"
 #include "EmailSender.h"
 #include "Plot.h"
@@ -36,10 +37,16 @@ struct Context {
     /** Cached on the app task; the settings screen must not read flash on the LVGL task. */
     bool emailSecretConfigured = false;
 
+    /** Registered load cells and the selected one, loaded from flash on the app task. */
+    LoadCellProfile cellProfiles[MAX_LOAD_CELL_PROFILES];
+    uint8_t cellProfileCount = 0;
+    uint8_t cellProfileSelected = 0;
+
     // ── Navigation ────────────────────────────────────────────────────────────
     View view = View::ModeSelection;
     AccessMode mode = AccessMode::Student;
     AssayType assay = AssayType::Traction;
+    SettingsTab settingsTab = SettingsTab::Email;
     std::string email;
 
     // ── Buttons (one image button per file of assets/btns_essays and assets/btns_mode) ───────
@@ -102,6 +109,13 @@ struct Context {
     lv_obj_t* emailErrorLabel = nullptr;
     lv_obj_t* secretInput = nullptr;
     lv_obj_t* secretStatusLabel = nullptr;
+    lv_obj_t* settingsTabs = nullptr;
+    lv_obj_t* settingsEmailPanel = nullptr;
+    lv_obj_t* settingsCellPanel = nullptr;
+    lv_obj_t* cellDropdown = nullptr;
+    lv_obj_t* cellCapacityInput = nullptr;
+    lv_obj_t* cellSensitivityInput = nullptr;
+    lv_obj_t* cellStatusLabel = nullptr;
     lv_obj_t* unavailableLabel = nullptr;
 
     lv_timer_t* refreshTimer = nullptr;

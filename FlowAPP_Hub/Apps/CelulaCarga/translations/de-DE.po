@@ -68,6 +68,30 @@ msgstr "Mindestspitzenkraft"
 msgid "Rupture detected"
 msgstr "Bruch erkannt"
 
+msgid "Email"
+msgstr "E-Mail"
+
+msgid "Load cell configuration"
+msgstr "Wägezellenkonfiguration"
+
+msgid "Registered load cells"
+msgstr "Registrierte Wägezellen"
+
+msgid "Capacity"
+msgstr "Kapazität"
+
+msgid "Sensitivity"
+msgstr "Empfindlichkeit"
+
+msgid "Register"
+msgstr "Registrieren"
+
+msgid "Invalid value"
+msgstr "Ungültiger Wert"
+
+msgid "Limit reached"
+msgstr "Grenze erreicht"
+
 msgid "Acquisition rate"
 msgstr "Abtastrate"
 

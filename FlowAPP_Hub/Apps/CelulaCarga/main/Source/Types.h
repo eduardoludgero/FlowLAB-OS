@@ -22,6 +22,12 @@ enum class AccessMode : uint8_t {
     Teacher,
 };
 
+/** Tabs of the settings screen (the gear button on the mode-selection screen). */
+enum class SettingsTab : uint8_t {
+    Email = 0,
+    LoadCell = 1,
+};
+
 /**
  * The mechanical test being run: one per artwork in assets/btns_essays. `Other` covers a file that
  * the app doesn't recognise yet (it still becomes a button, but there is no curve for it).

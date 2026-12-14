@@ -1,6 +1,7 @@
 #include "SensorAds1261.h"
 
 #include "Assays.h"
+#include "LoadCellStore.h"
 
 #include <tactility/device.h>
 #include <tactility/drivers/gpio.h>
@@ -302,6 +303,19 @@ void SensorAds1261::releaseHardware() {
     real_ = false;
 }
 
+void SensorAds1261::setLoadCell(float capacityKg, float sensitivityMvPerV) {
+    LoadCellProfile profile;
+    profile.capacityKg = capacityKg;
+    profile.sensitivityMvPerV = sensitivityMvPerV;
+    const float scale = loadCellForceNPerCount(profile);
+    if (scale > 0.0f) {
+        forceNPerCount_ = scale;
+    }
+    LOG_I(TAG, "load cell: %.3g kg, %.3g mV/V -> %.6f N/count",
+          static_cast<double>(capacityKg), static_cast<double>(sensitivityMvPerV),
+          static_cast<double>(forceNPerCount_));
+}
+
 void SensorAds1261::begin(float sampleRateHz, float durationSec) {
     if (sampleRateHz < RATES[0]) sampleRateHz = RATES[0];
     if (sampleRateHz > RATES[RATE_COUNT - 1]) sampleRateHz = RATES[RATE_COUNT - 1];
@@ -351,7 +365,8 @@ Sample SensorAds1261::next(float timeSec, AssayType assay) {
                 tareRaw_ = raw;
                 tareSet_ = true;
                 LOG_I(TAG, "bring-up tare: raw=%ld counts", static_cast<long>(tareRaw_));
-                LOG_I(TAG, "bring-up plot: X=time, Y=(raw-tare)*0.1 N (not real displacement)");
+                LOG_I(TAG, "bring-up plot: X=time, Y=(raw-tare)*%.6f N (not real displacement)",
+                      static_cast<double>(forceNPerCount_));
             }
             lastRaw_ = raw;
             if ((sampleCount_++ % 10) == 0) {
@@ -360,11 +375,12 @@ Sample SensorAds1261::next(float timeSec, AssayType assay) {
             }
 
             // Bring-up mapping: the real displacement channel is not wired yet. Use the
-            // elapsed time as X so the curve fills the plot, and 0.1 N/count as a visible
-            // provisional Y scale. This is explicitly not a calibrated force.
+            // elapsed time as X so the curve fills the plot. Y uses the selected load-cell
+            // profile (capacity and mV/V at 5 V excitation); the result is not yet calibrated
+            // against a reference dynamometer, only converted from the profile's nominal data.
             const AssayProfile& profile = assayProfile(assay);
             const float direction = profile.sign < 0 ? -1.0f : 1.0f;
-            const float forceN = direction * static_cast<float>(raw - tareRaw_) * 0.1f;
+            const float forceN = direction * static_cast<float>(raw - tareRaw_) * forceNPerCount_;
             const float displacementMm = direction * timeSec * (profile.maxDispMm / durationSec_);
             return Sample{ timeSec, forceN, displacementMm };
         }

@@ -68,6 +68,30 @@ msgstr "最小峰值力"
 msgid "Rupture detected"
 msgstr "检测到断裂"
 
+msgid "Email"
+msgstr "邮箱"
+
+msgid "Load cell configuration"
+msgstr "称重传感器配置"
+
+msgid "Registered load cells"
+msgstr "已注册的称重传感器"
+
+msgid "Capacity"
+msgstr "容量"
+
+msgid "Sensitivity"
+msgstr "灵敏度"
+
+msgid "Register"
+msgstr "注册"
+
+msgid "Invalid value"
+msgstr "无效值"
+
+msgid "Limit reached"
+msgstr "已达到上限"
+
 msgid "Acquisition rate"
 msgstr "采集速率"
 

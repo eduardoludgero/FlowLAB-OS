@@ -47,6 +47,9 @@ public:
     /** Sets the acquisition rate (clamped to [1, 5000]) and the playback duration. */
     void begin(float sampleRateHz, float durationSec);
 
+    /** Selects the load-cell profile used to convert ADC counts to newtons. */
+    void setLoadCell(float capacityKg, float sensitivityMvPerV);
+
     /** Releases the GPIO descriptors and the GPIO controller reference. Safe to call twice. */
     void end();
 
@@ -146,6 +149,8 @@ private:
     uint32_t staleReads_ = 0;
 
     float sampleRateHz_ = 20.0f;
+    /** N per ADC count, derived from the selected load-cell capacity and sensitivity. */
+    float forceNPerCount_ = 0.1f;
     /** Rate written to the ADS1261 MODE0 register (one of RATES). */
     float adsRateHz_ = 20.0f;
     /** Rate used by the bit-bang read loop; capped because 5 bytes take ~0.6 ms. */

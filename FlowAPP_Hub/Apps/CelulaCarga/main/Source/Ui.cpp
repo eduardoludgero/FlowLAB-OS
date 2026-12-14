@@ -11,6 +11,7 @@
 #include <lvgl/fonts.h>
 #include <lvgl/lvgl.h>
 #include <lvgl/theme.h>
+#include <lvgl/widgets/tabs.h>
 #include <lvgl/widgets/toolbar.h>
 #include <tactility/log.h>
 
@@ -428,6 +429,10 @@ void startRun(Context* ctx) {
     } else if (stopMethod == StopMethod::Rupture) {
         duration = RUN_DURATION_SEC;
     }
+    if (ctx->cellProfileSelected < ctx->cellProfileCount) {
+        const LoadCellProfile& profile = ctx->cellProfiles[ctx->cellProfileSelected];
+        ctx->sensor.setLoadCell(profile.capacityKg, profile.sensitivityMvPerV);
+    }
     ctx->sensor.begin(SensorAds1261::RATES[ctx->rateIndex], duration);
     ctx->plot.beginData(plotRangeFor(ctx->assay));
 
@@ -754,6 +759,146 @@ void onSaveSecret(lv_event_t* event) {
     LOG_I(TAG, "email relay secret saved");
 }
 
+/** Text shown for a registered load cell in the settings dropdown. */
+std::string cellProfileLabel(const LoadCellProfile& profile) {
+    char buffer[64];
+    snprintf(buffer, sizeof(buffer), "%g kg - %g mV/V",
+             static_cast<double>(profile.capacityKg), static_cast<double>(profile.sensitivityMvPerV));
+    return std::string(buffer);
+}
+
+/** Rebuilds the selected-cell dropdown from the registered profiles. */
+void refreshCellDropdown(Context* ctx) {
+    if (ctx->cellDropdown == nullptr) return;
+    if (ctx->cellProfileCount == 0) {
+        ctx->cellProfiles[0] = LoadCellProfile{};
+        ctx->cellProfileCount = 1;
+    }
+    if (ctx->cellProfileSelected >= ctx->cellProfileCount) {
+        ctx->cellProfileSelected = static_cast<uint8_t>(ctx->cellProfileCount - 1);
+    }
+
+    std::string options;
+    for (uint8_t i = 0; i < ctx->cellProfileCount; i++) {
+        if (i > 0) options += '\n';
+        options += cellProfileLabel(ctx->cellProfiles[i]);
+    }
+    lv_dropdown_set_options(ctx->cellDropdown, options.c_str());
+    lv_dropdown_set_selected(ctx->cellDropdown, ctx->cellProfileSelected);
+}
+
+/** Copies the selected profile into the capacity/sensitivity fields. */
+void syncCellInputs(Context* ctx) {
+    if (ctx->cellProfileSelected >= ctx->cellProfileCount) return;
+    const LoadCellProfile& profile = ctx->cellProfiles[ctx->cellProfileSelected];
+    char buffer[24];
+    if (ctx->cellCapacityInput != nullptr) {
+        snprintf(buffer, sizeof(buffer), "%g", static_cast<double>(profile.capacityKg));
+        lv_textarea_set_text(ctx->cellCapacityInput, buffer);
+    }
+    if (ctx->cellSensitivityInput != nullptr) {
+        snprintf(buffer, sizeof(buffer), "%g", static_cast<double>(profile.sensitivityMvPerV));
+        lv_textarea_set_text(ctx->cellSensitivityInput, buffer);
+    }
+}
+
+/** Parses a positive number typed in a settings textarea. */
+bool parsePositiveField(const char* text, float& out) {
+    if (text == nullptr) return false;
+    char buffer[24];
+    snprintf(buffer, sizeof(buffer), "%s", text);
+    for (char* p = buffer; *p != '\0'; p++) {
+        if (*p == ',') *p = '.';
+    }
+    char* end = nullptr;
+    const float value = strtof(buffer, &end);
+    if (end == buffer || !(value > 0.0f)) return false;
+    while (*end == ' ' || *end == '\t' || *end == '\r' || *end == '\n') end++;
+    if (*end != '\0') return false;
+    out = value;
+    return true;
+}
+
+void showSettingsTab(Context* ctx) {
+    if (ctx->settingsEmailPanel == nullptr || ctx->settingsCellPanel == nullptr) return;
+    if (ctx->settingsTab == SettingsTab::LoadCell) {
+        lv_obj_add_flag(ctx->settingsEmailPanel, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(ctx->settingsCellPanel, LV_OBJ_FLAG_HIDDEN);
+    } else {
+        lv_obj_remove_flag(ctx->settingsEmailPanel, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_flag(ctx->settingsCellPanel, LV_OBJ_FLAG_HIDDEN);
+    }
+}
+
+void onSettingsTabChanged(lv_event_t* event) {
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    if (ctx->settingsTabs == nullptr) return;
+    ctx->settingsTab = static_cast<SettingsTab>(lvgl_tabs_get_selected(ctx->settingsTabs));
+    showSettingsTab(ctx);
+}
+
+void onCellSelected(lv_event_t* event) {
+    if (lv_event_get_code(event) != LV_EVENT_VALUE_CHANGED) return;
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    if (ctx->cellDropdown == nullptr) return;
+    const uint32_t index = lv_dropdown_get_selected(ctx->cellDropdown);
+    if (index >= ctx->cellProfileCount) return;
+    ctx->cellProfileSelected = static_cast<uint8_t>(index);
+    syncCellInputs(ctx);
+    saveCellProfiles(ctx->cellProfiles, ctx->cellProfileCount, ctx->cellProfileSelected);
+    if (ctx->cellStatusLabel) lv_label_set_text(ctx->cellStatusLabel, tr("Configured"));
+    const LoadCellProfile& profile = ctx->cellProfiles[ctx->cellProfileSelected];
+    LOG_I(TAG, "load cell selected: %.3g kg, %.3g mV/V",
+          static_cast<double>(profile.capacityKg), static_cast<double>(profile.sensitivityMvPerV));
+}
+
+void onRegisterCell(lv_event_t* event) {
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    float capacityKg = 0.0f;
+    float sensitivityMvPerV = 0.0f;
+    const bool capacityOk = parsePositiveField(
+        ctx->cellCapacityInput ? lv_textarea_get_text(ctx->cellCapacityInput) : nullptr, capacityKg);
+    const bool sensitivityOk = parsePositiveField(
+        ctx->cellSensitivityInput ? lv_textarea_get_text(ctx->cellSensitivityInput) : nullptr, sensitivityMvPerV);
+    if (!capacityOk || !sensitivityOk || capacityKg > 100000.0f || sensitivityMvPerV > 10.0f) {
+        if (ctx->cellStatusLabel) lv_label_set_text(ctx->cellStatusLabel, tr("Invalid value"));
+        return;
+    }
+
+    int found = -1;
+    for (uint8_t i = 0; i < ctx->cellProfileCount; i++) {
+        const LoadCellProfile& profile = ctx->cellProfiles[i];
+        if (std::fabs(profile.capacityKg - capacityKg) < 0.0005f &&
+            std::fabs(profile.sensitivityMvPerV - sensitivityMvPerV) < 0.0005f) {
+            found = static_cast<int>(i);
+            break;
+        }
+    }
+    if (found < 0) {
+        if (ctx->cellProfileCount >= MAX_LOAD_CELL_PROFILES) {
+            if (ctx->cellStatusLabel) lv_label_set_text(ctx->cellStatusLabel, tr("Limit reached"));
+            return;
+        }
+        found = static_cast<int>(ctx->cellProfileCount);
+        LoadCellProfile profile;
+        profile.capacityKg = capacityKg;
+        profile.sensitivityMvPerV = sensitivityMvPerV;
+        ctx->cellProfiles[ctx->cellProfileCount] = profile;
+        ctx->cellProfileCount++;
+    }
+    ctx->cellProfileSelected = static_cast<uint8_t>(found);
+    refreshCellDropdown(ctx);
+    syncCellInputs(ctx);
+    if (!saveCellProfiles(ctx->cellProfiles, ctx->cellProfileCount, ctx->cellProfileSelected)) {
+        if (ctx->cellStatusLabel) lv_label_set_text(ctx->cellStatusLabel, tr("Could not save"));
+        return;
+    }
+    if (ctx->cellStatusLabel) lv_label_set_text(ctx->cellStatusLabel, tr("Configured"));
+    LOG_I(TAG, "load cell registered: %.3g kg, %.3g mV/V (%u profiles)",
+          static_cast<double>(capacityKg), static_cast<double>(sensitivityMvPerV),
+          static_cast<unsigned>(ctx->cellProfileCount));
+}
+
 void onConfigChanged(lv_event_t* event) {
     if (lv_event_get_code(event) != LV_EVENT_VALUE_CHANGED) return;
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
@@ -926,21 +1071,37 @@ void buildEmail(Context* ctx) {
 }
 
 void buildSettings(Context* ctx) {
-    lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_flex_align(ctx->content, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
 
-    lv_obj_t* title = lv_label_create(ctx->content);
+    ctx->settingsTabs = lvgl_tabs_create(ctx->content);
+    lv_obj_set_width(ctx->settingsTabs, LV_PCT(100));
+    lvgl_tabs_add_tab(ctx->settingsTabs, tr("Email"));
+    lvgl_tabs_add_tab(ctx->settingsTabs, tr("Load Cell"));
+    lv_obj_add_event_cb(ctx->settingsTabs, onSettingsTabChanged, LV_EVENT_VALUE_CHANGED, ctx);
+
+    ctx->settingsEmailPanel = lv_obj_create(ctx->content);
+    lv_obj_remove_style_all(ctx->settingsEmailPanel);
+    lv_obj_set_width(ctx->settingsEmailPanel, LV_PCT(100));
+    lv_obj_set_flex_grow(ctx->settingsEmailPanel, 1);
+    lv_obj_set_flex_flow(ctx->settingsEmailPanel, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ctx->settingsEmailPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_all(ctx->settingsEmailPanel, 8, 0);
+    lv_obj_set_style_pad_row(ctx->settingsEmailPanel, 6, 0);
+
+    // ── E-mail tab (the existing SHARED_SECRET configuration) ─────────────────
+    lv_obj_t* title = lv_label_create(ctx->settingsEmailPanel);
     lv_label_set_text(title, tr("Email configuration"));
 
-    lv_obj_t* help = lv_label_create(ctx->content);
+    lv_obj_t* help = lv_label_create(ctx->settingsEmailPanel);
     lv_label_set_text(help, tr("Enter only the SHARED_SECRET from the Google relay."));
     lv_obj_set_width(help, LV_PCT(85));
     lv_label_set_long_mode(help, LV_LABEL_LONG_WRAP);
     lv_obj_set_style_text_align(help, LV_TEXT_ALIGN_CENTER, 0);
 
-    lv_obj_t* secretLabel = lv_label_create(ctx->content);
+    lv_obj_t* secretLabel = lv_label_create(ctx->settingsEmailPanel);
     lv_label_set_text(secretLabel, "SHARED_SECRET");
 
-    ctx->secretInput = lv_textarea_create(ctx->content);
+    ctx->secretInput = lv_textarea_create(ctx->settingsEmailPanel);
     lv_obj_set_width(ctx->secretInput, LV_PCT(85));
     lv_textarea_set_one_line(ctx->secretInput, true);
     lv_textarea_set_password_mode(ctx->secretInput, true);
@@ -948,10 +1109,71 @@ void buildSettings(Context* ctx) {
     lv_textarea_set_max_length(ctx->secretInput, 160);
     lv_obj_add_event_cb(ctx->secretInput, onTextAreaFocused, LV_EVENT_FOCUSED, nullptr);
 
-    ctx->secretStatusLabel = lv_label_create(ctx->content);
+    ctx->secretStatusLabel = lv_label_create(ctx->settingsEmailPanel);
     lv_label_set_text(ctx->secretStatusLabel, ctx->emailSecretConfigured ? tr("Configured") : tr("Not configured"));
 
-    makeButton(ctx->content, tr("Save"), onSaveSecret, ctx, LV_PCT(60));
+    makeButton(ctx->settingsEmailPanel, tr("Save"), onSaveSecret, ctx, LV_PCT(60));
+
+    // ── Load-cell tab ─────────────────────────────────────────────────────────
+    ctx->settingsCellPanel = lv_obj_create(ctx->content);
+    lv_obj_remove_style_all(ctx->settingsCellPanel);
+    lv_obj_set_width(ctx->settingsCellPanel, LV_PCT(100));
+    lv_obj_set_flex_grow(ctx->settingsCellPanel, 1);
+    lv_obj_set_flex_flow(ctx->settingsCellPanel, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ctx->settingsCellPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_all(ctx->settingsCellPanel, 8, 0);
+    lv_obj_set_style_pad_row(ctx->settingsCellPanel, 4, 0);
+
+    lv_obj_t* cellTitle = lv_label_create(ctx->settingsCellPanel);
+    lv_label_set_text(cellTitle, tr("Load cell configuration"));
+
+    lv_obj_t* selectorLabel = lv_label_create(ctx->settingsCellPanel);
+    lv_label_set_text(selectorLabel, tr("Registered load cells"));
+
+    ctx->cellDropdown = lv_dropdown_create(ctx->settingsCellPanel);
+    lv_obj_set_width(ctx->cellDropdown, LV_PCT(80));
+    lv_obj_add_event_cb(ctx->cellDropdown, onCellSelected, LV_EVENT_VALUE_CHANGED, ctx);
+    refreshCellDropdown(ctx);
+
+    lv_obj_t* capacityLabel = lv_label_create(ctx->settingsCellPanel);
+    lv_label_set_text(capacityLabel, tr("Capacity"));
+    lv_obj_t* capacityRow = makeRow(ctx->settingsCellPanel);
+    lv_obj_set_width(capacityRow, LV_PCT(80));
+    lv_obj_set_style_pad_column(capacityRow, 6, 0);
+    ctx->cellCapacityInput = lv_textarea_create(capacityRow);
+    lv_textarea_set_one_line(ctx->cellCapacityInput, true);
+    lv_textarea_set_accepted_chars(ctx->cellCapacityInput, "0123456789.-");
+    lv_textarea_set_max_length(ctx->cellCapacityInput, 12);
+    lv_obj_set_flex_grow(ctx->cellCapacityInput, 1);
+    lv_obj_add_event_cb(ctx->cellCapacityInput, onNumericFieldFocused, LV_EVENT_FOCUSED, nullptr);
+    lv_obj_t* capacityUnit = lv_label_create(capacityRow);
+    lv_label_set_text(capacityUnit, "kg");
+
+    lv_obj_t* sensitivityLabel = lv_label_create(ctx->settingsCellPanel);
+    lv_label_set_text(sensitivityLabel, tr("Sensitivity"));
+    lv_obj_t* sensitivityRow = makeRow(ctx->settingsCellPanel);
+    lv_obj_set_width(sensitivityRow, LV_PCT(80));
+    lv_obj_set_style_pad_column(sensitivityRow, 6, 0);
+    ctx->cellSensitivityInput = lv_textarea_create(sensitivityRow);
+    lv_textarea_set_one_line(ctx->cellSensitivityInput, true);
+    lv_textarea_set_accepted_chars(ctx->cellSensitivityInput, "0123456789.-");
+    lv_textarea_set_max_length(ctx->cellSensitivityInput, 12);
+    lv_obj_set_flex_grow(ctx->cellSensitivityInput, 1);
+    lv_obj_add_event_cb(ctx->cellSensitivityInput, onNumericFieldFocused, LV_EVENT_FOCUSED, nullptr);
+    lv_obj_t* sensitivityUnit = lv_label_create(sensitivityRow);
+    lv_label_set_text(sensitivityUnit, "mV/V");
+
+    makeButton(ctx->settingsCellPanel, tr("Register"), onRegisterCell, ctx, LV_PCT(60));
+
+    ctx->cellStatusLabel = lv_label_create(ctx->settingsCellPanel);
+    lv_label_set_text(ctx->cellStatusLabel, tr("Configured"));
+    syncCellInputs(ctx);
+
+    if (ctx->settingsTab != SettingsTab::Email && ctx->settingsTab != SettingsTab::LoadCell) {
+        ctx->settingsTab = SettingsTab::Email;
+    }
+    lvgl_tabs_set_selected(ctx->settingsTabs, static_cast<uint32_t>(ctx->settingsTab));
+    showSettingsTab(ctx);
 }
 
 /** One image button per .svg file of assets/btns_essays, laid out as a wrapping grid. */
@@ -1307,6 +1529,13 @@ void buildView(Context* ctx) {
     ctx->emailErrorLabel = nullptr;
     ctx->secretInput = nullptr;
     ctx->secretStatusLabel = nullptr;
+    ctx->settingsTabs = nullptr;
+    ctx->settingsEmailPanel = nullptr;
+    ctx->settingsCellPanel = nullptr;
+    ctx->cellDropdown = nullptr;
+    ctx->cellCapacityInput = nullptr;
+    ctx->cellSensitivityInput = nullptr;
+    ctx->cellStatusLabel = nullptr;
     ctx->unavailableLabel = nullptr;
     ctx->configAreaLabel = nullptr;
     for (uint8_t i = 0; i < MAX_CONFIG_FIELDS; i++) {
@@ -1413,6 +1642,15 @@ void uiDestroyWidgets(void* userData) {
     ctx->rateDropdown = nullptr;
     ctx->emailInput = nullptr;
     ctx->emailErrorLabel = nullptr;
+    ctx->secretInput = nullptr;
+    ctx->secretStatusLabel = nullptr;
+    ctx->settingsTabs = nullptr;
+    ctx->settingsEmailPanel = nullptr;
+    ctx->settingsCellPanel = nullptr;
+    ctx->cellDropdown = nullptr;
+    ctx->cellCapacityInput = nullptr;
+    ctx->cellSensitivityInput = nullptr;
+    ctx->cellStatusLabel = nullptr;
     ctx->unavailableLabel = nullptr;
     ctx->configAreaLabel = nullptr;
     for (uint8_t i = 0; i < MAX_CONFIG_FIELDS; i++) {

@@ -68,6 +68,30 @@ msgstr "Força mínima de pico"
 msgid "Rupture detected"
 msgstr "Ruptura detectada"
 
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Load cell configuration"
+msgstr "Configuração da célula de carga"
+
+msgid "Registered load cells"
+msgstr "Células cadastradas"
+
+msgid "Capacity"
+msgstr "Capacidade"
+
+msgid "Sensitivity"
+msgstr "Sensibilidade"
+
+msgid "Register"
+msgstr "Cadastrar"
+
+msgid "Invalid value"
+msgstr "Valor inválido"
+
+msgid "Limit reached"
+msgstr "Limite atingido"
+
 msgid "Acquisition rate"
 msgstr "Taxa de aquisição"
 
