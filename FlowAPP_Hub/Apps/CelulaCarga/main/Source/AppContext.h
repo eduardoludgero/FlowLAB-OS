@@ -80,7 +80,7 @@ struct Context {
     CsvWriter csv;
     EmailStatus lastEmailStatus = EmailStatus::Idle;
 
-    // ── Configuration (current assay; reset to defaults when the assay is chosen) ──
+    // ── Configuration (current assay; loaded from flash when the assay is chosen) ──
     ConfigValue configValues[MAX_CONFIG_FIELDS] = {};
     uint8_t configFieldCount = 0;
     /** Last StopValue of each stop method, so switching methods preserves what the user typed. */

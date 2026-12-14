@@ -1,6 +1,6 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.6.1):
+App da célula de carga do FlowLAB OS. Estado atual (0.9.0):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total; também pede o e-mail do aluno no início. O CSV continua nomeado `professor_<data>`.
@@ -15,6 +15,9 @@ App da célula de carga do FlowLAB OS. Estado atual (0.6.1):
   permanece abaixo por um tempo de confirmação (padrão 150 ms); uma força mínima de pico
   (padrão 50 N) evita disparos em ruído ou com a célula descarregada. Os campos de confirmação e
   força mínima aparecem na configuração apenas quando o método Ruptura é selecionado.
+- **Configuração persistente por ensaio**: critério de parada, valor do critério, forma/dimensões e
+  os demais campos ficam gravados em `Preferences` (`assay.properties`). Ao voltar a Tração ou
+  Flexão, cada ensaio recarrega a sua própria configuração; alterar um não altera o outro.
 - **Gráfico** Deformação (mm) no eixo X e Força (N) no eixo Y, com escalas numéricas e legendas nos dois eixos, desenhado com a lib `gfx` (fora do LVGL), atualizado a **24 FPS**, com no máximo **60 pontos/s** (2,5 pontos por frame), ocupando ~45% da altura do conteúdo.
 - **Leitura real do ADS1261** por SPI bit-bang nos GPIOs 28–33, a ~100 kHz; se o ID não responder,
   o app registra o motivo e volta para a curva simulada.
@@ -164,6 +167,7 @@ CelulaCarga/
         ├── Assets.h/.cpp   # lista as imagens, rasteriza/decodifica e deriva o rótulo do nome
         ├── Layout.h        # métricas da grade de botões (compartilhadas com main.cpp)
         ├── Assays.h/.cpp   # perfil de cada ensaio: escalas, sentido e formato da curva
+        ├── AssayConfigStore.h/.cpp  # configuração persistente e independente por ensaio
         ├── LoadCellStore.h/.cpp  # células cadastradas (Preferences) e N por count
         ├── SensorAds1261.h/.cpp  # driver ADS1261 bit-bang + fallback simulado
         ├── Plot.h/.cpp     # gráfico leve (lib gfx) Força×Deformação, polilinha cronológica
@@ -243,6 +247,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.6.2 (somente Tração e Flexão ativos; demais imagens mantidas sem botão) | 0.6.2 | 41 |
 | 0.7.0 (critério de parada por ruptura: queda do pico, confirmação e força mínima) | 0.7.0 | 42 |
 | 0.8.0 (engrenagem em abas: e-mail e cadastro de células de carga com capacidade e mV/V) | 0.8.0 | 43 |
+| 0.9.0 (configuração persistente e independente por ensaio) | 0.9.0 | 44 |
 
 ## Publicação no FlowApp Hub
 

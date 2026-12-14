@@ -1,6 +1,7 @@
 #include "Ui.h"
 
 #include "AppContext.h"
+#include "AssayConfigStore.h"
 #include "Assays.h"
 #include "Config.h"
 #include "Layout.h"
@@ -240,10 +241,17 @@ void openTest(Context* ctx, AssayType assay) {
     for (uint8_t i = 0; i < STOP_METHOD_COUNT; i++) {
         ctx->stopMethodValues[i] = stopMethodDefaultValue(static_cast<StopMethod>(i));
     }
+    // Load what the user left saved for this assay; missing/invalid fields keep the defaults above.
+    loadAssayConfig(assay, schema, ctx->configValues, ctx->stopMethodValues);
     const int stopValueIdx = configFieldIndex(schema, ConfigFieldId::StopValue);
     if (stopValueIdx >= 0) {
         const StopMethod method = stopMethodFromIndex(configChoice(schema, ctx->configValues, ConfigFieldId::StopMode));
-        ctx->configValues[stopValueIdx].number = ctx->stopMethodValues[static_cast<uint8_t>(method)];
+        const uint8_t methodIndex = static_cast<uint8_t>(method);
+        if (methodIndex < STOP_METHOD_COUNT) {
+            // Keep the visible stop value and the per-method cache in sync even if an older or
+            // partially written settings file was loaded.
+            ctx->stopMethodValues[methodIndex] = ctx->configValues[stopValueIdx].number;
+        }
     }
     showView(ctx, View::Test);
 }
@@ -927,6 +935,7 @@ void onConfigChanged(lv_event_t* event) {
     ctx->configValues[fieldIndex].index = newIndex;
     updateConfigArea(ctx);
     updateDimFields(ctx);
+    saveAssayConfig(ctx->assay, schema, ctx->configValues, ctx->stopMethodValues);
 }
 
 void onConfigNumberChanged(lv_event_t* event) {
@@ -958,6 +967,7 @@ void onConfigNumberChanged(lv_event_t* event) {
     if (end != buffer && value >= min && value <= max) {
         ctx->configValues[fieldIndex].number = value;
         updateConfigArea(ctx);
+        saveAssayConfig(ctx->assay, schema, ctx->configValues, ctx->stopMethodValues);
     }
 }
 
