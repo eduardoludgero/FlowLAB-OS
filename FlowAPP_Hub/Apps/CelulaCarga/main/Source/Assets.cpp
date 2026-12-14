@@ -54,6 +54,7 @@ constexpr struct {
     { "Perfuracao", "Perfuração" },
     { "Aderencia", "Aderência" },
     { "Medicao", "Medição" },
+    { "Emergencia", "Emergência" },
 };
 
 bool equalsIgnoreCase(const std::string& a, const char* b) {

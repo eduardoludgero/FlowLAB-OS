@@ -95,6 +95,48 @@ msgstr "上限に達しました"
 msgid "Gauge length"
 msgstr "初期長さ"
 
+msgid "Driver Motor"
+msgstr "モータードライバー"
+
+msgid "Frequency"
+msgstr "周波数"
+
+msgid "Pulses per revolution"
+msgstr "1回転あたりのパルス数"
+
+msgid "Revolutions"
+msgstr "回転数"
+
+msgid "Up"
+msgstr "上昇"
+
+msgid "Down"
+msgstr "下降"
+
+msgid "Emergency"
+msgstr "非常停止"
+
+msgid "Measured displacement"
+msgstr "測定変位"
+
+msgid "Calibrate"
+msgstr "キャリブレーション"
+
+msgid "Calibration"
+msgstr "キャリブレーション"
+
+msgid "Move"
+msgstr "移動"
+
+msgid "Moving"
+msgstr "移動中"
+
+msgid "Motor unavailable"
+msgstr "モーター利用不可"
+
+msgid "Pulse range: 1 Hz to 200 kHz, 50% duty"
+msgstr "パルス範囲：1 Hz～200 kHz、デューティ比50%"
+
 msgid "Acquisition rate"
 msgstr "取得レート"
 

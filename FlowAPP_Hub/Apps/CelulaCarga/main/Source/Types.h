@@ -26,6 +26,7 @@ enum class AccessMode : uint8_t {
 enum class SettingsTab : uint8_t {
     Email = 0,
     LoadCell = 1,
+    Motor = 2,
 };
 
 /**

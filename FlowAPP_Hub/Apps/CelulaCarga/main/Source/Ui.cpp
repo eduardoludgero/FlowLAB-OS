@@ -43,6 +43,8 @@ using layout::LABEL_HEIGHT;
 using layout::MODE_GAP;
 using layout::MODE_ART_HEIGHT;
 using layout::MODE_ART_WIDTH;
+using layout::MOTOR_ART_HEIGHT;
+using layout::MOTOR_ART_WIDTH;
 using layout::SCREEN_MARGIN;
 using layout::TILE_GAP;
 using layout::TILE_PAD;
@@ -55,7 +57,9 @@ lv_obj_t* makeButton(lv_obj_t* parent, const char* text, lv_event_cb_t callback,
     lv_obj_t* label = lv_label_create(button);
     lv_label_set_text(label, text);
     lv_obj_center(label);
-    lv_obj_add_event_cb(button, callback, LV_EVENT_CLICKED, userData);
+    if (callback != nullptr) {
+        lv_obj_add_event_cb(button, callback, LV_EVENT_CLICKED, userData);
+    }
     return button;
 }
 
@@ -217,8 +221,18 @@ lv_obj_t* makeImageTile(lv_obj_t* parent, const ImageButton& asset, const char* 
     lv_label_set_text(label, labelText);
 
     lv_obj_set_user_data(tile, const_cast<ImageButton*>(&asset));
-    lv_obj_add_event_cb(tile, callback, LV_EVENT_CLICKED, userData);
+    if (callback != nullptr) {
+        lv_obj_add_event_cb(tile, callback, LV_EVENT_CLICKED, userData);
+    }
     return tile;
+}
+
+/** Finds a loaded image button by its asset file name. */
+const ImageButton* findImageButton(const std::vector<ImageButton>& buttons, const char* fileName) {
+    for (const ImageButton& button : buttons) {
+        if (button.fileName == fileName) return &button;
+    }
+    return nullptr;
 }
 
 /** The ImageButton behind a click on one of the image tiles. */
@@ -533,10 +547,54 @@ void updateEmailStatus(Context* ctx) {
 
 // ── Callbacks ─────────────────────────────────────────────────────────────────
 
+void updateMotorStatusLabel(Context* ctx) {
+    if (ctx->motorStatusLabel == nullptr) return;
+    const char* text = tr("Ready");
+    switch (ctx->motor.state()) {
+        case MotorState::Idle:
+            text = tr("Ready");
+            break;
+        case MotorState::Jogging:
+        case MotorState::Moving:
+            text = tr("Moving");
+            break;
+        case MotorState::Emergency:
+            text = tr("Emergency");
+            break;
+        case MotorState::Error:
+            text = tr("Motor unavailable");
+            break;
+    }
+    lv_label_set_text(ctx->motorStatusLabel, text);
+}
+
+void updateMotorRpmLabel(Context* ctx) {
+    if (ctx->motorRpmLabel == nullptr) return;
+    char buffer[48];
+    snprintf(buffer, sizeof(buffer), "RPM: %.1f", static_cast<double>(ctx->motor.currentRpm()));
+    lv_label_set_text(ctx->motorRpmLabel, buffer);
+}
+
+void updateMotorCalibrationLabel(Context* ctx) {
+    if (ctx->motorCalibrationLabel == nullptr) return;
+    char buffer[96];
+    const float mmPerRev = ctx->motor.mmPerRev();
+    if (mmPerRev > 0.0f) {
+        snprintf(buffer, sizeof(buffer), "%s: %.5f mm/rev", tr("Calibration"),
+                 static_cast<double>(mmPerRev));
+    } else {
+        snprintf(buffer, sizeof(buffer), "%s", tr("Not configured"));
+    }
+    lv_label_set_text(ctx->motorCalibrationLabel, buffer);
+}
+
 void onRefresh(lv_timer_t* timer) {
     auto* ctx = static_cast<Context*>(lv_timer_get_user_data(timer));
     if (ctx->root == nullptr) return;
     if (window_manager_get_state(ctx->window) != WINDOW_STATE_GRANTED) return;
+    if (ctx->view == View::Settings && ctx->settingsTab == SettingsTab::Motor) {
+        updateMotorStatusLabel(ctx);
+    }
     if (!ctx->running) {
         updateEmailStatus(ctx);
         return;
@@ -660,6 +718,8 @@ void onBack(lv_event_t* event) {
             showView(ctx, View::Test);
             break;
         case View::Settings:
+            ctx->motor.stop();
+            ctx->motor.saveSettings();
             showView(ctx, View::ModeSelection);
             break;
         default:
@@ -859,21 +919,46 @@ bool parsePositiveField(const char* text, float& out) {
 }
 
 void showSettingsTab(Context* ctx) {
-    if (ctx->settingsEmailPanel == nullptr || ctx->settingsCellPanel == nullptr) return;
-    if (ctx->settingsTab == SettingsTab::LoadCell) {
+    if (ctx->settingsEmailPanel == nullptr || ctx->settingsCellPanel == nullptr ||
+        ctx->settingsMotorPanel == nullptr) {
+        return;
+    }
+
+    if (ctx->settingsTab == SettingsTab::Email) {
+        lv_obj_remove_flag(ctx->settingsEmailPanel, LV_OBJ_FLAG_HIDDEN);
+    } else {
         lv_obj_add_flag(ctx->settingsEmailPanel, LV_OBJ_FLAG_HIDDEN);
+    }
+    if (ctx->settingsTab == SettingsTab::LoadCell) {
         lv_obj_remove_flag(ctx->settingsCellPanel, LV_OBJ_FLAG_HIDDEN);
     } else {
-        lv_obj_remove_flag(ctx->settingsEmailPanel, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(ctx->settingsCellPanel, LV_OBJ_FLAG_HIDDEN);
+    }
+    if (ctx->settingsTab == SettingsTab::Motor) {
+        lv_obj_remove_flag(ctx->settingsMotorPanel, LV_OBJ_FLAG_HIDDEN);
+    } else {
+        lv_obj_add_flag(ctx->settingsMotorPanel, LV_OBJ_FLAG_HIDDEN);
     }
 }
 
 void onSettingsTabChanged(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
     if (ctx->settingsTabs == nullptr) return;
+
+    const SettingsTab previous = ctx->settingsTab;
     ctx->settingsTab = static_cast<SettingsTab>(lvgl_tabs_get_selected(ctx->settingsTabs));
+    if (previous == SettingsTab::Motor && ctx->settingsTab != SettingsTab::Motor) {
+        ctx->motor.stop();
+        ctx->motor.saveSettings();
+    }
+
     showSettingsTab(ctx);
+
+    if (ctx->settingsTab == SettingsTab::Motor) {
+        updateMotorStatusLabel(ctx);
+        updateMotorRpmLabel(ctx);
+        updateMotorCalibrationLabel(ctx);
+    }
 }
 
 void onCellSelected(lv_event_t* event) {
@@ -936,6 +1021,108 @@ void onRegisterCell(lv_event_t* event) {
     LOG_I(TAG, "load cell registered: %.3g kg, %.3g mV/V (%u profiles)",
           static_cast<double>(capacityKg), static_cast<double>(sensitivityMvPerV),
           static_cast<unsigned>(ctx->cellProfileCount));
+}
+
+void onMotorUpPressed(lv_event_t* event) {
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    ctx->motor.jogStart(MotorDirection::Up);
+    updateMotorStatusLabel(ctx);
+}
+
+void onMotorUpReleased(lv_event_t* event) {
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    ctx->motor.jogStop();
+    updateMotorStatusLabel(ctx);
+}
+
+void onMotorDownPressed(lv_event_t* event) {
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    ctx->motor.jogStart(MotorDirection::Down);
+    updateMotorStatusLabel(ctx);
+}
+
+void onMotorDownReleased(lv_event_t* event) {
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    ctx->motor.jogStop();
+    updateMotorStatusLabel(ctx);
+}
+
+void onMotorEmergency(lv_event_t* event) {
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    ctx->motor.emergencyStop();
+    updateMotorStatusLabel(ctx);
+}
+
+void onMotorFrequencyChanged(lv_event_t* event) {
+    if (lv_event_get_code(event) != LV_EVENT_VALUE_CHANGED) return;
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    float value = 0.0f;
+    if (ctx->motorFrequencyInput != nullptr &&
+        parsePositiveField(lv_textarea_get_text(ctx->motorFrequencyInput), value)) {
+        const uint32_t hz = static_cast<uint32_t>(value + 0.5f);
+        if (hz >= MotorController::MIN_FREQUENCY_HZ && hz <= MotorController::MAX_FREQUENCY_HZ) {
+            ctx->motor.setFrequencyHz(hz);
+            ctx->motor.saveSettings();
+        }
+    }
+    updateMotorRpmLabel(ctx);
+}
+
+void onMotorPulsesChanged(lv_event_t* event) {
+    if (lv_event_get_code(event) != LV_EVENT_VALUE_CHANGED) return;
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    float value = 0.0f;
+    if (ctx->motorPulsesInput != nullptr &&
+        parsePositiveField(lv_textarea_get_text(ctx->motorPulsesInput), value)) {
+        const uint32_t ppr = static_cast<uint32_t>(value + 0.5f);
+        if (ppr >= 1 && ppr <= 1000000) {
+            ctx->motor.setPulsesPerRev(ppr);
+            ctx->motor.saveSettings();
+        }
+    }
+    updateMotorRpmLabel(ctx);
+}
+
+void onMotorMove(lv_event_t* event) {
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    float revolutions = 0.0f;
+    if (ctx->motorRevolutionsInput == nullptr ||
+        !parsePositiveField(lv_textarea_get_text(ctx->motorRevolutionsInput), revolutions)) {
+        if (ctx->motorMessageLabel) lv_label_set_text(ctx->motorMessageLabel, tr("Invalid value"));
+        return;
+    }
+
+    const uint32_t directionIndex =
+        ctx->motorDirectionDropdown != nullptr ? lv_dropdown_get_selected(ctx->motorDirectionDropdown) : 0;
+    const MotorDirection direction = directionIndex == 0 ? MotorDirection::Up : MotorDirection::Down;
+    if (!ctx->motor.moveRevolutions(direction, revolutions)) {
+        if (ctx->motorMessageLabel) lv_label_set_text(ctx->motorMessageLabel, tr("Invalid value"));
+        return;
+    }
+    if (ctx->motorMessageLabel) lv_label_set_text(ctx->motorMessageLabel, "");
+    updateMotorStatusLabel(ctx);
+}
+
+void onMotorCalibrate(lv_event_t* event) {
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    float revolutions = 0.0f;
+    float measuredMm = 0.0f;
+    const bool revolutionsOk = ctx->motorRevolutionsInput != nullptr &&
+        parsePositiveField(lv_textarea_get_text(ctx->motorRevolutionsInput), revolutions);
+    const bool measuredOk = ctx->motorMeasuredInput != nullptr &&
+        parsePositiveField(lv_textarea_get_text(ctx->motorMeasuredInput), measuredMm);
+    if (!revolutionsOk || !measuredOk) {
+        if (ctx->motorMessageLabel) lv_label_set_text(ctx->motorMessageLabel, tr("Invalid value"));
+        return;
+    }
+
+    ctx->motor.setMmPerRev(measuredMm / revolutions);
+    if (!ctx->motor.saveSettings()) {
+        if (ctx->motorMessageLabel) lv_label_set_text(ctx->motorMessageLabel, tr("Could not save"));
+        return;
+    }
+    updateMotorCalibrationLabel(ctx);
+    if (ctx->motorMessageLabel) lv_label_set_text(ctx->motorMessageLabel, tr("Configured"));
 }
 
 void onConfigChanged(lv_event_t* event) {
@@ -1118,6 +1305,7 @@ void buildSettings(Context* ctx) {
     lv_obj_set_width(ctx->settingsTabs, LV_PCT(100));
     lvgl_tabs_add_tab(ctx->settingsTabs, tr("Email"));
     lvgl_tabs_add_tab(ctx->settingsTabs, tr("Load Cell"));
+    lvgl_tabs_add_tab(ctx->settingsTabs, tr("Driver Motor"));
     lv_obj_add_event_cb(ctx->settingsTabs, onSettingsTabChanged, LV_EVENT_VALUE_CHANGED, ctx);
 
     ctx->settingsEmailPanel = lv_obj_create(ctx->content);
@@ -1210,7 +1398,149 @@ void buildSettings(Context* ctx) {
     lv_label_set_text(ctx->cellStatusLabel, tr("Configured"));
     syncCellInputs(ctx);
 
-    if (ctx->settingsTab != SettingsTab::Email && ctx->settingsTab != SettingsTab::LoadCell) {
+    // ── Motor driver tab ──────────────────────────────────────────────────────
+    ctx->settingsMotorPanel = lv_obj_create(ctx->content);
+    lv_obj_remove_style_all(ctx->settingsMotorPanel);
+    lv_obj_set_width(ctx->settingsMotorPanel, LV_PCT(100));
+    lv_obj_set_flex_grow(ctx->settingsMotorPanel, 1);
+    lv_obj_set_flex_flow(ctx->settingsMotorPanel, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(ctx->settingsMotorPanel, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_all(ctx->settingsMotorPanel, 8, 0);
+    lv_obj_set_style_pad_row(ctx->settingsMotorPanel, 4, 0);
+
+    lv_obj_t* motorTitle = lv_label_create(ctx->settingsMotorPanel);
+    lv_label_set_text(motorTitle, tr("Driver Motor"));
+
+    const ImageButton* upAsset = findImageButton(ctx->motorButtons, "Subir.svg");
+    const ImageButton* downAsset = findImageButton(ctx->motorButtons, "Descer.svg");
+    const ImageButton* emergencyAsset = findImageButton(ctx->motorButtons, "Emergencia.svg");
+    if (upAsset != nullptr && downAsset != nullptr && emergencyAsset != nullptr) {
+        lv_obj_t* buttonRow = makeRow(ctx->settingsMotorPanel);
+        lv_obj_set_style_pad_column(buttonRow, TILE_GAP, 0);
+        lv_obj_set_flex_align(buttonRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        lv_obj_remove_flag(buttonRow, LV_OBJ_FLAG_SCROLLABLE);
+
+        lv_obj_t* upTile = makeImageTile(buttonRow, *upAsset, tr("Up"), MOTOR_ART_WIDTH, MOTOR_ART_HEIGHT,
+                                         nullptr, ctx);
+        lv_obj_add_event_cb(upTile, onMotorUpPressed, LV_EVENT_PRESSED, ctx);
+        lv_obj_add_event_cb(upTile, onMotorUpReleased, LV_EVENT_RELEASED, ctx);
+        lv_obj_add_event_cb(upTile, onMotorUpReleased, LV_EVENT_PRESS_LOST, ctx);
+
+        lv_obj_t* downTile = makeImageTile(buttonRow, *downAsset, tr("Down"), MOTOR_ART_WIDTH, MOTOR_ART_HEIGHT,
+                                           nullptr, ctx);
+        lv_obj_add_event_cb(downTile, onMotorDownPressed, LV_EVENT_PRESSED, ctx);
+        lv_obj_add_event_cb(downTile, onMotorDownReleased, LV_EVENT_RELEASED, ctx);
+        lv_obj_add_event_cb(downTile, onMotorDownReleased, LV_EVENT_PRESS_LOST, ctx);
+
+        lv_obj_t* emergencyTile = makeImageTile(buttonRow, *emergencyAsset, tr("Emergency"),
+                                                MOTOR_ART_WIDTH, MOTOR_ART_HEIGHT, nullptr, ctx);
+        lv_obj_add_event_cb(emergencyTile, onMotorEmergency, LV_EVENT_PRESSED, ctx);
+    } else {
+        lv_obj_t* buttonRow = makeRow(ctx->settingsMotorPanel);
+        lv_obj_set_style_pad_column(buttonRow, TILE_GAP, 0);
+        lv_obj_set_flex_align(buttonRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        lv_obj_t* upButton = makeButton(buttonRow, tr("Up"), nullptr, ctx, LV_PCT(30));
+        lv_obj_add_event_cb(upButton, onMotorUpPressed, LV_EVENT_PRESSED, ctx);
+        lv_obj_add_event_cb(upButton, onMotorUpReleased, LV_EVENT_RELEASED, ctx);
+        lv_obj_add_event_cb(upButton, onMotorUpReleased, LV_EVENT_PRESS_LOST, ctx);
+        lv_obj_t* downButton = makeButton(buttonRow, tr("Down"), nullptr, ctx, LV_PCT(30));
+        lv_obj_add_event_cb(downButton, onMotorDownPressed, LV_EVENT_PRESSED, ctx);
+        lv_obj_add_event_cb(downButton, onMotorDownReleased, LV_EVENT_RELEASED, ctx);
+        lv_obj_add_event_cb(downButton, onMotorDownReleased, LV_EVENT_PRESS_LOST, ctx);
+        lv_obj_t* emergencyButton = makeButton(buttonRow, tr("Emergency"), nullptr, ctx, LV_PCT(30));
+        lv_obj_add_event_cb(emergencyButton, onMotorEmergency, LV_EVENT_PRESSED, ctx);
+    }
+
+    ctx->motorStatusLabel = lv_label_create(ctx->settingsMotorPanel);
+    updateMotorStatusLabel(ctx);
+
+    lv_obj_t* frequencyLabel = lv_label_create(ctx->settingsMotorPanel);
+    lv_label_set_text(frequencyLabel, tr("Frequency"));
+    lv_obj_t* frequencyRow = makeRow(ctx->settingsMotorPanel);
+    lv_obj_set_width(frequencyRow, LV_PCT(80));
+    lv_obj_set_style_pad_column(frequencyRow, 6, 0);
+    ctx->motorFrequencyInput = lv_textarea_create(frequencyRow);
+    lv_textarea_set_one_line(ctx->motorFrequencyInput, true);
+    lv_textarea_set_accepted_chars(ctx->motorFrequencyInput, "0123456789");
+    lv_textarea_set_max_length(ctx->motorFrequencyInput, 10);
+    lv_obj_set_flex_grow(ctx->motorFrequencyInput, 1);
+    char numberBuffer[24];
+    snprintf(numberBuffer, sizeof(numberBuffer), "%u", static_cast<unsigned>(ctx->motor.frequencyHz()));
+    lv_textarea_set_text(ctx->motorFrequencyInput, numberBuffer);
+    lv_obj_add_event_cb(ctx->motorFrequencyInput, onMotorFrequencyChanged, LV_EVENT_VALUE_CHANGED, ctx);
+    lv_obj_add_event_cb(ctx->motorFrequencyInput, onNumericFieldFocused, LV_EVENT_FOCUSED, nullptr);
+    lv_obj_t* frequencyUnit = lv_label_create(frequencyRow);
+    lv_label_set_text(frequencyUnit, "Hz");
+
+    lv_obj_t* pulsesLabel = lv_label_create(ctx->settingsMotorPanel);
+    lv_label_set_text(pulsesLabel, tr("Pulses per revolution"));
+    lv_obj_t* pulsesRow = makeRow(ctx->settingsMotorPanel);
+    lv_obj_set_width(pulsesRow, LV_PCT(80));
+    lv_obj_set_style_pad_column(pulsesRow, 6, 0);
+    ctx->motorPulsesInput = lv_textarea_create(pulsesRow);
+    lv_textarea_set_one_line(ctx->motorPulsesInput, true);
+    lv_textarea_set_accepted_chars(ctx->motorPulsesInput, "0123456789");
+    lv_textarea_set_max_length(ctx->motorPulsesInput, 10);
+    lv_obj_set_flex_grow(ctx->motorPulsesInput, 1);
+    snprintf(numberBuffer, sizeof(numberBuffer), "%u", static_cast<unsigned>(ctx->motor.pulsesPerRev()));
+    lv_textarea_set_text(ctx->motorPulsesInput, numberBuffer);
+    lv_obj_add_event_cb(ctx->motorPulsesInput, onMotorPulsesChanged, LV_EVENT_VALUE_CHANGED, ctx);
+    lv_obj_add_event_cb(ctx->motorPulsesInput, onNumericFieldFocused, LV_EVENT_FOCUSED, nullptr);
+    lv_obj_t* pulsesUnit = lv_label_create(pulsesRow);
+    lv_label_set_text(pulsesUnit, "pulse/rev");
+
+    ctx->motorRpmLabel = lv_label_create(ctx->settingsMotorPanel);
+    updateMotorRpmLabel(ctx);
+
+    lv_obj_t* rangeLabel = lv_label_create(ctx->settingsMotorPanel);
+    lv_label_set_text(rangeLabel, tr("Pulse range: 1 Hz to 200 kHz, 50% duty"));
+    lv_obj_set_width(rangeLabel, LV_PCT(80));
+    lv_label_set_long_mode(rangeLabel, LV_LABEL_LONG_WRAP);
+    lv_obj_set_style_text_align(rangeLabel, LV_TEXT_ALIGN_CENTER, 0);
+
+    lv_obj_t* movesLabel = lv_label_create(ctx->settingsMotorPanel);
+    lv_label_set_text(movesLabel, tr("Revolutions"));
+    lv_obj_t* movesRow = makeRow(ctx->settingsMotorPanel);
+    lv_obj_set_width(movesRow, LV_PCT(80));
+    lv_obj_set_style_pad_column(movesRow, 6, 0);
+    ctx->motorRevolutionsInput = lv_textarea_create(movesRow);
+    lv_textarea_set_one_line(ctx->motorRevolutionsInput, true);
+    lv_textarea_set_accepted_chars(ctx->motorRevolutionsInput, "0123456789.");
+    lv_textarea_set_max_length(ctx->motorRevolutionsInput, 12);
+    lv_obj_set_flex_grow(ctx->motorRevolutionsInput, 1);
+    lv_textarea_set_text(ctx->motorRevolutionsInput, "100");
+    lv_obj_add_event_cb(ctx->motorRevolutionsInput, onNumericFieldFocused, LV_EVENT_FOCUSED, nullptr);
+    ctx->motorDirectionDropdown = lv_dropdown_create(movesRow);
+    std::string directionOptions = std::string(tr("Up")) + "\n" + tr("Down");
+    lv_dropdown_set_options(ctx->motorDirectionDropdown, directionOptions.c_str());
+    lv_dropdown_set_selected(ctx->motorDirectionDropdown, 0);
+    lv_obj_set_width(ctx->motorDirectionDropdown, 120);
+
+    makeButton(ctx->settingsMotorPanel, tr("Move"), onMotorMove, ctx, LV_PCT(60));
+
+    lv_obj_t* measuredLabel = lv_label_create(ctx->settingsMotorPanel);
+    lv_label_set_text(measuredLabel, tr("Measured displacement"));
+    lv_obj_t* measuredRow = makeRow(ctx->settingsMotorPanel);
+    lv_obj_set_width(measuredRow, LV_PCT(80));
+    lv_obj_set_style_pad_column(measuredRow, 6, 0);
+    ctx->motorMeasuredInput = lv_textarea_create(measuredRow);
+    lv_textarea_set_one_line(ctx->motorMeasuredInput, true);
+    lv_textarea_set_accepted_chars(ctx->motorMeasuredInput, "0123456789.");
+    lv_textarea_set_max_length(ctx->motorMeasuredInput, 12);
+    lv_obj_set_flex_grow(ctx->motorMeasuredInput, 1);
+    lv_obj_add_event_cb(ctx->motorMeasuredInput, onNumericFieldFocused, LV_EVENT_FOCUSED, nullptr);
+    lv_obj_t* measuredUnit = lv_label_create(measuredRow);
+    lv_label_set_text(measuredUnit, "mm");
+
+    makeButton(ctx->settingsMotorPanel, tr("Calibrate"), onMotorCalibrate, ctx, LV_PCT(60));
+
+    ctx->motorCalibrationLabel = lv_label_create(ctx->settingsMotorPanel);
+    updateMotorCalibrationLabel(ctx);
+    ctx->motorMessageLabel = lv_label_create(ctx->settingsMotorPanel);
+    lv_label_set_text(ctx->motorMessageLabel, "");
+
+    if (ctx->settingsTab != SettingsTab::Email && ctx->settingsTab != SettingsTab::LoadCell &&
+        ctx->settingsTab != SettingsTab::Motor) {
         ctx->settingsTab = SettingsTab::Email;
     }
     lvgl_tabs_set_selected(ctx->settingsTabs, static_cast<uint32_t>(ctx->settingsTab));
@@ -1575,6 +1905,16 @@ void buildView(Context* ctx) {
     ctx->settingsTabs = nullptr;
     ctx->settingsEmailPanel = nullptr;
     ctx->settingsCellPanel = nullptr;
+    ctx->settingsMotorPanel = nullptr;
+    ctx->motorStatusLabel = nullptr;
+    ctx->motorFrequencyInput = nullptr;
+    ctx->motorPulsesInput = nullptr;
+    ctx->motorRpmLabel = nullptr;
+    ctx->motorRevolutionsInput = nullptr;
+    ctx->motorDirectionDropdown = nullptr;
+    ctx->motorMeasuredInput = nullptr;
+    ctx->motorCalibrationLabel = nullptr;
+    ctx->motorMessageLabel = nullptr;
     ctx->cellDropdown = nullptr;
     ctx->cellCapacityInput = nullptr;
     ctx->cellSensitivityInput = nullptr;
@@ -1659,6 +1999,7 @@ void uiCreateWidgets(lv_obj_t* parent, void* userData) {
 
 void uiDestroyWidgets(void* userData) {
     auto* ctx = static_cast<Context*>(userData);
+    ctx->motor.stop();
     if (ctx->running) {
         ctx->running = false;
         ctx->csv.stop();
@@ -1690,6 +2031,16 @@ void uiDestroyWidgets(void* userData) {
     ctx->settingsTabs = nullptr;
     ctx->settingsEmailPanel = nullptr;
     ctx->settingsCellPanel = nullptr;
+    ctx->settingsMotorPanel = nullptr;
+    ctx->motorStatusLabel = nullptr;
+    ctx->motorFrequencyInput = nullptr;
+    ctx->motorPulsesInput = nullptr;
+    ctx->motorRpmLabel = nullptr;
+    ctx->motorRevolutionsInput = nullptr;
+    ctx->motorDirectionDropdown = nullptr;
+    ctx->motorMeasuredInput = nullptr;
+    ctx->motorCalibrationLabel = nullptr;
+    ctx->motorMessageLabel = nullptr;
     ctx->cellDropdown = nullptr;
     ctx->cellCapacityInput = nullptr;
     ctx->cellSensitivityInput = nullptr;

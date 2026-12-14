@@ -65,6 +65,7 @@ int main(int argc, char* argv[]) {
     ctx.essaySelectionButtons = loadImageButtons("btns_essays", layout::essaySelectionRasterWidth(screenWidth),
                                                  layout::ESSAY_SELECTION_ART_HEIGHT, isActiveEssay);
     ctx.modeButtons = loadImageButtons("btns_mode", layout::MODE_ART_WIDTH, layout::MODE_ART_HEIGHT);
+    ctx.motorButtons = loadImageButtons("btns_motor", layout::MOTOR_ART_WIDTH, layout::MOTOR_ART_HEIGHT);
 
     // Load the registered load cells on the app task, then make the selected one the conversion
     // profile before probing the ADS1261.
@@ -78,6 +79,7 @@ int main(int argc, char* argv[]) {
     // the flat cable/SPI link is alive as soon as the app opens. If it fails, the sensor
     // falls back to the simulated curve.
     ctx.sensor.begin(SensorAds1261::RATES[ctx.rateIndex], RUN_DURATION_SEC);
+    ctx.motor.begin();
     ctx.emailSecretConfigured = EmailSender::hasSecret();
 
     struct TaskEventGroup eventGroup {};
@@ -101,6 +103,7 @@ int main(int argc, char* argv[]) {
     }
 
     window_manager_remove(ctx.window);
+    ctx.motor.end();
     ctx.emailSender.stop();
     ctx.sensor.end();
     check(app_event_unsubscribe(&subscription) == ERROR_NONE);
@@ -110,6 +113,7 @@ int main(int argc, char* argv[]) {
     freeImageButtons(ctx.essayButtons);
     freeImageButtons(ctx.essaySelectionButtons);
     freeImageButtons(ctx.modeButtons);
+    freeImageButtons(ctx.motorButtons);
 
     return 0;
 }

@@ -1,6 +1,6 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.11.0):
+App da célula de carga do FlowLAB OS. Estado atual (0.12.0):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total; também pede o e-mail do aluno no início. O CSV continua nomeado `professor_<data>`.
@@ -29,6 +29,15 @@ App da célula de carga do FlowLAB OS. Estado atual (0.11.0):
   critério de parada, corpo de prova e medidas), mas mantém somente as colunas de tempo, força e
   deslocamento, sem o bloco de geometria e sem os resultados das equações.
 - **Gráfico** Deformação (mm) no eixo X e Força (N) no eixo Y, com escalas numéricas e legendas nos dois eixos, desenhado com a lib `gfx` (fora do LVGL), atualizado a **24 FPS**, com no máximo **60 pontos/s** (2,5 pontos por frame), ocupando ~45% da altura do conteúdo.
+- **Driver Motor**: aba própria na engrenagem, com botões SVG **Subir**, **Descer** (pressão
+  contínua) e **Emergência**. O motor usa GPIO02 como ENABLE do driver (relé de 24 V; ao desabilitar,
+  o driver aciona o freio), GPIO03 como direção (opto) e GPIO04 como clock de pulso pelo LEDC em
+  **50% de duty**. A frequência do pulso é ajustável de **1 Hz a 200 kHz** (limite da entrada
+  single-ended do T3D; a diferencial suporta 500 kHz). A tela mostra
+  `RPM = frequência × 60 / pulsos por volta` e permite calibrar o deslocamento: após girar X voltas,
+  informa-se o deslocamento medido em mm e o app salva `mm/volta` em `motor.properties`.
+  As polaridades assumidas no código são ENABLE ativo em alto e DIR alto = Subir; se o relé ou o
+  opto estiverem invertidos na ligação, ajuste as constantes em `MotorControl.cpp`.
 - **Leitura real do ADS1261** por SPI bit-bang nos GPIOs 28–33, a ~100 kHz; se o ID não responder,
   o app registra o motivo e volta para a curva simulada.
 - **Combobox** com as taxas **válidas** do ADS1261 (2,5–1200 S/s) e **gravação CSV** (`;`) iniciada pelo botão "Iniciar ensaio...".
@@ -114,7 +123,7 @@ Handoff detalhado (configuração, diagnóstico e plano da próxima etapa):
 
 ```
 Modo (btns_mode)  →  E-mail (aluno e professor)  →  Ensaio (btns_essays)  →  Ensaio em execução
-     ↳ engrenagem: abas [E-mail] e [Célula de Carga]
+     ↳ engrenagem: abas [E-mail], [Célula de Carga] e [Driver Motor]
 ```
 
 A engrenagem abre a tela de configurações em abas: **E-mail** (SHARED_SECRET do relay) e **Célula de
@@ -166,7 +175,8 @@ CelulaCarga/
 ├── icon_mono.svg           # ícone monocromático
 ├── assets/
 │   ├── btns_essays/        # uma imagem por ensaio (o nome do arquivo é o rótulo)
-│   └── btns_mode/          # as imagens de modo aluno/professor
+│   ├── btns_mode/          # as imagens de modo aluno/professor
+│   └── btns_motor/         # Subir, Descer e Emergência para a aba Driver Motor
 ├── translations/           # 8 idiomas: de-DE, es-ES, fr-FR, ja-JP, ko-KR, pt-BR, zh-CN, zh-TW
 └── main/
     ├── CMakeLists.txt      # fontes + Gfx + AppLocalisation; REQUIRES lvgl/localisation/graphics/esp_driver_ppa
@@ -179,6 +189,7 @@ CelulaCarga/
         ├── Assays.h/.cpp   # perfil de cada ensaio: escalas, sentido e formato da curva
         ├── AssayConfigStore.h/.cpp  # configuração persistente e independente por ensaio
         ├── LoadCellStore.h/.cpp  # células cadastradas (Preferences) e N por count
+        ├── MotorControl.h/.cpp  # GPIOs 02/03/04, PWM do motor, RPM e calibração mm/volta
         ├── SpecimenMath.h/.cpp  # área/inércia e equações de tração e flexão por forma
         ├── TeacherReport.h/.cpp  # cabeçalho e colunas calculadas do CSV do professor
         ├── SensorAds1261.h/.cpp  # driver ADS1261 bit-bang + fallback simulado
@@ -263,6 +274,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.9.1 (botões de escolha de ensaio menores: 75% do tamanho original) | 0.9.1 | 45 |
 | 0.10.0 (equações de tração/flexão e cabeçalho ampliado no CSV do modo professor) | 0.10.0 | 46 |
 | 0.11.0 (cabeçalho no CSV do aluno, botões de escolha de ensaio em 1,5x) | 0.11.0 | 47 |
+| 0.12.0 (aba Driver Motor: ENABLE/direção/clock, PWM, RPM, calibração e emergência) | 0.12.0 | 48 |
 
 ## Publicação no FlowApp Hub
 

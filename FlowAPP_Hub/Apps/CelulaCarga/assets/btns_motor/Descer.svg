@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="downGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="80" height="80" rx="20" fill="#0E2A47"/>
+  <rect x="12" y="12" width="72" height="72" rx="17" fill="url(#downGrad)" stroke="#BFDBFE" stroke-width="2"/>
+  <path d="M48 74 L20 44 H36 V22 H60 V44 H76 Z" fill="#FFFFFF"/>
+  <rect x="30" y="11" width="36" height="5" rx="2.5" fill="#BFDBFE"/>
+</svg>

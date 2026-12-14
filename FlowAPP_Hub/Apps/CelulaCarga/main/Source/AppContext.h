@@ -4,6 +4,7 @@
 #include "Assets.h"
 #include "Config.h"
 #include "LoadCellStore.h"
+#include "MotorControl.h"
 #include "SpecimenMath.h"
 #include "SensorAds1261.h"
 #include "EmailSender.h"
@@ -55,6 +56,7 @@ struct Context {
     /** Scaled copies shown only on the assay-selection screen. */
     std::vector<ImageButton> essaySelectionButtons;
     std::vector<ImageButton> modeButtons;
+    std::vector<ImageButton> motorButtons;
     /** Toolbar title of the test screen: the label of the essay button that was pressed. */
     std::string selectedEssay;
     /** The artwork of the selected essay (shown again on the configuration screen). */
@@ -79,6 +81,7 @@ struct Context {
     SpecimenGeometry runGeometry;
 
     // ── Subsystems ────────────────────────────────────────────────────────────
+    MotorController motor;
     SensorAds1261 sensor;
     EmailSender emailSender;
     Plot plot;
@@ -117,6 +120,16 @@ struct Context {
     lv_obj_t* settingsTabs = nullptr;
     lv_obj_t* settingsEmailPanel = nullptr;
     lv_obj_t* settingsCellPanel = nullptr;
+    lv_obj_t* settingsMotorPanel = nullptr;
+    lv_obj_t* motorStatusLabel = nullptr;
+    lv_obj_t* motorFrequencyInput = nullptr;
+    lv_obj_t* motorPulsesInput = nullptr;
+    lv_obj_t* motorRpmLabel = nullptr;
+    lv_obj_t* motorRevolutionsInput = nullptr;
+    lv_obj_t* motorDirectionDropdown = nullptr;
+    lv_obj_t* motorMeasuredInput = nullptr;
+    lv_obj_t* motorCalibrationLabel = nullptr;
+    lv_obj_t* motorMessageLabel = nullptr;
     lv_obj_t* cellDropdown = nullptr;
     lv_obj_t* cellCapacityInput = nullptr;
     lv_obj_t* cellSensitivityInput = nullptr;

@@ -28,6 +28,10 @@ constexpr lv_coord_t ESSAY_SELECTION_ART_HEIGHT = ESSAY_ART_HEIGHT * 3 / 2;
 constexpr lv_coord_t MODE_ART_WIDTH = 281;
 constexpr lv_coord_t MODE_ART_HEIGHT = 375;
 
+/** Box of the Up / Down / Emergency image buttons on the motor tab. */
+constexpr lv_coord_t MOTOR_ART_WIDTH = 96;
+constexpr lv_coord_t MOTOR_ART_HEIGHT = 96;
+
 /** Cell size of the essay grid: the artwork fills the cell width. */
 struct GridMetrics {
     int columns = 6;

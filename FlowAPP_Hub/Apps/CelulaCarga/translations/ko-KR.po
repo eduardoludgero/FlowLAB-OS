@@ -95,6 +95,48 @@ msgstr "한도에 도달했습니다"
 msgid "Gauge length"
 msgstr "초기 길이"
 
+msgid "Driver Motor"
+msgstr "모터 드라이버"
+
+msgid "Frequency"
+msgstr "주파수"
+
+msgid "Pulses per revolution"
+msgstr "회전당 펄스 수"
+
+msgid "Revolutions"
+msgstr "회전수"
+
+msgid "Up"
+msgstr "올리기"
+
+msgid "Down"
+msgstr "내리기"
+
+msgid "Emergency"
+msgstr "비상 정지"
+
+msgid "Measured displacement"
+msgstr "측정 변위"
+
+msgid "Calibrate"
+msgstr "보정"
+
+msgid "Calibration"
+msgstr "보정"
+
+msgid "Move"
+msgstr "이동"
+
+msgid "Moving"
+msgstr "이동 중"
+
+msgid "Motor unavailable"
+msgstr "모터 사용 불가"
+
+msgid "Pulse range: 1 Hz to 200 kHz, 50% duty"
+msgstr "펄스 범위: 1 Hz~200 kHz, 듀티 50%"
+
 msgid "Acquisition rate"
 msgstr "획득 속도"
 

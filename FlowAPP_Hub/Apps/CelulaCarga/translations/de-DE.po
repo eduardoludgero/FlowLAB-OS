@@ -95,6 +95,48 @@ msgstr "Grenze erreicht"
 msgid "Gauge length"
 msgstr "Messlänge"
 
+msgid "Driver Motor"
+msgstr "Motorantrieb"
+
+msgid "Frequency"
+msgstr "Frequenz"
+
+msgid "Pulses per revolution"
+msgstr "Impulse pro Umdrehung"
+
+msgid "Revolutions"
+msgstr "Umdrehungen"
+
+msgid "Up"
+msgstr "Auf"
+
+msgid "Down"
+msgstr "Ab"
+
+msgid "Emergency"
+msgstr "Not-Aus"
+
+msgid "Measured displacement"
+msgstr "Gemessener Weg"
+
+msgid "Calibrate"
+msgstr "Kalibrieren"
+
+msgid "Calibration"
+msgstr "Kalibrierung"
+
+msgid "Move"
+msgstr "Fahren"
+
+msgid "Moving"
+msgstr "Bewegt"
+
+msgid "Motor unavailable"
+msgstr "Motor nicht verfügbar"
+
+msgid "Pulse range: 1 Hz to 200 kHz, 50% duty"
+msgstr "Impulsbereich: 1 Hz bis 200 kHz, 50 % Tastgrad"
+
 msgid "Acquisition rate"
 msgstr "Abtastrate"
 

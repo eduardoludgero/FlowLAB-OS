@@ -95,6 +95,48 @@ msgstr "已达到上限"
 msgid "Gauge length"
 msgstr "初始长度"
 
+msgid "Driver Motor"
+msgstr "电机驱动器"
+
+msgid "Frequency"
+msgstr "频率"
+
+msgid "Pulses per revolution"
+msgstr "每转脉冲数"
+
+msgid "Revolutions"
+msgstr "转数"
+
+msgid "Up"
+msgstr "上升"
+
+msgid "Down"
+msgstr "下降"
+
+msgid "Emergency"
+msgstr "急停"
+
+msgid "Measured displacement"
+msgstr "测得位移"
+
+msgid "Calibrate"
+msgstr "校准"
+
+msgid "Calibration"
+msgstr "校准"
+
+msgid "Move"
+msgstr "移动"
+
+msgid "Moving"
+msgstr "移动中"
+
+msgid "Motor unavailable"
+msgstr "电机不可用"
+
+msgid "Pulse range: 1 Hz to 200 kHz, 50% duty"
+msgstr "脉冲范围：1 Hz 至 200 kHz，占空比 50%"
+
 msgid "Acquisition rate"
 msgstr "采集速率"
 
