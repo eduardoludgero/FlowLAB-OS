@@ -558,7 +558,7 @@ void onEssayButton(lv_event_t* event) {
     openTest(ctx, assay);
 }
 
-/** Fallback for a folder without artwork: open the two tests the app acquires data for. */
+/** Fallback for a folder without artwork: open the two active tests. */
 void onAssayTraction(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
     ctx->selectedEssay.clear();
@@ -566,11 +566,11 @@ void onAssayTraction(lv_event_t* event) {
     openTest(ctx, AssayType::Traction);
 }
 
-void onAssayCompression(lv_event_t* event) {
+void onAssayFlexion(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
     ctx->selectedEssay.clear();
     ctx->selectedEssayAsset = nullptr;
-    openTest(ctx, AssayType::Compression);
+    openTest(ctx, AssayType::Flexure);
 }
 
 void onStartStop(lv_event_t* event) {
@@ -805,9 +805,9 @@ void buildAssaySelection(Context* ctx) {
     lv_label_set_text(subtitle, tr("Choose the test"));
 
     if (ctx->essayButtons.empty()) {
-        // No artwork: the two tests the app acquires data for are still reachable.
+        // No artwork: the two active tests are still reachable.
         makeButton(ctx->content, tr("Traction test"), onAssayTraction, ctx, LV_PCT(85));
-        makeButton(ctx->content, tr("Compression test"), onAssayCompression, ctx, LV_PCT(85));
+        makeButton(ctx->content, tr("Flexion test"), onAssayFlexion, ctx, LV_PCT(85));
         return;
     }
 

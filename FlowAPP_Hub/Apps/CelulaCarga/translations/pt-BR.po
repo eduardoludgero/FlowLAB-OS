@@ -50,6 +50,9 @@ msgstr "Ensaio de Tração"
 msgid "Compression test"
 msgstr "Ensaio de Compressão"
 
+msgid "Flexion test"
+msgstr "Ensaio de Flexão"
+
 msgid "Acquisition rate"
 msgstr "Taxa de aquisição"
 

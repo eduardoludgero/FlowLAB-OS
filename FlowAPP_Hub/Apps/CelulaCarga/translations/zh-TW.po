@@ -50,6 +50,9 @@ msgstr "拉伸試驗"
 msgid "Compression test"
 msgstr "壓縮試驗"
 
+msgid "Flexion test"
+msgstr "彎曲試驗"
+
 msgid "Acquisition rate"
 msgstr "採集速率"
 

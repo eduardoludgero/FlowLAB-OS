@@ -28,6 +28,13 @@ struct ImageButton {
 };
 
 /**
+ * Optional filter for loadImageButtons(): only files whose name is accepted become buttons. The
+ * rest stay in the folder (their artwork isn't even read), so a test can be hidden without losing
+ * its image.
+ */
+using AssetFileFilter = bool (*)(const std::string& fileName);
+
+/**
  * Lists the .svg files of an app asset folder, rasterizes each one so it fits maxWidth x maxHeight
  * and derives its label from the file name. Files are sorted by name, so the grid order is stable.
  *
@@ -36,7 +43,8 @@ struct ImageButton {
  *
  * A file that can't be parsed is kept as a label-only button (image.data == nullptr).
  */
-std::vector<ImageButton> loadImageButtons(const char* assetFolder, int maxWidth, int maxHeight);
+std::vector<ImageButton> loadImageButtons(const char* assetFolder, int maxWidth, int maxHeight,
+                                          AssetFileFilter accept = nullptr);
 
 /** Releases the pixels of every button and empties the list. */
 void freeImageButtons(std::vector<ImageButton>& buttons);

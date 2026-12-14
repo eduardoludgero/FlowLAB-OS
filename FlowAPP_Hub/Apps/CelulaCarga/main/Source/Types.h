@@ -46,7 +46,7 @@ enum class AssayType : uint8_t {
 enum class View : uint8_t {
     ModeSelection,   // choose student / teacher
     Email,           // student email input (student mode only)
-    AssaySelection,  // choose traction / compression
+    AssaySelection,  // choose traction / flexion
     Test,            // the assay screen (chart + start button)
     TestConfig,      // the configuration of the current assay (gear button)
     Settings,        // app settings (email relay secret)

@@ -50,6 +50,9 @@ msgstr "Essai de traction"
 msgid "Compression test"
 msgstr "Essai de compression"
 
+msgid "Flexion test"
+msgstr "Essai de flexion"
+
 msgid "Acquisition rate"
 msgstr "Taux d'acquisition"
 

@@ -276,7 +276,8 @@ std::string labelFromFileName(const std::string& fileName) {
     return label;
 }
 
-std::vector<ImageButton> loadImageButtons(const char* assetFolder, int maxWidth, int maxHeight) {
+std::vector<ImageButton> loadImageButtons(const char* assetFolder, int maxWidth, int maxHeight,
+                                          AssetFileFilter accept) {
     std::vector<ImageButton> buttons;
 
     char directory[256];
@@ -327,8 +328,11 @@ std::vector<ImageButton> loadImageButtons(const char* assetFolder, int maxWidth,
     }
 
     for (const FilePair& file : files) {
+        const std::string fileName = file.svg.empty() ? file.png : file.svg;
+        if (accept != nullptr && !accept(fileName)) continue;
+
         ImageButton button;
-        button.fileName = file.svg.empty() ? file.png : file.svg;
+        button.fileName = fileName;
         button.label = labelFromFileName(button.fileName);
 
         if (!file.png.empty() && loadPng(button, std::string(directory) + "/" + file.png)) {

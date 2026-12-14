@@ -50,6 +50,9 @@ msgstr "Zugversuch"
 msgid "Compression test"
 msgstr "Druckversuch"
 
+msgid "Flexion test"
+msgstr "Biegeversuch"
+
 msgid "Acquisition rate"
 msgstr "Abtastrate"
 

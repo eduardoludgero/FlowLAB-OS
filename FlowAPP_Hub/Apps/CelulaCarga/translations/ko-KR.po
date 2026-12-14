@@ -50,6 +50,9 @@ msgstr "인장 시험"
 msgid "Compression test"
 msgstr "압축 시험"
 
+msgid "Flexion test"
+msgstr "굽힘 시험"
+
 msgid "Acquisition rate"
 msgstr "획득 속도"
 

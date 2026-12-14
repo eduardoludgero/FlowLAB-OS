@@ -4,11 +4,11 @@ App da célula de carga do FlowLAB OS. Estado atual (0.6.1):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total; também pede o e-mail do aluno no início. O CSV continua nomeado `professor_<data>`.
-- **Botões com imagem**: cada `.svg` de `assets/btns_essays` vira um botão, com o rótulo tirado do
-  próprio nome do arquivo. A grade se ajusta à quantidade de imagens (4 colunas no retrato, 7 na paisagem).
-- **Curva própria por ensaio**: cada um dos 12 ensaios tem escala de força/deformação e formato de
-  curva próprios (ver `main/Source/Assays.cpp`) — tração com patamar e estricção, compressão endurecendo,
-  flexão/dobramento com queda após o pico, atrito em stick-slip, esmagamento serrilhado, fadiga cíclica…
+- **Botões com imagem**: só os ensaios **Tração** e **Flexão** estão ativos no app. Os demais `.svg`
+  de `assets/btns_essays` continuam na pasta, mas não viram botões; o rótulo de cada botão ativo vem
+  do próprio nome do arquivo. A grade se ajusta à quantidade de imagens (4 colunas no retrato, 7 na paisagem).
+- **Curva própria por ensaio**: os perfis de curva de todos os 12 ensaios continuam em
+  `main/Source/Assays.cpp`, mas apenas Tração e Flexão ficam disponíveis na interface.
 - **Ensaio de 5 s**: a aquisição simulada termina sozinha em `RUN_DURATION_SEC` (5 s), fechando o CSV.
 - **Gráfico** Deformação (mm) no eixo X e Força (N) no eixo Y, com escalas numéricas e legendas nos dois eixos, desenhado com a lib `gfx` (fora do LVGL), atualizado a **24 FPS**, com no máximo **60 pontos/s** (2,5 pontos por frame), ocupando ~45% da altura do conteúdo.
 - **Leitura real do ADS1261** por SPI bit-bang nos GPIOs 28–33, a ~100 kHz; se o ID não responder,
@@ -96,22 +96,23 @@ Modo (btns_mode)  →  E-mail (aluno e professor)  →  Ensaio (btns_essays)  �
      ↳ engrenagem: configuração do SHARED_SECRET
 ```
 
-O ensaio escolhido define o título da barra e a curva desenhada na tela de execução: todos os 12
-ensaios têm aquisição simulada e gráfico; só um arquivo não reconhecido cai no aviso de
-"ainda não disponível".
+O ensaio escolhido define o título da barra e a curva desenhada na tela de execução. A interface
+mostra apenas Tração e Flexão; os demais arquivos de arte ficam guardados, mas não aparecem como
+botões.
 
 ## Imagens dos botões
 
 ```
 assets/
-├── btns_essays/   1 imagem = 1 botão de ensaio   (17 arquivos hoje)
+├── btns_essays/   imagens de ensaio; só Tração e Flexão viram botões   (12 arquivos hoje)
 └── btns_mode/     1 imagem = 1 botão de modo     (aluno e professor)
 ```
 
 Regras (implementadas em `main/Source/Assets.cpp`):
 
-1. O app lista a pasta em tempo de execução, então **basta soltar um `.svg` novo** para ele aparecer
-   como botão — a grade recalcula as linhas sozinha.
+1. O app lista a pasta em tempo de execução, mas só cria botões para os ensaios ativos (hoje
+   **Tração** e **Flexão**, filtrados em `main/Source/main.cpp`). Soltar um `.svg` novo na pasta não
+   basta para ele aparecer: é preciso incluí-lo nesse filtro.
 2. O **rótulo é o nome do arquivo**: `Ensaio-de-Tracao.svg` → `Tração`, `Ensaio-de-Tenacidade-a-Fratura.svg`
    → `Tenacidade a Fratura`. O prefixo `Ensaio de ` / `Modo ` é removido, `-` e `_` viram espaço e as
    palavras sem acento da tabela `WORDS` (em `Assets.cpp`) são acentuadas. Nomes fora da tabela
@@ -226,6 +227,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.5.3 (leitura não bloqueante após a primeira amostra) | 0.5.3 | 38 |
 | 0.6.0 (e-mail obrigatório nos dois modos, envio automático do CSV e tela do SHARED_SECRET) | 0.6.0 | 39 |
 | 0.6.1 (redirect 302 do Apps Script tratado como envio concluído, timeout maior) | 0.6.1 | 40 |
+| 0.6.2 (somente Tração e Flexão ativos; demais imagens mantidas sem botão) | 0.6.2 | 41 |
 
 ## Publicação no FlowApp Hub
 

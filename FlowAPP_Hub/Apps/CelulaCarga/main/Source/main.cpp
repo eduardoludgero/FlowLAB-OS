@@ -8,6 +8,7 @@
 
 #include "AppContext.h"
 #include "Assets.h"
+#include "Assays.h"
 #include "Layout.h"
 #include "Ui.h"
 
@@ -50,8 +51,14 @@ int main(int argc, char* argv[]) {
         if (width > 0) screenWidth = width;
         lvgl_unlock();
     }
+    // Only Traction and Flexure are active. The other artworks stay in assets/btns_essays but do
+    // not become buttons (and are never even read/rasterized).
+    const auto isActiveEssay = [](const std::string& fileName) {
+        const AssayType assay = assayTypeForName(fileName);
+        return assay == AssayType::Traction || assay == AssayType::Flexure;
+    };
     ctx.essayButtons = loadImageButtons("btns_essays", layout::essayRasterWidth(screenWidth),
-                                        layout::ESSAY_ART_HEIGHT);
+                                        layout::ESSAY_ART_HEIGHT, isActiveEssay);
     ctx.modeButtons = loadImageButtons("btns_mode", layout::MODE_ART_WIDTH, layout::MODE_ART_HEIGHT);
 
     // Probe the ADS1261 once on the app task (not on the LVGL task) so the log shows whether
