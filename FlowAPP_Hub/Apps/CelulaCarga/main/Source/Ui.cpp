@@ -461,13 +461,9 @@ void startRun(Context* ctx) {
     const bool teacher = (ctx->mode == AccessMode::Teacher);
     ctx->runGeometry = specimenGeometryFor(ctx->assay, schema, ctx->configValues);
     const std::string subject = teacher ? "professor" : ctx->email;
-    if (teacher) {
-        const std::string header = buildTeacherCsvHeader(ctx->assay, schema, ctx->configValues, activeCell,
-                                                         ctx->runGeometry);
-        ctx->csv.start(ctx->dataDirectory, subject, header);
-    } else {
-        ctx->csv.start(ctx->dataDirectory, subject);
-    }
+    const std::string header = buildCsvHeader(ctx->assay, schema, ctx->configValues, activeCell,
+                                              ctx->runGeometry, ctx->mode);
+    ctx->csv.start(ctx->dataDirectory, subject, header);
     LOG_I(TAG, "start: assay %d, rate %u S/s, subject '%s', dir '%s', teacher report %d",
           static_cast<int>(ctx->assay), static_cast<unsigned>(SensorAds1261::RATES[ctx->rateIndex]),
           subject.c_str(), ctx->dataDirectory, teacher ? 1 : 0);
@@ -1242,8 +1238,8 @@ void buildAssaySelection(Context* ctx) {
     lv_coord_t available = lv_obj_get_content_width(ctx->content);
     if (available <= 0) available = lv_display_get_horizontal_resolution(nullptr) - 2 * SCREEN_MARGIN;
     const auto metrics = layout::essayGridForWidth(available);
-    // Smaller buttons only on this screen: both the artwork and the clickable tile shrink.
-    const lv_coord_t artWidth = (metrics.cellWidth - 2 * TILE_PAD) * 3 / 4;
+    // 1.5x the original artwork only on this screen: both image and clickable tile grow.
+    const lv_coord_t artWidth = (metrics.cellWidth - 2 * TILE_PAD) * 3 / 2;
     const lv_coord_t artHeight = ESSAY_SELECTION_ART_HEIGHT;
 
     lv_obj_t* grid = lv_obj_create(ctx->content);

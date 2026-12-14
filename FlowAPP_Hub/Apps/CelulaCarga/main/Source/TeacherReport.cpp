@@ -50,14 +50,15 @@ const char* stopMethodLabel(StopMethod method) {
 
 } // namespace
 
-std::string buildTeacherCsvHeader(AssayType assay, const ConfigSchema& schema, const ConfigValue* values,
-                                  const LoadCellProfile& cell, const SpecimenGeometry& geometry) {
+std::string buildCsvHeader(AssayType assay, const ConfigSchema& schema, const ConfigValue* values,
+                           const LoadCellProfile& cell, const SpecimenGeometry& geometry, AccessMode mode) {
     std::string header;
     char line[256];
+    const bool teacher = (mode == AccessMode::Teacher);
 
     snprintf(line, sizeof(line), "# Ensaio;%s", assayLabel(assay));
     appendLine(header, line);
-    appendLine(header, "# Modo;Professor");
+    appendLine(header, teacher ? "# Modo;Professor" : "# Modo;Aluno");
 
     snprintf(line, sizeof(line), "# Celula de carga;%.3g kg;%.3g mV/V;%.6f N/count",
              static_cast<double>(cell.capacityKg), static_cast<double>(cell.sensitivityMvPerV),
@@ -114,19 +115,21 @@ std::string buildTeacherCsvHeader(AssayType assay, const ConfigSchema& schema, c
     }
     appendLine(header, line);
 
-    if (assay == AssayType::Traction) {
-        snprintf(line, sizeof(line), "# Geometria;area [mm2]=%.4f", static_cast<double>(geometry.areaMm2));
-    } else {
-        snprintf(line, sizeof(line),
-                 "# Geometria;area [mm2]=%.4f;inercia [mm4]=%.4f;distancia_fibra [mm]=%.4f",
-                 static_cast<double>(geometry.areaMm2), static_cast<double>(geometry.inertiaMm4),
-                 static_cast<double>(geometry.outerFiberMm));
+    if (teacher) {
+        if (assay == AssayType::Traction) {
+            snprintf(line, sizeof(line), "# Geometria;area [mm2]=%.4f", static_cast<double>(geometry.areaMm2));
+        } else {
+            snprintf(line, sizeof(line),
+                     "# Geometria;area [mm2]=%.4f;inercia [mm4]=%.4f;distancia_fibra [mm]=%.4f",
+                     static_cast<double>(geometry.areaMm2), static_cast<double>(geometry.inertiaMm4),
+                     static_cast<double>(geometry.outerFiberMm));
+        }
+        appendLine(header, line);
     }
-    appendLine(header, line);
 
-    if (assay == AssayType::Traction) {
+    if (teacher && assay == AssayType::Traction) {
         appendLine(header, "tempo [s];forca [N];deslocamento [mm];area [mm2];tensao [MPa];deformacao [];modulo_elasticidade [MPa]");
-    } else if (assay == AssayType::Flexure || assay == AssayType::Bending) {
+    } else if (teacher && (assay == AssayType::Flexure || assay == AssayType::Bending)) {
         appendLine(header, "tempo [s];forca [N];deslocamento [mm];inercia [mm4];distancia_fibra [mm];momento_fletor [N.mm];tensao_flexao [MPa];modulo_elasticidade [MPa]");
     } else {
         appendLine(header, "tempo [s];forca [N];deslocamento [mm]");

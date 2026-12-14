@@ -52,7 +52,7 @@ struct Context {
 
     // ── Buttons (one image button per file of assets/btns_essays and assets/btns_mode) ───────
     std::vector<ImageButton> essayButtons;
-    /** Smaller copies shown only on the assay-selection screen. */
+    /** Scaled copies shown only on the assay-selection screen. */
     std::vector<ImageButton> essaySelectionButtons;
     std::vector<ImageButton> modeButtons;
     /** Toolbar title of the test screen: the label of the essay button that was pressed. */

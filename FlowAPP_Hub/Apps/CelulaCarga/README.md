@@ -1,12 +1,13 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.10.0):
+App da célula de carga do FlowLAB OS. Estado atual (0.11.0):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total; também pede o e-mail do aluno no início. O CSV continua nomeado `professor_<data>`.
 - **Botões com imagem**: só os ensaios **Tração** e **Flexão** estão ativos no app. Os demais `.svg`
   de `assets/btns_essays` continuam na pasta, mas não viram botões; o rótulo de cada botão ativo vem
-  do próprio nome do arquivo. A grade se ajusta à quantidade de imagens (4 colunas no retrato, 7 na paisagem).
+  do próprio nome do arquivo. Na tela de escolha os botões são exibidos em 1,5x o tamanho original.
+  A grade se ajusta à quantidade de imagens (4 colunas no retrato, 7 na paisagem).
 - **Curva própria por ensaio**: os perfis de curva de todos os 12 ensaios continuam em
   `main/Source/Assays.cpp`, mas apenas Tração e Flexão ficam disponíveis na interface.
 - **Ensaio de 5 s**: a aquisição simulada termina sozinha em `RUN_DURATION_SEC` (5 s), fechando o CSV.
@@ -23,7 +24,10 @@ App da célula de carga do FlowLAB OS. Estado atual (0.10.0):
   resultados das equações: em tração, área, tensão, deformação e módulo de elasticidade; em flexão,
   inércia, distância da fibra externa, momento fletor, tensão de flexão e módulo de elasticidade.
   O campo **Comprimento inicial (mm)** aparece só no modo professor e alimenta a deformação de
-  tração. O modo aluno mantém o CSV simples.
+  tração.
+- **Cabeçalho no modo aluno**: o CSV do aluno recebe o mesmo cabeçalho de identificação (célula,
+  critério de parada, corpo de prova e medidas), mas mantém somente as colunas de tempo, força e
+  deslocamento, sem o bloco de geometria e sem os resultados das equações.
 - **Gráfico** Deformação (mm) no eixo X e Força (N) no eixo Y, com escalas numéricas e legendas nos dois eixos, desenhado com a lib `gfx` (fora do LVGL), atualizado a **24 FPS**, com no máximo **60 pontos/s** (2,5 pontos por frame), ocupando ~45% da altura do conteúdo.
 - **Leitura real do ADS1261** por SPI bit-bang nos GPIOs 28–33, a ~100 kHz; se o ID não responder,
   o app registra o motivo e volta para a curva simulada.
@@ -258,6 +262,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.9.0 (configuração persistente e independente por ensaio) | 0.9.0 | 44 |
 | 0.9.1 (botões de escolha de ensaio menores: 75% do tamanho original) | 0.9.1 | 45 |
 | 0.10.0 (equações de tração/flexão e cabeçalho ampliado no CSV do modo professor) | 0.10.0 | 46 |
+| 0.11.0 (cabeçalho no CSV do aluno, botões de escolha de ensaio em 1,5x) | 0.11.0 | 47 |
 
 ## Publicação no FlowApp Hub
 

@@ -22,8 +22,8 @@ constexpr lv_coord_t TILE_PAD = 6;
 constexpr lv_coord_t LABEL_HEIGHT = 48;
 /** Height the essay artwork is rasterized to; the width follows each drawing's aspect. */
 constexpr lv_coord_t ESSAY_ART_HEIGHT = 280;
-/** Height shown on the assay-selection screen: 50% larger than the initial half-size version. */
-constexpr lv_coord_t ESSAY_SELECTION_ART_HEIGHT = ESSAY_ART_HEIGHT * 3 / 4;
+/** Height shown on the assay-selection screen: 1.5x the original artwork. */
+constexpr lv_coord_t ESSAY_SELECTION_ART_HEIGHT = ESSAY_ART_HEIGHT * 3 / 2;
 /** Box of the two mode buttons. */
 constexpr lv_coord_t MODE_ART_WIDTH = 281;
 constexpr lv_coord_t MODE_ART_HEIGHT = 375;
@@ -74,9 +74,9 @@ inline lv_coord_t essayRasterWidth(lv_coord_t screenWidth) {
     return width > 0 ? width : essayArtWidth(screenWidth);
 }
 
-/** Width the assay-selection artwork is rasterized to (75% of the full-size copy). */
+/** Width the assay-selection artwork is rasterized to (1.5x the full-size copy). */
 inline lv_coord_t essaySelectionRasterWidth(lv_coord_t screenWidth) {
-    const lv_coord_t width = essayRasterWidth(screenWidth) * 3 / 4;
+    const lv_coord_t width = essayRasterWidth(screenWidth) * 3 / 2;
     return width > 0 ? width : 1;
 }
 
