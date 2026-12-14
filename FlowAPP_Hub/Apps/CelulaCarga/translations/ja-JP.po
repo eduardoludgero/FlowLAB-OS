@@ -92,6 +92,9 @@ msgstr "無効な値"
 msgid "Limit reached"
 msgstr "上限に達しました"
 
+msgid "Gauge length"
+msgstr "初期長さ"
+
 msgid "Acquisition rate"
 msgstr "取得レート"
 

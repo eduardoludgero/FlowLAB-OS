@@ -60,6 +60,10 @@ int main(int argc, char* argv[]) {
     };
     ctx.essayButtons = loadImageButtons("btns_essays", layout::essayRasterWidth(screenWidth),
                                         layout::ESSAY_ART_HEIGHT, isActiveEssay);
+    // The assay-selection screen shows the same two artworks smaller; the full-size copies stay
+    // loaded for the configuration screen.
+    ctx.essaySelectionButtons = loadImageButtons("btns_essays", layout::essaySelectionRasterWidth(screenWidth),
+                                                 layout::ESSAY_SELECTION_ART_HEIGHT, isActiveEssay);
     ctx.modeButtons = loadImageButtons("btns_mode", layout::MODE_ART_WIDTH, layout::MODE_ART_HEIGHT);
 
     // Load the registered load cells on the app task, then make the selected one the conversion
@@ -104,6 +108,7 @@ int main(int argc, char* argv[]) {
 
     // uiDestroyWidgets() already released the artwork; this is a no-op if it ran.
     freeImageButtons(ctx.essayButtons);
+    freeImageButtons(ctx.essaySelectionButtons);
     freeImageButtons(ctx.modeButtons);
 
     return 0;

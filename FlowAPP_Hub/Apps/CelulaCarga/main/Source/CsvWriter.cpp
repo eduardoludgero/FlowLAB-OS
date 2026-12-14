@@ -62,7 +62,8 @@ std::string sanitizeSubject(const std::string& subject) {
 
 } // namespace
 
-void CsvWriter::start(const std::string& directory, const std::string& subject) {
+void CsvWriter::start(const std::string& directory, const std::string& subject,
+                      const std::string& header) {
     stop();
 
     if (directory.empty()) {
@@ -84,7 +85,10 @@ void CsvWriter::start(const std::string& directory, const std::string& subject) 
     recording_ = true;
 
     // Create/truncate the file and write the header (deferred to the file_ops task).
-    queueWrite("tempo [s];forca [N];deslocamento [mm]\n", true);
+    const std::string headerLine = header.empty()
+        ? std::string("tempo [s];forca [N];deslocamento [mm]\n")
+        : header;
+    queueWrite(headerLine, true);
 }
 
 void CsvWriter::write(float timeSec, float forceN, float displacementMm) {
@@ -94,6 +98,14 @@ void CsvWriter::write(float timeSec, float forceN, float displacementMm) {
     if (length > 0) {
         buffer_.append(line, static_cast<size_t>(length));
     }
+    if (buffer_.size() >= FLUSH_SIZE) {
+        flush();
+    }
+}
+
+void CsvWriter::writeLine(const std::string& line) {
+    if (!recording_) return;
+    buffer_.append(line);
     if (buffer_.size() >= FLUSH_SIZE) {
         flush();
     }

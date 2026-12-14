@@ -92,6 +92,9 @@ msgstr "無效值"
 msgid "Limit reached"
 msgstr "已達上限"
 
+msgid "Gauge length"
+msgstr "初始長度"
+
 msgid "Acquisition rate"
 msgstr "採集速率"
 

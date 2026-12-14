@@ -1,6 +1,6 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.9.0):
+App da célula de carga do FlowLAB OS. Estado atual (0.10.0):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total; também pede o e-mail do aluno no início. O CSV continua nomeado `professor_<data>`.
@@ -18,6 +18,12 @@ App da célula de carga do FlowLAB OS. Estado atual (0.9.0):
 - **Configuração persistente por ensaio**: critério de parada, valor do critério, forma/dimensões e
   os demais campos ficam gravados em `Preferences` (`assay.properties`). Ao voltar a Tração ou
   Flexão, cada ensaio recarrega a sua própria configuração; alterar um não altera o outro.
+- **Relatório do modo professor**: o CSV traz um cabeçalho com a célula de carga ativa (capacidade,
+  mV/V e N/count), o critério de parada completo, o corpo de prova e as medidas, e colunas com os
+  resultados das equações: em tração, área, tensão, deformação e módulo de elasticidade; em flexão,
+  inércia, distância da fibra externa, momento fletor, tensão de flexão e módulo de elasticidade.
+  O campo **Comprimento inicial (mm)** aparece só no modo professor e alimenta a deformação de
+  tração. O modo aluno mantém o CSV simples.
 - **Gráfico** Deformação (mm) no eixo X e Força (N) no eixo Y, com escalas numéricas e legendas nos dois eixos, desenhado com a lib `gfx` (fora do LVGL), atualizado a **24 FPS**, com no máximo **60 pontos/s** (2,5 pontos por frame), ocupando ~45% da altura do conteúdo.
 - **Leitura real do ADS1261** por SPI bit-bang nos GPIOs 28–33, a ~100 kHz; se o ID não responder,
   o app registra o motivo e volta para a curva simulada.
@@ -169,6 +175,8 @@ CelulaCarga/
         ├── Assays.h/.cpp   # perfil de cada ensaio: escalas, sentido e formato da curva
         ├── AssayConfigStore.h/.cpp  # configuração persistente e independente por ensaio
         ├── LoadCellStore.h/.cpp  # células cadastradas (Preferences) e N por count
+        ├── SpecimenMath.h/.cpp  # área/inércia e equações de tração e flexão por forma
+        ├── TeacherReport.h/.cpp  # cabeçalho e colunas calculadas do CSV do professor
         ├── SensorAds1261.h/.cpp  # driver ADS1261 bit-bang + fallback simulado
         ├── Plot.h/.cpp     # gráfico leve (lib gfx) Força×Deformação, polilinha cronológica
         ├── CsvWriter.h/.cpp # CSV ";" escrito na file_ops_task (nunca na thread LVGL)
@@ -248,6 +256,8 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.7.0 (critério de parada por ruptura: queda do pico, confirmação e força mínima) | 0.7.0 | 42 |
 | 0.8.0 (engrenagem em abas: e-mail e cadastro de células de carga com capacidade e mV/V) | 0.8.0 | 43 |
 | 0.9.0 (configuração persistente e independente por ensaio) | 0.9.0 | 44 |
+| 0.9.1 (botões de escolha de ensaio menores: 75% do tamanho original) | 0.9.1 | 45 |
+| 0.10.0 (equações de tração/flexão e cabeçalho ampliado no CSV do modo professor) | 0.10.0 | 46 |
 
 ## Publicação no FlowApp Hub
 

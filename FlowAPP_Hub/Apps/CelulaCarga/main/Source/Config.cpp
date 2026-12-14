@@ -44,12 +44,17 @@ constexpr ConfigField F_RUPTURE_MIN_FORCE = {
     ConfigFieldId::RuptureMinForce, ConfigFieldKind::Number, "Minimum peak force",
     nullptr, 0, 0.0f, 5000.0f, 50.0f, "N",
 };
+constexpr ConfigField F_GAUGE_LENGTH = {
+    ConfigFieldId::GaugeLength, ConfigFieldKind::Number, "Gauge length",
+    nullptr, 0, 0.1f, 1000.0f, 50.0f, "mm",
+};
 
 // Field lists per assay. Most assays share the same fields; the ones below add the field that
 // only their test method needs. The two rupture fields stay hidden until the Rupture stop method
 // is selected.
 const ConfigField COMMON[] = {
     F_STOP_MODE, F_STOP_VALUE, F_SHAPE, F_DIM_A, F_DIM_B, F_RUPTURE_CONFIRM, F_RUPTURE_MIN_FORCE,
+    F_GAUGE_LENGTH,
 };
 const ConfigField FATIGUE[] = {
     F_STOP_MODE, F_STOP_VALUE, F_SHAPE, F_DIM_A, F_DIM_B, F_CYCLES,

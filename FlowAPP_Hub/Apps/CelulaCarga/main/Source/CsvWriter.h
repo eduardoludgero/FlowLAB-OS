@@ -13,11 +13,18 @@ namespace celulacarga {
  */
 class CsvWriter {
 public:
-    /** Creates/truncates the file named after `subject` + current date, and writes the header. */
-    void start(const std::string& directory, const std::string& subject);
+    /**
+     * Creates/truncates the file named after `subject` + current date, and writes the header.
+     * An empty header keeps the original student header; the teacher passes a custom multi-line
+     * header with the configuration metadata and the extra result columns.
+     */
+    void start(const std::string& directory, const std::string& subject, const std::string& header = "");
 
     /** Appends one row "tempo [s];forca [N];deslocamento [mm]". */
     void write(float timeSec, float forceN, float displacementMm);
+
+    /** Appends an already formatted row (the teacher CSV header defines its columns). */
+    void writeLine(const std::string& line);
 
     /** Flushes the RAM buffer to disk. */
     void flush();

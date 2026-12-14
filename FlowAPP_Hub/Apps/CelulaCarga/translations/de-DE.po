@@ -92,6 +92,9 @@ msgstr "Ungültiger Wert"
 msgid "Limit reached"
 msgstr "Grenze erreicht"
 
+msgid "Gauge length"
+msgstr "Messlänge"
+
 msgid "Acquisition rate"
 msgstr "Abtastrate"
 

@@ -92,6 +92,9 @@ msgstr "Valor no válido"
 msgid "Limit reached"
 msgstr "Límite alcanzado"
 
+msgid "Gauge length"
+msgstr "Longitud inicial"
+
 msgid "Acquisition rate"
 msgstr "Tasa de adquisición"
 

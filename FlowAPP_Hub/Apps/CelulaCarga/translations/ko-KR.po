@@ -92,6 +92,9 @@ msgstr "잘못된 값"
 msgid "Limit reached"
 msgstr "한도에 도달했습니다"
 
+msgid "Gauge length"
+msgstr "초기 길이"
+
 msgid "Acquisition rate"
 msgstr "획득 속도"
 

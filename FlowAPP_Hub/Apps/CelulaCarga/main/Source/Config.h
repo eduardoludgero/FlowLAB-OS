@@ -35,6 +35,7 @@ enum class ConfigFieldId : uint8_t {
     NormalLoad,    // friction: normal force, in N
     RuptureConfirm,  // rupture: time the force must stay dropped, in ms
     RuptureMinForce, // rupture: minimum peak force that enables detection, in N
+    GaugeLength,     // initial specimen length used by the traction strain equation, in mm
 };
 
 /** How a field is rendered and stored. */

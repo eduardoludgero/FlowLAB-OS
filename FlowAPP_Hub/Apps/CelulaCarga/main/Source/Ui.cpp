@@ -5,6 +5,8 @@
 #include "Assays.h"
 #include "Config.h"
 #include "Layout.h"
+#include "SpecimenMath.h"
+#include "TeacherReport.h"
 
 #include <AppLocalisation.h>
 
@@ -36,6 +38,7 @@ constexpr uint32_t REFRESH_PERIOD_MS = 42; // ~24 FPS
 constexpr uint32_t PLOT_PERIOD_MS = 40;
 
 using layout::ESSAY_ART_HEIGHT;
+using layout::ESSAY_SELECTION_ART_HEIGHT;
 using layout::LABEL_HEIGHT;
 using layout::MODE_GAP;
 using layout::MODE_ART_HEIGHT;
@@ -328,6 +331,16 @@ void updateDimFields(Context* ctx) {
         }
     }
 
+    // Gauge length feeds the teacher report's traction strain equation only.
+    const int gaugeIdx = configFieldIndex(schema, ConfigFieldId::GaugeLength);
+    if (gaugeIdx >= 0 && ctx->configFieldRows[gaugeIdx] != nullptr) {
+        if (ctx->mode == AccessMode::Teacher) {
+            lv_obj_remove_flag(ctx->configFieldRows[gaugeIdx], LV_OBJ_FLAG_HIDDEN);
+        } else {
+            lv_obj_add_flag(ctx->configFieldRows[gaugeIdx], LV_OBJ_FLAG_HIDDEN);
+        }
+    }
+
     updateStopFields(ctx);
 }
 
@@ -437,18 +450,27 @@ void startRun(Context* ctx) {
     } else if (stopMethod == StopMethod::Rupture) {
         duration = RUN_DURATION_SEC;
     }
+    LoadCellProfile activeCell;
     if (ctx->cellProfileSelected < ctx->cellProfileCount) {
-        const LoadCellProfile& profile = ctx->cellProfiles[ctx->cellProfileSelected];
-        ctx->sensor.setLoadCell(profile.capacityKg, profile.sensitivityMvPerV);
+        activeCell = ctx->cellProfiles[ctx->cellProfileSelected];
+        ctx->sensor.setLoadCell(activeCell.capacityKg, activeCell.sensitivityMvPerV);
     }
     ctx->sensor.begin(SensorAds1261::RATES[ctx->rateIndex], duration);
     ctx->plot.beginData(plotRangeFor(ctx->assay));
 
-    const std::string subject = (ctx->mode == AccessMode::Student) ? ctx->email : "professor";
-    ctx->csv.start(ctx->dataDirectory, subject);
-    LOG_I(TAG, "start: assay %d, rate %u S/s, subject '%s', dir '%s'", static_cast<int>(ctx->assay),
-          static_cast<unsigned>(SensorAds1261::RATES[ctx->rateIndex]), subject.c_str(),
-          ctx->dataDirectory);
+    const bool teacher = (ctx->mode == AccessMode::Teacher);
+    ctx->runGeometry = specimenGeometryFor(ctx->assay, schema, ctx->configValues);
+    const std::string subject = teacher ? "professor" : ctx->email;
+    if (teacher) {
+        const std::string header = buildTeacherCsvHeader(ctx->assay, schema, ctx->configValues, activeCell,
+                                                         ctx->runGeometry);
+        ctx->csv.start(ctx->dataDirectory, subject, header);
+    } else {
+        ctx->csv.start(ctx->dataDirectory, subject);
+    }
+    LOG_I(TAG, "start: assay %d, rate %u S/s, subject '%s', dir '%s', teacher report %d",
+          static_cast<int>(ctx->assay), static_cast<unsigned>(SensorAds1261::RATES[ctx->rateIndex]),
+          subject.c_str(), ctx->dataDirectory, teacher ? 1 : 0);
 
     ctx->running = true;
     updateStartButton(ctx);
@@ -535,12 +557,18 @@ void onRefresh(lv_timer_t* timer) {
     const StopMethod stopMethod = stopMethodFromIndex(stopMode);
     const float stopValue = configNumber(schema, ctx->configValues, ConfigFieldId::StopValue);
 
+    const bool teacher = (ctx->mode == AccessMode::Teacher);
+
     // Generate the samples elapsed since the last tick, at the selected rate.
     int generated = 0;
     bool ruptureDetected = false;
     while (ctx->nextSampleTime <= ctx->elapsedSec + dt && generated++ < 5000) {
         const Sample sample = ctx->sensor.next(ctx->nextSampleTime, ctx->assay);
-        ctx->csv.write(sample.timeSec, sample.forceN, sample.displacementMm);
+        if (teacher) {
+            ctx->csv.writeLine(buildTeacherCsvRow(sample, ctx->assay, ctx->runGeometry));
+        } else {
+            ctx->csv.write(sample.timeSec, sample.forceN, sample.displacementMm);
+        }
         ctx->plot.addSample(sample);
         ctx->lastSample = sample;
         ctx->nextSampleTime += ctx->sensor.sampleIntervalSec();
@@ -693,7 +721,14 @@ void onEssayButton(lv_event_t* event) {
     if (asset == nullptr) return;
 
     ctx->selectedEssay = asset->label;
+    // The selection grid uses half-size copies; the configuration screen shows the full artwork.
     ctx->selectedEssayAsset = asset;
+    for (const ImageButton& candidate : ctx->essayButtons) {
+        if (candidate.fileName == asset->fileName) {
+            ctx->selectedEssayAsset = &candidate;
+            break;
+        }
+    }
     // Every essay has its own simulated curve; only a file the app doesn't recognise ends up as
     // "Other", which shows the "not available yet" screen.
     const AssayType assay = assayTypeForName(asset->fileName);
@@ -1193,7 +1228,7 @@ void buildAssaySelection(Context* ctx) {
     lv_obj_t* subtitle = lv_label_create(ctx->content);
     lv_label_set_text(subtitle, tr("Choose the test"));
 
-    if (ctx->essayButtons.empty()) {
+    if (ctx->essaySelectionButtons.empty()) {
         // No artwork: the two active tests are still reachable.
         makeButton(ctx->content, tr("Traction test"), onAssayTraction, ctx, LV_PCT(85));
         makeButton(ctx->content, tr("Flexion test"), onAssayFlexion, ctx, LV_PCT(85));
@@ -1207,7 +1242,9 @@ void buildAssaySelection(Context* ctx) {
     lv_coord_t available = lv_obj_get_content_width(ctx->content);
     if (available <= 0) available = lv_display_get_horizontal_resolution(nullptr) - 2 * SCREEN_MARGIN;
     const auto metrics = layout::essayGridForWidth(available);
-    const lv_coord_t artWidth = metrics.cellWidth - 2 * TILE_PAD;
+    // Smaller buttons only on this screen: both the artwork and the clickable tile shrink.
+    const lv_coord_t artWidth = (metrics.cellWidth - 2 * TILE_PAD) * 3 / 4;
+    const lv_coord_t artHeight = ESSAY_SELECTION_ART_HEIGHT;
 
     lv_obj_t* grid = lv_obj_create(ctx->content);
     lv_obj_remove_style_all(grid);
@@ -1219,12 +1256,12 @@ void buildAssaySelection(Context* ctx) {
     lv_obj_set_style_pad_column(grid, TILE_GAP, 0);
     lv_obj_set_style_pad_all(grid, 0, 0);
 
-    for (const ImageButton& asset : ctx->essayButtons) {
-        makeImageTile(grid, asset, asset.label.c_str(), artWidth, ESSAY_ART_HEIGHT, onEssayButton, ctx);
+    for (const ImageButton& asset : ctx->essaySelectionButtons) {
+        makeImageTile(grid, asset, asset.label.c_str(), artWidth, artHeight, onEssayButton, ctx);
     }
     LOG_I(TAG, "essay screen: %u buttons, %d columns, available %d, art box %dx%d, cell %dx%d",
-          static_cast<unsigned>(ctx->essayButtons.size()), metrics.columns,
-          static_cast<int>(available), static_cast<int>(artWidth), static_cast<int>(ESSAY_ART_HEIGHT),
+          static_cast<unsigned>(ctx->essaySelectionButtons.size()), metrics.columns,
+          static_cast<int>(available), static_cast<int>(artWidth), static_cast<int>(artHeight),
           static_cast<int>(metrics.cellWidth), static_cast<int>(metrics.cellHeight));
 }
 

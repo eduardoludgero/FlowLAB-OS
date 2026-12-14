@@ -4,6 +4,7 @@
 #include "Assets.h"
 #include "Config.h"
 #include "LoadCellStore.h"
+#include "SpecimenMath.h"
 #include "SensorAds1261.h"
 #include "EmailSender.h"
 #include "Plot.h"
@@ -51,6 +52,8 @@ struct Context {
 
     // ── Buttons (one image button per file of assets/btns_essays and assets/btns_mode) ───────
     std::vector<ImageButton> essayButtons;
+    /** Smaller copies shown only on the assay-selection screen. */
+    std::vector<ImageButton> essaySelectionButtons;
     std::vector<ImageButton> modeButtons;
     /** Toolbar title of the test screen: the label of the essay button that was pressed. */
     std::string selectedEssay;
@@ -72,6 +75,8 @@ struct Context {
     float ruptureFilteredForceN = 0.0f;
     float rupturePeakForceN = 0.0f;
     float ruptureCandidateStartSec = -1.0f;
+    /** Geometry snapshot used by the teacher report for the current run. */
+    SpecimenGeometry runGeometry;
 
     // ── Subsystems ────────────────────────────────────────────────────────────
     SensorAds1261 sensor;
