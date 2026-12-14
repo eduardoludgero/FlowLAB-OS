@@ -7,21 +7,34 @@
 namespace celulacarga {
 
 /** Maximum number of configurable fields across all assays. */
-constexpr uint8_t MAX_CONFIG_FIELDS = 8;
+constexpr uint8_t MAX_CONFIG_FIELDS = 10;
+
+/** How the test ends; the index is what the StopMode choice stores. */
+enum class StopMethod : uint8_t {
+    Time = 0,          // elapsed seconds
+    Force = 1,         // absolute force target (N)
+    Displacement = 2,  // absolute displacement target (mm)
+    Rupture = 3,       // sustained force drop from the peak
+};
+
+/** Number of options of the StopMode combobox. */
+constexpr uint8_t STOP_METHOD_COUNT = 4;
 
 /**
  * Stable id of a configurable field. The app reads values back by id, so the ids are independent of
  * the display order and of how many fields a given assay declares.
  */
 enum class ConfigFieldId : uint8_t {
-    StopMode,      // how the test finishes: time / force / displacement
-    StopValue,     // the target of StopMode (s, N or mm)
+    StopMode,      // how the test finishes: time / force / displacement / rupture
+    StopValue,     // the target of StopMode (s, N, mm) or the rupture drop (%)
     Shape,         // specimen cross-section: circular / square / rectangular
     DimA,          // diameter (circular), side (square) or width (rectangular), in mm
     DimB,          // thickness, in mm (rectangular only)
     Cycles,        // fatigue: number of load cycles
     Span,          // flexure/bending: distance between the supports, in mm
     NormalLoad,    // friction: normal force, in N
+    RuptureConfirm,  // rupture: time the force must stay dropped, in ms
+    RuptureMinForce, // rupture: minimum peak force that enables detection, in N
 };
 
 /** How a field is rendered and stored. */
@@ -74,5 +87,11 @@ float configNumber(const ConfigSchema& schema, const ConfigValue* values, Config
 
 /** @return the cross-section area (mm²) from the shape and dimensions. */
 float specimenArea(const ConfigSchema& schema, const ConfigValue* values);
+
+/** @return the stop method selected in the StopMode field (Time when absent/unknown). */
+StopMethod stopMethodFromIndex(uint8_t index);
+
+/** @return the initial StopValue for a stop method (s, N, mm or %). */
+float stopMethodDefaultValue(StopMethod method);
 
 } // namespace celulacarga

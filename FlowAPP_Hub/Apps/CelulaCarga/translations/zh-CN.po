@@ -53,6 +53,21 @@ msgstr "压缩试验"
 msgid "Flexion test"
 msgstr "弯曲试验"
 
+msgid "Rupture"
+msgstr "断裂"
+
+msgid "Drop from peak"
+msgstr "相对峰值的下降"
+
+msgid "Confirmation time"
+msgstr "确认时间"
+
+msgid "Minimum peak force"
+msgstr "最小峰值力"
+
+msgid "Rupture detected"
+msgstr "检测到断裂"
+
 msgid "Acquisition rate"
 msgstr "采集速率"
 

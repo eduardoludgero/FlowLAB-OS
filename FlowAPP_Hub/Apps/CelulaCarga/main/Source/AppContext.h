@@ -60,6 +60,12 @@ struct Context {
     uint32_t lastPlotMs = 0;
     Sample lastSample{};
 
+    /** Rupture detector state (reset at the start of every run). */
+    bool ruptureFilterReady = false;
+    float ruptureFilteredForceN = 0.0f;
+    float rupturePeakForceN = 0.0f;
+    float ruptureCandidateStartSec = -1.0f;
+
     // ── Subsystems ────────────────────────────────────────────────────────────
     SensorAds1261 sensor;
     EmailSender emailSender;
@@ -70,12 +76,15 @@ struct Context {
     // ── Configuration (current assay; reset to defaults when the assay is chosen) ──
     ConfigValue configValues[MAX_CONFIG_FIELDS] = {};
     uint8_t configFieldCount = 0;
+    /** Last StopValue of each stop method, so switching methods preserves what the user typed. */
+    float stopMethodValues[STOP_METHOD_COUNT] = { 5.0f, 5.0f, 5.0f, 25.0f };
     /** Live "Area: …" label on the configuration screen. */
     lv_obj_t* configAreaLabel = nullptr;
-    /** Per-field label and block widgets, so shape-dependent labels/visibility can be updated. */
+    /** Per-field label and block widgets, so shape-/method-dependent labels and visibility update. */
     lv_obj_t* configFieldLabels[MAX_CONFIG_FIELDS] = {};
     lv_obj_t* configFieldRows[MAX_CONFIG_FIELDS] = {};
     lv_obj_t* configUnitLabels[MAX_CONFIG_FIELDS] = {};
+    lv_obj_t* configFieldTextareas[MAX_CONFIG_FIELDS] = {};
 
     // ── Widgets (NULL while the window has no live widgets) ──────────────────
     lv_obj_t* root = nullptr;

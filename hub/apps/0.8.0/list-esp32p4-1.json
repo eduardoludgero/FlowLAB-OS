@@ -12,8 +12,8 @@
     {
       "id": "flowlab.celulacarga",
       "name": "CelulaCarga",
-      "version": 40,
-      "description": "Ensaio de tração/compressão"
+      "version": 42,
+      "description": "Ensaio de tração/flexão"
     },
     {
       "id": "flowlab.gpio",

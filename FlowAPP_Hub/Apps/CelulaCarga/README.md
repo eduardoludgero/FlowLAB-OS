@@ -10,6 +10,11 @@ App da célula de carga do FlowLAB OS. Estado atual (0.6.1):
 - **Curva própria por ensaio**: os perfis de curva de todos os 12 ensaios continuam em
   `main/Source/Assays.cpp`, mas apenas Tração e Flexão ficam disponíveis na interface.
 - **Ensaio de 5 s**: a aquisição simulada termina sozinha em `RUN_DURATION_SEC` (5 s), fechando o CSV.
+- **Critério de parada configurável**: tempo, força, deslocamento ou **ruptura**. Em ruptura, o app
+  acompanha o pico de força e encerra quando ela cai um percentual configurável (padrão 25%) e
+  permanece abaixo por um tempo de confirmação (padrão 150 ms); uma força mínima de pico
+  (padrão 50 N) evita disparos em ruído ou com a célula descarregada. Os campos de confirmação e
+  força mínima aparecem na configuração apenas quando o método Ruptura é selecionado.
 - **Gráfico** Deformação (mm) no eixo X e Força (N) no eixo Y, com escalas numéricas e legendas nos dois eixos, desenhado com a lib `gfx` (fora do LVGL), atualizado a **24 FPS**, com no máximo **60 pontos/s** (2,5 pontos por frame), ocupando ~45% da altura do conteúdo.
 - **Leitura real do ADS1261** por SPI bit-bang nos GPIOs 28–33, a ~100 kHz; se o ID não responder,
   o app registra o motivo e volta para a curva simulada.
@@ -228,6 +233,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.6.0 (e-mail obrigatório nos dois modos, envio automático do CSV e tela do SHARED_SECRET) | 0.6.0 | 39 |
 | 0.6.1 (redirect 302 do Apps Script tratado como envio concluído, timeout maior) | 0.6.1 | 40 |
 | 0.6.2 (somente Tração e Flexão ativos; demais imagens mantidas sem botão) | 0.6.2 | 41 |
+| 0.7.0 (critério de parada por ruptura: queda do pico, confirmação e força mínima) | 0.7.0 | 42 |
 
 ## Publicação no FlowApp Hub
 

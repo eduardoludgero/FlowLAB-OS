@@ -53,6 +53,21 @@ msgstr "圧縮試験"
 msgid "Flexion test"
 msgstr "曲げ試験"
 
+msgid "Rupture"
+msgstr "破断"
+
+msgid "Drop from peak"
+msgstr "ピークからの低下"
+
+msgid "Confirmation time"
+msgstr "確認時間"
+
+msgid "Minimum peak force"
+msgstr "最小ピーク力"
+
+msgid "Rupture detected"
+msgstr "破断を検出"
+
 msgid "Acquisition rate"
 msgstr "取得レート"
 

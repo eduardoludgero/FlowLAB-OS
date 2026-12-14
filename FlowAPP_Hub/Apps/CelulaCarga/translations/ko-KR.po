@@ -53,6 +53,21 @@ msgstr "압축 시험"
 msgid "Flexion test"
 msgstr "굽힘 시험"
 
+msgid "Rupture"
+msgstr "파단"
+
+msgid "Drop from peak"
+msgstr "피크 대비 하락"
+
+msgid "Confirmation time"
+msgstr "확인 시간"
+
+msgid "Minimum peak force"
+msgstr "최소 피크 힘"
+
+msgid "Rupture detected"
+msgstr "파단 감지"
+
 msgid "Acquisition rate"
 msgstr "획득 속도"
 

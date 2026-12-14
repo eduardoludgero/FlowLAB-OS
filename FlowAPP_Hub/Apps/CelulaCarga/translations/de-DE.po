@@ -53,6 +53,21 @@ msgstr "Druckversuch"
 msgid "Flexion test"
 msgstr "Biegeversuch"
 
+msgid "Rupture"
+msgstr "Bruch"
+
+msgid "Drop from peak"
+msgstr "Abfall vom Spitzenwert"
+
+msgid "Confirmation time"
+msgstr "Bestätigungszeit"
+
+msgid "Minimum peak force"
+msgstr "Mindestspitzenkraft"
+
+msgid "Rupture detected"
+msgstr "Bruch erkannt"
+
 msgid "Acquisition rate"
 msgstr "Abtastrate"
 

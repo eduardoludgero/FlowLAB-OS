@@ -228,12 +228,22 @@ const ImageButton* clickedAsset(lv_event_t* event) {
 // Forward declarations (defined in the "Views" section below).
 void showView(Context* ctx, View view);
 void buildView(Context* ctx);
+void syncConfigNumberWidget(Context* ctx, uint8_t fieldIndex);
 
 /** Opens the test view for an assay and resets its configuration to the defaults. */
 void openTest(Context* ctx, AssayType assay) {
     ctx->assay = assay;
-    ctx->configFieldCount = configSchemaFor(assay).count;
+    const ConfigSchema schema = configSchemaFor(assay);
+    ctx->configFieldCount = schema.count;
     configDefaultsFor(assay, ctx->configValues);
+    for (uint8_t i = 0; i < STOP_METHOD_COUNT; i++) {
+        ctx->stopMethodValues[i] = stopMethodDefaultValue(static_cast<StopMethod>(i));
+    }
+    const int stopValueIdx = configFieldIndex(schema, ConfigFieldId::StopValue);
+    if (stopValueIdx >= 0) {
+        const StopMethod method = stopMethodFromIndex(configChoice(schema, ctx->configValues, ConfigFieldId::StopMode));
+        ctx->configValues[stopValueIdx].number = ctx->stopMethodValues[static_cast<uint8_t>(method)];
+    }
     showView(ctx, View::Test);
 }
 
@@ -245,6 +255,48 @@ void updateConfigArea(Context* ctx) {
     char buf[64];
     snprintf(buf, sizeof(buf), "%s: %.1f mm²", tr("Area"), static_cast<double>(area));
     lv_label_set_text(ctx->configAreaLabel, buf);
+}
+
+/** Adjusts the stop-value label/unit and shows the extra rupture fields only for that method. */
+void updateStopFields(Context* ctx) {
+    const ConfigSchema schema = configSchemaFor(ctx->assay);
+    const StopMethod method = stopMethodFromIndex(configChoice(schema, ctx->configValues, ConfigFieldId::StopMode));
+
+    const int stopValueIdx = configFieldIndex(schema, ConfigFieldId::StopValue);
+    if (stopValueIdx >= 0) {
+        const char* label = tr("Criterion value");
+        const char* unit = "";
+        switch (method) {
+            case StopMethod::Time: label = tr("Time"); unit = "s"; break;
+            case StopMethod::Force: label = tr("Force"); unit = "N"; break;
+            case StopMethod::Displacement: label = tr("Displacement"); unit = "mm"; break;
+            case StopMethod::Rupture: label = tr("Drop from peak"); unit = "%"; break;
+        }
+        if (ctx->configFieldLabels[stopValueIdx] != nullptr) {
+            lv_label_set_text(ctx->configFieldLabels[stopValueIdx], label);
+        }
+        if (ctx->configUnitLabels[stopValueIdx] != nullptr) {
+            lv_label_set_text(ctx->configUnitLabels[stopValueIdx], unit);
+        }
+    }
+
+    const bool showRupture = (method == StopMethod::Rupture);
+    const int confirmIdx = configFieldIndex(schema, ConfigFieldId::RuptureConfirm);
+    if (confirmIdx >= 0 && ctx->configFieldRows[confirmIdx] != nullptr) {
+        if (showRupture) {
+            lv_obj_remove_flag(ctx->configFieldRows[confirmIdx], LV_OBJ_FLAG_HIDDEN);
+        } else {
+            lv_obj_add_flag(ctx->configFieldRows[confirmIdx], LV_OBJ_FLAG_HIDDEN);
+        }
+    }
+    const int minForceIdx = configFieldIndex(schema, ConfigFieldId::RuptureMinForce);
+    if (minForceIdx >= 0 && ctx->configFieldRows[minForceIdx] != nullptr) {
+        if (showRupture) {
+            lv_obj_remove_flag(ctx->configFieldRows[minForceIdx], LV_OBJ_FLAG_HIDDEN);
+        } else {
+            lv_obj_add_flag(ctx->configFieldRows[minForceIdx], LV_OBJ_FLAG_HIDDEN);
+        }
+    }
 }
 
 /** Adjusts the dimension labels and visibility to the selected specimen shape. */
@@ -267,14 +319,7 @@ void updateDimFields(Context* ctx) {
         }
     }
 
-    // The stop-value unit follows the stop mode (s / N / mm).
-    const int stopModeIdx = configFieldIndex(schema, ConfigFieldId::StopMode);
-    const int stopValueIdx = configFieldIndex(schema, ConfigFieldId::StopValue);
-    if (stopModeIdx >= 0 && stopValueIdx >= 0 && ctx->configUnitLabels[stopValueIdx] != nullptr) {
-        const uint8_t mode = ctx->configValues[stopModeIdx].index;
-        const char* unit = (mode == 0) ? "s" : (mode == 1) ? "N" : "mm";
-        lv_label_set_text(ctx->configUnitLabels[stopValueIdx], unit);
-    }
+    updateStopFields(ctx);
 }
 
 // ── Run control ───────────────────────────────────────────────────────────────
@@ -306,6 +351,58 @@ void updateStartButton(Context* ctx) {
     }
 }
 
+/**
+ * Feeds one sample to the rupture detector. A rupture is a sustained drop of the force relative
+ * to the highest force seen so far; the force is filtered lightly so transducer noise doesn't
+ * start the candidate window. Returns true when the drop has lasted for the configured time.
+ */
+bool updateRuptureDetection(Context* ctx, const Sample& sample) {
+    const ConfigSchema schema = configSchemaFor(ctx->assay);
+    const float dropPercent = configNumber(schema, ctx->configValues, ConfigFieldId::StopValue);
+    const float confirmMs = configNumber(schema, ctx->configValues, ConfigFieldId::RuptureConfirm);
+    const float minPeak = configNumber(schema, ctx->configValues, ConfigFieldId::RuptureMinForce);
+
+    const float force = std::fabs(static_cast<double>(sample.forceN));
+    if (!ctx->ruptureFilterReady) {
+        ctx->ruptureFilteredForceN = force;
+        ctx->ruptureFilterReady = true;
+    } else {
+        constexpr float EMA_ALPHA = 0.35f;
+        ctx->ruptureFilteredForceN += EMA_ALPHA * (force - ctx->ruptureFilteredForceN);
+    }
+    if (ctx->ruptureFilteredForceN > ctx->rupturePeakForceN) {
+        ctx->rupturePeakForceN = ctx->ruptureFilteredForceN;
+    }
+
+    const float peak = ctx->rupturePeakForceN;
+    if (peak <= 0.0f || peak < minPeak) {
+        ctx->ruptureCandidateStartSec = -1.0f;
+        return false;
+    }
+
+    float drop = dropPercent;
+    if (drop < 1.0f) drop = 1.0f;
+    if (drop > 95.0f) drop = 95.0f;
+    const float threshold = peak * (1.0f - drop / 100.0f);
+    if (ctx->ruptureFilteredForceN > threshold) {
+        ctx->ruptureCandidateStartSec = -1.0f;
+        return false;
+    }
+
+    if (ctx->ruptureCandidateStartSec < 0.0f) {
+        ctx->ruptureCandidateStartSec = sample.timeSec;
+    }
+    const float confirmSec = confirmMs > 0.0f ? confirmMs / 1000.0f : 0.0f;
+    if (sample.timeSec - ctx->ruptureCandidateStartSec >= confirmSec) {
+        LOG_I(TAG, "rupture detected: peak %.1f N, force %.1f N, drop %.1f%%, after %.0f ms",
+              static_cast<double>(peak), static_cast<double>(ctx->ruptureFilteredForceN),
+              static_cast<double>(100.0f * (peak - ctx->ruptureFilteredForceN) / peak),
+              static_cast<double>((sample.timeSec - ctx->ruptureCandidateStartSec) * 1000.0f));
+        return true;
+    }
+    return false;
+}
+
 void startRun(Context* ctx) {
     ctx->elapsedSec = 0.0f;
     ctx->nextSampleTime = 0.0f;
@@ -313,13 +410,24 @@ void startRun(Context* ctx) {
     ctx->lastFlushMs = lv_tick_get();
     ctx->lastPlotMs = 0;
     ctx->lastSample = Sample{};
+    ctx->ruptureFilterReady = false;
+    ctx->ruptureFilteredForceN = 0.0f;
+    ctx->rupturePeakForceN = 0.0f;
+    ctx->ruptureCandidateStartSec = -1.0f;
 
     const ConfigSchema schema = configSchemaFor(ctx->assay);
     const uint8_t stopMode = configChoice(schema, ctx->configValues, ConfigFieldId::StopMode);
+    const StopMethod stopMethod = stopMethodFromIndex(stopMode);
     const float stopValue = configNumber(schema, ctx->configValues, ConfigFieldId::StopValue);
     // Time-controlled tests play the curve over the stop value; force/displacement-controlled tests
-    // play a generous curve and end early when the reading reaches the target.
-    const float duration = (stopMode == 0) ? stopValue : (RUN_DURATION_SEC * 4.0f);
+    // play a generous curve and end early when the reading reaches the target. The rupture test
+    // only needs the curve to reach its falling branch, so the normal 5 s playback is enough.
+    float duration = RUN_DURATION_SEC * 4.0f;
+    if (stopMethod == StopMethod::Time) {
+        duration = stopValue;
+    } else if (stopMethod == StopMethod::Rupture) {
+        duration = RUN_DURATION_SEC;
+    }
     ctx->sensor.begin(SensorAds1261::RATES[ctx->rateIndex], duration);
     ctx->plot.beginData(plotRangeFor(ctx->assay));
 
@@ -409,17 +517,31 @@ void onRefresh(lv_timer_t* timer) {
     if (dt > 0.2f) dt = 0.2f; // long stall (app buried): don't lurch
     ctx->lastTickMs = now;
 
+    const ConfigSchema schema = configSchemaFor(ctx->assay);
+    const uint8_t stopMode = configChoice(schema, ctx->configValues, ConfigFieldId::StopMode);
+    const StopMethod stopMethod = stopMethodFromIndex(stopMode);
+    const float stopValue = configNumber(schema, ctx->configValues, ConfigFieldId::StopValue);
+
     // Generate the samples elapsed since the last tick, at the selected rate.
     int generated = 0;
+    bool ruptureDetected = false;
     while (ctx->nextSampleTime <= ctx->elapsedSec + dt && generated++ < 5000) {
         const Sample sample = ctx->sensor.next(ctx->nextSampleTime, ctx->assay);
         ctx->csv.write(sample.timeSec, sample.forceN, sample.displacementMm);
         ctx->plot.addSample(sample);
         ctx->lastSample = sample;
         ctx->nextSampleTime += ctx->sensor.sampleIntervalSec();
+
+        if (stopMethod == StopMethod::Rupture && updateRuptureDetection(ctx, sample)) {
+            // The sample that crossed the threshold is the last one recorded: the rest of the
+            // test would only be the force already gone.
+            ctx->elapsedSec = sample.timeSec;
+            ruptureDetected = true;
+            break;
+        }
     }
     const uint32_t afterSamplesMs = lv_tick_get();
-    ctx->elapsedSec += dt;
+    if (!ruptureDetected) ctx->elapsedSec += dt;
 
     // The flash write is queued only once per second: the kernel's file_ops queue allocates and may
     // wait on its worker, so it is kept off the hot path of the 30 FPS timer.
@@ -449,24 +571,32 @@ void onRefresh(lv_timer_t* timer) {
               static_cast<unsigned>(samplesMs), static_cast<unsigned>(flushMs), static_cast<unsigned>(plotMs));
     }
 
-    // The test ends by itself: by time, by force or by displacement, according to the configuration.
-    // The playback duration is an extra safety net so the run never goes on forever.
-    const ConfigSchema schema = configSchemaFor(ctx->assay);
-    const uint8_t stopMode = configChoice(schema, ctx->configValues, ConfigFieldId::StopMode);
-    const float stopValue = configNumber(schema, ctx->configValues, ConfigFieldId::StopValue);
-    bool finished = false;
-    if (stopMode == 0) {
-        finished = ctx->elapsedSec >= stopValue;
-    } else if (stopMode == 1) {
-        finished = std::fabs(static_cast<double>(ctx->lastSample.forceN)) >= stopValue;
-    } else {
-        finished = std::fabs(static_cast<double>(ctx->lastSample.displacementMm)) >= stopValue;
+    // The test ends by itself: by time, force, displacement or rupture, according to the
+    // configuration. The playback duration is an extra safety net so the run never goes on forever.
+    bool finished = ruptureDetected;
+    if (!finished) {
+        switch (stopMethod) {
+            case StopMethod::Time:
+                finished = ctx->elapsedSec >= stopValue;
+                break;
+            case StopMethod::Force:
+                finished = std::fabs(static_cast<double>(ctx->lastSample.forceN)) >= stopValue;
+                break;
+            case StopMethod::Displacement:
+                finished = std::fabs(static_cast<double>(ctx->lastSample.displacementMm)) >= stopValue;
+                break;
+            case StopMethod::Rupture:
+                break; // only the detector or the playback safety net ends it
+        }
     }
     if (!finished && ctx->elapsedSec >= ctx->sensor.durationSec()) finished = true;
     if (finished) {
-        LOG_I(TAG, "run finished after %.1f s", static_cast<double>(ctx->elapsedSec));
+        LOG_I(TAG, "run finished after %.1f s (rupture %d)", static_cast<double>(ctx->elapsedSec),
+              ruptureDetected ? 1 : 0);
         stopRun(ctx);
-        if (ctx->statusLabel) lv_label_set_text(ctx->statusLabel, tr("Finished"));
+        if (ctx->statusLabel) {
+            lv_label_set_text(ctx->statusLabel, ruptureDetected ? tr("Rupture detected") : tr("Finished"));
+        }
     }
 }
 
@@ -630,7 +760,26 @@ void onConfigChanged(lv_event_t* event) {
     auto* dropdown = static_cast<lv_obj_t*>(lv_event_get_target_obj(event));
     const uintptr_t fieldIndex = reinterpret_cast<uintptr_t>(lv_obj_get_user_data(dropdown));
     if (fieldIndex >= ctx->configFieldCount) return;
-    ctx->configValues[fieldIndex].index = static_cast<uint8_t>(lv_dropdown_get_selected(dropdown));
+
+    const ConfigSchema schema = configSchemaFor(ctx->assay);
+    const ConfigField& field = schema.fields[fieldIndex];
+    const uint8_t newIndex = static_cast<uint8_t>(lv_dropdown_get_selected(dropdown));
+    const uint8_t oldIndex = ctx->configValues[fieldIndex].index;
+    if (field.id == ConfigFieldId::StopMode && newIndex != oldIndex) {
+        const int stopValueIdx = configFieldIndex(schema, ConfigFieldId::StopValue);
+        if (stopValueIdx >= 0) {
+            if (oldIndex < STOP_METHOD_COUNT) {
+                ctx->stopMethodValues[oldIndex] = ctx->configValues[stopValueIdx].number;
+            }
+            ctx->configValues[fieldIndex].index = newIndex;
+            if (newIndex < STOP_METHOD_COUNT) {
+                const float value = ctx->stopMethodValues[newIndex];
+                ctx->configValues[stopValueIdx].number = value;
+                syncConfigNumberWidget(ctx, static_cast<uint8_t>(stopValueIdx));
+            }
+        }
+    }
+    ctx->configValues[fieldIndex].index = newIndex;
     updateConfigArea(ctx);
     updateDimFields(ctx);
 }
@@ -653,7 +802,15 @@ void onConfigNumberChanged(lv_event_t* event) {
     }
     char* end = nullptr;
     const float value = strtof(buffer, &end);
-    if (end != buffer && value >= field.min && value <= field.max) {
+
+    float min = field.min;
+    float max = field.max;
+    if (field.id == ConfigFieldId::StopValue &&
+        stopMethodFromIndex(configChoice(schema, ctx->configValues, ConfigFieldId::StopMode)) == StopMethod::Rupture) {
+        min = 1.0f;
+        max = 95.0f;
+    }
+    if (end != buffer && value >= min && value <= max) {
         ctx->configValues[fieldIndex].number = value;
         updateConfigArea(ctx);
     }
@@ -903,6 +1060,14 @@ void formatNumber(float value, char* buf, size_t size) {
     if (len > 0 && buf[len - 1] == '.') buf[len - 1] = '\0';
 }
 
+/** Writes a config number back into its textarea (used when the stop method changes the value). */
+void syncConfigNumberWidget(Context* ctx, uint8_t fieldIndex) {
+    if (fieldIndex >= MAX_CONFIG_FIELDS || ctx->configFieldTextareas[fieldIndex] == nullptr) return;
+    char buffer[16];
+    formatNumber(ctx->configValues[fieldIndex].number, buffer, sizeof(buffer));
+    lv_textarea_set_text(ctx->configFieldTextareas[fieldIndex], buffer);
+}
+
 /** Width of one column: the widest field text plus room for the dropdown arrow and padding. */
 lv_coord_t columnWidth(const ConfigSchema& schema, bool left, const lv_font_t* font) {
     lv_coord_t maxW = 0;
@@ -963,6 +1128,7 @@ void addConfigField(Context* ctx, lv_obj_t* column, const ConfigSchema& schema, 
         lv_obj_set_style_pad_column(row, 6, 0);
 
         lv_obj_t* textarea = lv_textarea_create(row);
+        ctx->configFieldTextareas[index] = textarea;
         lv_textarea_set_one_line(textarea, true);
         lv_textarea_set_accepted_chars(textarea, "0123456789.-");
         lv_textarea_set_max_length(textarea, 12);
@@ -1143,6 +1309,12 @@ void buildView(Context* ctx) {
     ctx->secretStatusLabel = nullptr;
     ctx->unavailableLabel = nullptr;
     ctx->configAreaLabel = nullptr;
+    for (uint8_t i = 0; i < MAX_CONFIG_FIELDS; i++) {
+        ctx->configFieldLabels[i] = nullptr;
+        ctx->configFieldRows[i] = nullptr;
+        ctx->configUnitLabels[i] = nullptr;
+        ctx->configFieldTextareas[i] = nullptr;
+    }
 
     // Toolbar: title and navigation action depend on the current view.
     switch (ctx->view) {
@@ -1243,6 +1415,12 @@ void uiDestroyWidgets(void* userData) {
     ctx->emailErrorLabel = nullptr;
     ctx->unavailableLabel = nullptr;
     ctx->configAreaLabel = nullptr;
+    for (uint8_t i = 0; i < MAX_CONFIG_FIELDS; i++) {
+        ctx->configFieldLabels[i] = nullptr;
+        ctx->configFieldRows[i] = nullptr;
+        ctx->configUnitLabels[i] = nullptr;
+        ctx->configFieldTextareas[i] = nullptr;
+    }
 
     // The artwork is owned by the app, not by the window: it stays loaded when the window is
     // re-created (e.g. after switching apps) and is released by main() when the app exits.

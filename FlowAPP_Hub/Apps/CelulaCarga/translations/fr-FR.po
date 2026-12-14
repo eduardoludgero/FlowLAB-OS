@@ -53,6 +53,21 @@ msgstr "Essai de compression"
 msgid "Flexion test"
 msgstr "Essai de flexion"
 
+msgid "Rupture"
+msgstr "Rupture"
+
+msgid "Drop from peak"
+msgstr "Chute par rapport au pic"
+
+msgid "Confirmation time"
+msgstr "Temps de confirmation"
+
+msgid "Minimum peak force"
+msgstr "Force de pic minimale"
+
+msgid "Rupture detected"
+msgstr "Rupture détectée"
+
 msgid "Acquisition rate"
 msgstr "Taux d'acquisition"
 

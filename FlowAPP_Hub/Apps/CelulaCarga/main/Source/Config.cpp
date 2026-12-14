@@ -6,7 +6,7 @@ namespace {
 
 constexpr ConfigField F_STOP_MODE = {
     ConfigFieldId::StopMode, ConfigFieldKind::Choice, "Stop criterion",
-    "Time\nForce\nDisplacement", 0, 0.0f, 0.0f, 0.0f, "",
+    "Time\nForce\nDisplacement\nRupture", 0, 0.0f, 0.0f, 0.0f, "",
 };
 constexpr ConfigField F_STOP_VALUE = {
     ConfigFieldId::StopValue, ConfigFieldKind::Number, "Criterion value",
@@ -36,13 +36,33 @@ constexpr ConfigField F_NORMAL_LOAD = {
     ConfigFieldId::NormalLoad, ConfigFieldKind::Number, "Normal load",
     nullptr, 0, 0.1f, 5000.0f, 50.0f, "N",
 };
+constexpr ConfigField F_RUPTURE_CONFIRM = {
+    ConfigFieldId::RuptureConfirm, ConfigFieldKind::Number, "Confirmation time",
+    nullptr, 0, 0.0f, 5000.0f, 150.0f, "ms",
+};
+constexpr ConfigField F_RUPTURE_MIN_FORCE = {
+    ConfigFieldId::RuptureMinForce, ConfigFieldKind::Number, "Minimum peak force",
+    nullptr, 0, 0.0f, 5000.0f, 50.0f, "N",
+};
 
-// Field lists per assay. Most assays share the same five fields; the ones below add the field that
-// only their test method needs.
-const ConfigField COMMON[] = { F_STOP_MODE, F_STOP_VALUE, F_SHAPE, F_DIM_A, F_DIM_B };
-const ConfigField FATIGUE[] = { F_STOP_MODE, F_STOP_VALUE, F_SHAPE, F_DIM_A, F_DIM_B, F_CYCLES };
-const ConfigField FLEXURE[] = { F_STOP_MODE, F_STOP_VALUE, F_SHAPE, F_DIM_A, F_DIM_B, F_SPAN };
-const ConfigField FRICTION[] = { F_STOP_MODE, F_STOP_VALUE, F_SHAPE, F_DIM_A, F_DIM_B, F_NORMAL_LOAD };
+// Field lists per assay. Most assays share the same fields; the ones below add the field that
+// only their test method needs. The two rupture fields stay hidden until the Rupture stop method
+// is selected.
+const ConfigField COMMON[] = {
+    F_STOP_MODE, F_STOP_VALUE, F_SHAPE, F_DIM_A, F_DIM_B, F_RUPTURE_CONFIRM, F_RUPTURE_MIN_FORCE,
+};
+const ConfigField FATIGUE[] = {
+    F_STOP_MODE, F_STOP_VALUE, F_SHAPE, F_DIM_A, F_DIM_B, F_CYCLES,
+    F_RUPTURE_CONFIRM, F_RUPTURE_MIN_FORCE,
+};
+const ConfigField FLEXURE[] = {
+    F_STOP_MODE, F_STOP_VALUE, F_SHAPE, F_DIM_A, F_DIM_B, F_SPAN,
+    F_RUPTURE_CONFIRM, F_RUPTURE_MIN_FORCE,
+};
+const ConfigField FRICTION[] = {
+    F_STOP_MODE, F_STOP_VALUE, F_SHAPE, F_DIM_A, F_DIM_B, F_NORMAL_LOAD,
+    F_RUPTURE_CONFIRM, F_RUPTURE_MIN_FORCE,
+};
 
 constexpr float PI = 3.14159265f;
 
@@ -88,6 +108,28 @@ uint8_t configChoice(const ConfigSchema& schema, const ConfigValue* values, Conf
 float configNumber(const ConfigSchema& schema, const ConfigValue* values, ConfigFieldId id) {
     const int i = configFieldIndex(schema, id);
     return i >= 0 ? values[i].number : 0.0f;
+}
+
+StopMethod stopMethodFromIndex(uint8_t index) {
+    switch (index) {
+        case static_cast<uint8_t>(StopMethod::Force): return StopMethod::Force;
+        case static_cast<uint8_t>(StopMethod::Displacement): return StopMethod::Displacement;
+        case static_cast<uint8_t>(StopMethod::Rupture): return StopMethod::Rupture;
+        case static_cast<uint8_t>(StopMethod::Time):
+        default: return StopMethod::Time;
+    }
+}
+
+float stopMethodDefaultValue(StopMethod method) {
+    switch (method) {
+        case StopMethod::Rupture:
+            return 25.0f; // drop from the peak, in percent
+        case StopMethod::Force:
+        case StopMethod::Displacement:
+        case StopMethod::Time:
+        default:
+            return 5.0f; // s, N or mm
+    }
 }
 
 float specimenArea(const ConfigSchema& schema, const ConfigValue* values) {
