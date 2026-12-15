@@ -73,7 +73,11 @@ struct Context {
 
     // ── Acquisition ───────────────────────────────────────────────────────────
     size_t rateIndex = SensorAds1261::DEFAULT_RATE_INDEX;
+    /** Safety limit for real tests; edited in minutes on the Load Cell tab. */
+    float maxTestTimeSec = DEFAULT_MAX_TEST_TIME_SEC;
     bool running = false;
+    /** True while the automated test motion owns the motor. */
+    bool testMotorActive = false;
     float elapsedSec = 0.0f;
     float nextSampleTime = 0.0f;
     uint32_t lastTickMs = 0;
@@ -148,6 +152,7 @@ struct Context {
     lv_obj_t* cellDropdown = nullptr;
     lv_obj_t* cellCapacityInput = nullptr;
     lv_obj_t* cellSensitivityInput = nullptr;
+    lv_obj_t* cellMaxTimeInput = nullptr;
     lv_obj_t* cellStatusLabel = nullptr;
     lv_obj_t* unavailableLabel = nullptr;
 

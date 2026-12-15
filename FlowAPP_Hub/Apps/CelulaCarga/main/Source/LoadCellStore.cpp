@@ -18,6 +18,7 @@ constexpr auto* TAG = "CelulaCarga";
 constexpr const char* LOAD_CELL_PROPERTIES_FILE = "cell.properties";
 constexpr const char* KEY_COUNT = "count";
 constexpr const char* KEY_SELECTED = "selected";
+constexpr const char* KEY_MAX_TEST_TIME_SEC = "max_test_time_s";
 
 /** Fixed hardware/electrical values used by the conversion equation. */
 constexpr float EXCITATION_V = 5.0f;
@@ -32,6 +33,10 @@ struct SaveCellProfilesJob {
     LoadCellProfile profiles[MAX_LOAD_CELL_PROFILES];
     uint8_t count = 0;
     uint8_t selected = 0;
+};
+
+struct SaveMaxTestTimeJob {
+    float seconds = DEFAULT_MAX_TEST_TIME_SEC;
 };
 
 void capacityKey(char* out, size_t size, uint8_t index) {
@@ -70,6 +75,29 @@ void saveCellProfilesJob(void* argument) {
         preferences_put_int32(preferences, key,
                               static_cast<int32_t>(job->profiles[i].sensitivityMvPerV * 1000.0f + 0.5f));
     }
+    preferences_close(preferences);
+    delete job;
+}
+
+void saveMaxTestTimeJob(void* argument) {
+    auto* job = static_cast<SaveMaxTestTimeJob*>(argument);
+
+    char path[PATH_BUFFER_SIZE];
+    if (app_paths_get_user_data_path(APP_ID, LOAD_CELL_PROPERTIES_FILE, path, sizeof(path)) != ERROR_NONE) {
+        LOG_W(TAG, "cell: could not resolve settings path");
+        delete job;
+        return;
+    }
+
+    Preferences* preferences = preferences_open(path);
+    if (preferences == nullptr) {
+        LOG_W(TAG, "cell: could not open settings");
+        delete job;
+        return;
+    }
+
+    preferences_put_int32(preferences, KEY_MAX_TEST_TIME_SEC,
+                          static_cast<int32_t>(job->seconds + 0.5f));
     preferences_close(preferences);
     delete job;
 }
@@ -164,6 +192,42 @@ float loadCellForceNPerCount(const LoadCellProfile& profile) {
     const float codesAtCapacity = outputV * PGA_GAIN / REFERENCE_V * ADC_FULL_SCALE_CODES;
     if (codesAtCapacity <= 0.0f) return 0.0f;
     return profile.capacityKg * GRAVITY / codesAtCapacity;
+}
+
+float loadMaxTestTimeSec() {
+    char path[PATH_BUFFER_SIZE];
+    if (app_paths_get_user_data_path(APP_ID, LOAD_CELL_PROPERTIES_FILE, path, sizeof(path)) != ERROR_NONE) {
+        return DEFAULT_MAX_TEST_TIME_SEC;
+    }
+
+    Preferences* preferences = preferences_open(path);
+    if (preferences == nullptr) return DEFAULT_MAX_TEST_TIME_SEC;
+
+    int32_t storedSeconds = 0;
+    const bool hasValue = preferences_opt_int32(preferences, KEY_MAX_TEST_TIME_SEC, &storedSeconds);
+    preferences_close(preferences);
+    if (!hasValue) return DEFAULT_MAX_TEST_TIME_SEC;
+
+    float seconds = static_cast<float>(storedSeconds);
+    if (seconds < MIN_MAX_TEST_TIME_SEC) seconds = MIN_MAX_TEST_TIME_SEC;
+    if (seconds > MAX_MAX_TEST_TIME_SEC) seconds = MAX_MAX_TEST_TIME_SEC;
+    return seconds;
+}
+
+bool saveMaxTestTimeSec(float seconds) {
+    if (seconds < MIN_MAX_TEST_TIME_SEC) seconds = MIN_MAX_TEST_TIME_SEC;
+    if (seconds > MAX_MAX_TEST_TIME_SEC) seconds = MAX_MAX_TEST_TIME_SEC;
+
+    auto* job = new SaveMaxTestTimeJob;
+    if (job == nullptr) return false;
+    job->seconds = seconds;
+
+    if (file_ops_queue(saveMaxTestTimeJob, job, nullptr) != ERROR_NONE) {
+        LOG_E(TAG, "cell: failed to queue max test time save");
+        delete job;
+        return false;
+    }
+    return true;
 }
 
 } // namespace celulacarga

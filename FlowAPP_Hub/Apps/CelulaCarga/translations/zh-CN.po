@@ -169,3 +169,9 @@ msgstr "记录中"
 
 msgid "Finished"
 msgstr "已完成"
+
+msgid "Maximum test time"
+msgstr "最长测试时间"
+
+msgid "Motor direction"
+msgstr "电机方向"

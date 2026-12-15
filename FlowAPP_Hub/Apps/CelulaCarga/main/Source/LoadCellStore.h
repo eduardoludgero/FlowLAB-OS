@@ -11,6 +11,11 @@ constexpr uint8_t MAX_LOAD_CELL_PROFILES = 8;
 constexpr float DEFAULT_LOAD_CELL_CAPACITY_KG = 1000.0f;
 constexpr float DEFAULT_LOAD_CELL_SENSITIVITY_MV_PER_V = 2.0f;
 
+/** Safety limit for a real test, in seconds (the UI edits it in minutes). */
+constexpr float DEFAULT_MAX_TEST_TIME_SEC = 600.0f;
+constexpr float MIN_MAX_TEST_TIME_SEC = 1.0f;
+constexpr float MAX_MAX_TEST_TIME_SEC = 86400.0f;
+
 /** A registered load cell: rated capacity and sensitivity (excitation is fixed at 5 V). */
 struct LoadCellProfile {
     float capacityKg = DEFAULT_LOAD_CELL_CAPACITY_KG;
@@ -39,5 +44,11 @@ bool saveCellProfiles(const LoadCellProfile* profiles, uint8_t count, uint8_t se
  *   N_per_count       = capacityKg * g / codes_at_capacity
  */
 float loadCellForceNPerCount(const LoadCellProfile& profile);
+
+/** Loads the maximum test time from `cell.properties` (defaults to 10 minutes). */
+float loadMaxTestTimeSec();
+
+/** Queues the maximum test time (seconds) to be written by the file-ops task. */
+bool saveMaxTestTimeSec(float seconds);
 
 } // namespace celulacarga

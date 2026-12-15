@@ -68,6 +68,12 @@ public:
     void jogStart(MotorDirection direction);
     void jogStop();
 
+    /** Continuous motor motion owned by a running test; call stop() to end it. */
+    bool startTestMotion(MotorDirection direction);
+
+    /** Displacement since startTestMotion(), in mm, using the Driver Motor calibration. */
+    float testDisplacementMm() const;
+
     /** Moves exactly `revolutions` motor turns in the given direction. */
     bool moveRevolutions(MotorDirection direction, float revolutions);
 

@@ -53,6 +53,8 @@ constexpr uint8_t CMD_JOG_DOWN = 2;
 constexpr uint8_t CMD_MOVE_UP = 3;
 constexpr uint8_t CMD_MOVE_DOWN = 4;
 constexpr uint8_t CMD_EMERGENCY = 5;
+constexpr uint8_t CMD_TEST_UP = 6;
+constexpr uint8_t CMD_TEST_DOWN = 7;
 
 constexpr const char* GPIO_DEVICE_NAME = "gpio0";
 constexpr const char* PWM_COMPATIBLE = "espressif,esp32-pwm-ledc";
@@ -124,6 +126,8 @@ struct MotorController::Impl {
     std::atomic<uint8_t> commandType { CMD_IDLE };
     std::atomic<uint32_t> commandRevision { 0 };
     std::atomic<uint32_t> commandPulses { 0 };
+    /** Revolutions counted since the current test motion started. */
+    std::atomic<float> testRevolutions { 0.0f };
     std::atomic<uint8_t> state { static_cast<uint8_t>(MotorState::Idle) };
     std::atomic<uint8_t> direction { static_cast<uint8_t>(MotorDirection::Up) };
 
@@ -322,6 +326,7 @@ void MotorController::Impl::run() {
     uint8_t activeType = CMD_IDLE;
     uint32_t targetPulses = 0;
     double accumulatedPulses = 0.0;
+    double testPulses = 0.0;
     TickType_t lastTick = xTaskGetTickCount();
     TickType_t enableAtTick = 0;
 
@@ -356,10 +361,16 @@ void MotorController::Impl::run() {
             }
 
             const bool isMove = (command == CMD_MOVE_UP || command == CMD_MOVE_DOWN);
-            const bool isUp = (command == CMD_JOG_UP || command == CMD_MOVE_UP);
-            if (!isUp && command != CMD_JOG_DOWN && command != CMD_MOVE_DOWN) {
+            const bool isTest = (command == CMD_TEST_UP || command == CMD_TEST_DOWN);
+            const bool isUp = (command == CMD_JOG_UP || command == CMD_MOVE_UP || command == CMD_TEST_UP);
+            if (!isUp && command != CMD_JOG_DOWN && command != CMD_MOVE_DOWN && command != CMD_TEST_DOWN) {
                 state.store(static_cast<uint8_t>(MotorState::Error));
                 continue;
+            }
+
+            if (isTest) {
+                testPulses = 0.0;
+                testRevolutions.store(0.0f);
             }
 
             activeType = command;
@@ -367,7 +378,7 @@ void MotorController::Impl::run() {
             setEnable(true);
             enableAtTick = now + pdMS_TO_TICKS(ENABLE_DELAY_MS);
             phase = 1;
-            state.store(static_cast<uint8_t>(isMove ? MotorState::Moving : MotorState::Jogging));
+            state.store(static_cast<uint8_t>((isMove || isTest) ? MotorState::Moving : MotorState::Jogging));
 
             if (isMove) {
                 targetPulses = commandPulses.load();
@@ -416,6 +427,15 @@ void MotorController::Impl::run() {
                     activeType = CMD_IDLE;
                     commandType.store(CMD_IDLE);
                     state.store(static_cast<uint8_t>(MotorState::Idle));
+                }
+            }
+
+            const bool isTest = (activeType == CMD_TEST_UP || activeType == CMD_TEST_DOWN);
+            if (isTest && !startedThisTick) {
+                testPulses += static_cast<double>(frequencyHz.load()) * static_cast<double>(dtMs) / 1000.0;
+                const uint32_t ppr = pulsesPerRev.load();
+                if (ppr > 0) {
+                    testRevolutions.store(static_cast<float>(testPulses / static_cast<double>(ppr)));
                 }
             }
         }
@@ -557,6 +577,20 @@ void MotorController::jogStop() {
     if (!isReady()) return;
     impl_->commandType.store(CMD_IDLE);
     impl_->commandRevision.fetch_add(1);
+}
+
+bool MotorController::startTestMotion(MotorDirection direction) {
+    if (!isReady()) return false;
+    impl_->testRevolutions.store(0.0f);
+    impl_->commandPulses.store(0);
+    impl_->commandType.store(direction == MotorDirection::Up ? CMD_TEST_UP : CMD_TEST_DOWN);
+    impl_->commandRevision.fetch_add(1);
+    return true;
+}
+
+float MotorController::testDisplacementMm() const {
+    if (impl_ == nullptr || !impl_->started.load()) return 0.0f;
+    return impl_->testRevolutions.load() * mmPerRev();
 }
 
 bool MotorController::moveRevolutions(MotorDirection direction, float revolutions) {

@@ -253,3 +253,9 @@ msgstr "E-mail não configurado"
 
 msgid "Email busy"
 msgstr "Envio em andamento"
+
+msgid "Maximum test time"
+msgstr "Tempo máximo de teste"
+
+msgid "Motor direction"
+msgstr "Direção do motor"

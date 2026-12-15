@@ -169,3 +169,9 @@ msgstr "기록 중"
 
 msgid "Finished"
 msgstr "완료"
+
+msgid "Maximum test time"
+msgstr "최대 시험 시간"
+
+msgid "Motor direction"
+msgstr "모터 방향"

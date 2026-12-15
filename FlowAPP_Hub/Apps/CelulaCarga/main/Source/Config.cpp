@@ -48,25 +48,29 @@ constexpr ConfigField F_GAUGE_LENGTH = {
     ConfigFieldId::GaugeLength, ConfigFieldKind::Number, "Gauge length",
     nullptr, 0, 0.1f, 1000.0f, 50.0f, "mm",
 };
+constexpr ConfigField F_TEST_DIRECTION = {
+    ConfigFieldId::TestDirection, ConfigFieldKind::Choice, "Motor direction",
+    "Up\nDown", 0, 0.0f, 0.0f, 0.0f, "",
+};
 
 // Field lists per assay. Most assays share the same fields; the ones below add the field that
 // only their test method needs. The two rupture fields stay hidden until the Rupture stop method
 // is selected.
 const ConfigField COMMON[] = {
     F_STOP_MODE, F_STOP_VALUE, F_SHAPE, F_DIM_A, F_DIM_B, F_RUPTURE_CONFIRM, F_RUPTURE_MIN_FORCE,
-    F_GAUGE_LENGTH,
+    F_GAUGE_LENGTH, F_TEST_DIRECTION,
 };
 const ConfigField FATIGUE[] = {
     F_STOP_MODE, F_STOP_VALUE, F_SHAPE, F_DIM_A, F_DIM_B, F_CYCLES,
-    F_RUPTURE_CONFIRM, F_RUPTURE_MIN_FORCE,
+    F_RUPTURE_CONFIRM, F_RUPTURE_MIN_FORCE, F_TEST_DIRECTION,
 };
 const ConfigField FLEXURE[] = {
     F_STOP_MODE, F_STOP_VALUE, F_SHAPE, F_DIM_A, F_DIM_B, F_SPAN,
-    F_RUPTURE_CONFIRM, F_RUPTURE_MIN_FORCE,
+    F_RUPTURE_CONFIRM, F_RUPTURE_MIN_FORCE, F_TEST_DIRECTION,
 };
 const ConfigField FRICTION[] = {
     F_STOP_MODE, F_STOP_VALUE, F_SHAPE, F_DIM_A, F_DIM_B, F_NORMAL_LOAD,
-    F_RUPTURE_CONFIRM, F_RUPTURE_MIN_FORCE,
+    F_RUPTURE_CONFIRM, F_RUPTURE_MIN_FORCE, F_TEST_DIRECTION,
 };
 
 constexpr float PI = 3.14159265f;

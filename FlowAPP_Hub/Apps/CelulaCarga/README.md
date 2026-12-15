@@ -1,6 +1,6 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.12.4):
+App da célula de carga do FlowLAB OS. Estado atual (0.13.0):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total; também pede o e-mail do aluno no início. O CSV continua nomeado `professor_<data>`.
@@ -10,12 +10,18 @@ App da célula de carga do FlowLAB OS. Estado atual (0.12.4):
   A grade se ajusta à quantidade de imagens (4 colunas no retrato, 7 na paisagem).
 - **Curva própria por ensaio**: os perfis de curva de todos os 12 ensaios continuam em
   `main/Source/Assays.cpp`, mas apenas Tração e Flexão ficam disponíveis na interface.
-- **Ensaio de 5 s**: a aquisição simulada termina sozinha em `RUN_DURATION_SEC` (5 s), fechando o CSV.
+- **Duração do ensaio**: a aquisição simulada termina sozinha em `RUN_DURATION_SEC` (5 s), fechando o CSV. Em aquisição real, o limite de segurança é o campo **Tempo máximo de teste** (padrão **10 min**) da aba Célula de Carga.
+- **Movimento automático do motor**: ao pressionar **Iniciar ensaio**, o app também manda o motor girar na direção escolhida no campo **Motor direction** do ensaio. O motor para ao fim do ensaio, ao pressionar o botão de parar, ao sair da tela ou na emergência. A direção é configurável por ensaio (Subir/Descer); a escolha automática por tipo de ensaio pode substituir esse campo depois.
 - **Critério de parada configurável**: tempo, força, deslocamento ou **ruptura**. Em ruptura, o app
   acompanha o pico de força e encerra quando ela cai um percentual configurável (padrão 25%) e
   permanece abaixo por um tempo de confirmação (padrão 150 ms); uma força mínima de pico
   (padrão 50 N) evita disparos em ruído ou com a célula descarregada. Os campos de confirmação e
   força mínima aparecem na configuração apenas quando o método Ruptura é selecionado.
+- **Deslocamento real pelo motor**: se a calibração `mm/volta` foi feita na aba Driver Motor, o
+  gráfico e o critério de parada por deslocamento usam a distância calculada pelas voltas/pulsos do
+  motor durante o ensaio. Sem calibração, o eixo X continua sendo o tempo normalizado da simulação.
+- **Tara**: em aquisição real, o primeiro `raw` válido depois de iniciar o ensaio vira a tara
+  (`tareRaw_`); não é uma calibração de bancada, apenas o zero daquele ensaio.
 - **Configuração persistente por ensaio**: critério de parada, valor do critério, forma/dimensões e
   os demais campos ficam gravados em `Preferences` (`assay.properties`). As configurações são
   pré-carregadas na task do app na inicialização, então abrir um ensaio na task LVGL não acessa
@@ -43,7 +49,9 @@ App da célula de carga do FlowLAB OS. Estado atual (0.12.4):
   O canal LEDC é habilitado uma vez por sessão; parar o motor coloca o duty em 0%, evitando que o
   driver PWM reserve GPIO04 repetidamente a cada acionamento. Os botões **Subir**, **Descer** e
   **Emergência** também aparecem centralizados abaixo do gráfico na tela do ensaio; **Subir/Descer**
-  ficam desabilitados enquanto o teste está rodando.
+  ficam desabilitados enquanto o teste está rodando. O botão de emergência para o motor e também
+  encerra o ensaio em andamento. Ao iniciar um ensaio, o motor gira automaticamente na direção
+  configurada no campo **Motor direction** do ensaio.
 - **Leitura real do ADS1261** por SPI bit-bang nos GPIOs 28–33, a ~100 kHz; se o ID não responder,
   o app registra o motivo e volta para a curva simulada.
 - **Combobox** com as taxas **válidas** do ADS1261 (2,5–1200 S/s) e **gravação CSV** (`;`) iniciada pelo botão "Iniciar ensaio...".
@@ -99,7 +107,9 @@ A calibração fina contra um dinamômetro/referência continua para uma próxim
 
 Enquanto o canal de deformação não está ligado, o primeiro `raw` válido vira **tare** e o gráfico usa:
 
-- **X:** tempo normalizado pela duração do ensaio (não é deformação real);
+- **X:** tempo normalizado pela duração do ensaio (não é deformação real). Se o motor tiver
+  calibração `mm/volta` e estiver sendo comandado pelo ensaio, o app substitui esse X pelo
+  deslocamento calculado das voltas do motor;
 - **Y:** `(raw - tare) * N_por_count`, com o perfil da célula ativa.
 
 O rótulo **Force** mostra também o `ADC` em counts. O log registra `bring-up tare: raw=...` e
@@ -132,9 +142,10 @@ Modo (btns_mode)  →  E-mail (aluno e professor)  →  Ensaio (btns_essays)  �
      ↳ engrenagem: abas [E-mail], [Célula de Carga] e [Driver Motor]
 ```
 
-A engrenagem abre a tela de configurações em abas: **E-mail** (SHARED_SECRET do relay) e **Célula de
-Carga** (células cadastradas, capacidade em kg, sensibilidade em mV/V e botão **Cadastrar**). A lista
-de células fica salva em `cell.properties` e pode ser alternada pelo combobox.
+A engrenagem abre a tela de configurações em abas: **E-mail** (SHARED_SECRET do relay), **Célula de
+Carga** (células cadastradas, capacidade em kg, sensibilidade em mV/V, **Tempo máximo de teste** em
+minutos e botão **Cadastrar**) e **Driver Motor**. A lista de células e o tempo máximo ficam salvos
+em `cell.properties`, e a célula pode ser alternada pelo combobox.
 
 O ensaio escolhido define o título da barra e a curva desenhada na tela de execução. A interface
 mostra apenas Tração e Flexão; os demais arquivos de arte ficam guardados, mas não aparecem como
@@ -285,6 +296,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.12.2 (imagens da escolha de ensaio também em 1,5x) | 0.12.2 | 50 |
 | 0.12.3 (configurações de ensaio pré-carregadas na task do app, sem flash na LVGL) | 0.12.3 | 51 |
 | 0.12.4 (botões do motor abaixo do gráfico no ensaio; Subir/Descer desabilitados durante o teste) | 0.12.4 | 52 |
+| 0.13.0 (motor automático no ensaio, tempo máximo de 10 min, deslocamento pela calibração mm/volta) | 0.13.0 | 53 |
 
 ## Publicação no FlowApp Hub
 

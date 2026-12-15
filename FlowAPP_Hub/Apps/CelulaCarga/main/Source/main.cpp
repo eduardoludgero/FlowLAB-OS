@@ -71,6 +71,7 @@ int main(int argc, char* argv[]) {
     // Load the registered load cells on the app task, then make the selected one the conversion
     // profile before probing the ADS1261.
     loadCellProfiles(ctx.cellProfiles, ctx.cellProfileCount, ctx.cellProfileSelected);
+    ctx.maxTestTimeSec = loadMaxTestTimeSec();
     if (ctx.cellProfileSelected < ctx.cellProfileCount) {
         const LoadCellProfile& profile = ctx.cellProfiles[ctx.cellProfileSelected];
         ctx.sensor.setLoadCell(profile.capacityKg, profile.sensitivityMvPerV);

@@ -484,6 +484,7 @@ void startRun(Context* ctx) {
     // A manual jog must not stay active while the acquisition starts; the test-screen jog buttons
     // are disabled for the duration of the run.
     ctx->motor.stop();
+    ctx->testMotorActive = false;
     ctx->elapsedSec = 0.0f;
     ctx->nextSampleTime = 0.0f;
     ctx->lastTickMs = 0;
@@ -529,10 +530,30 @@ void startRun(Context* ctx) {
     ctx->running = true;
     updateStartButton(ctx);
     if (ctx->statusLabel) lv_label_set_text(ctx->statusLabel, tr("Recording"));
+
+    const MotorDirection direction =
+        configChoice(schema, ctx->configValues, ConfigFieldId::TestDirection) == 1
+            ? MotorDirection::Down
+            : MotorDirection::Up;
+    if (ctx->motor.startTestMotion(direction)) {
+        ctx->testMotorActive = true;
+        LOG_I(TAG, "test motor: direction %s", direction == MotorDirection::Up ? "up" : "down");
+        if (ctx->motor.mmPerRev() > 0.0f) {
+            LOG_I(TAG, "test displacement: %.6f mm/rev from motor calibration",
+                  static_cast<double>(ctx->motor.mmPerRev()));
+        } else {
+            LOG_W(TAG, "test displacement: motor not calibrated, X remains time-based");
+        }
+    } else {
+        LOG_W(TAG, "test motor unavailable; running without automatic motion");
+    }
 }
 
 void stopRun(Context* ctx) {
     LOG_I(TAG, "stop after %.1f s", static_cast<double>(ctx->elapsedSec));
+
+    ctx->motor.stop();
+    ctx->testMotorActive = false;
 
     const std::string csvName = ctx->csv.fileName();
     std::string csvPath;
@@ -661,7 +682,12 @@ void onRefresh(lv_timer_t* timer) {
     int generated = 0;
     bool ruptureDetected = false;
     while (ctx->nextSampleTime <= ctx->elapsedSec + dt && generated++ < 5000) {
-        const Sample sample = ctx->sensor.next(ctx->nextSampleTime, ctx->assay);
+        Sample sample = ctx->sensor.next(ctx->nextSampleTime, ctx->assay);
+        // When the test owns the motor and its mm/rev calibration exists, X is the distance the
+        // calibrated motor has travelled. Otherwise the sensor's time-based X remains in use.
+        if (ctx->testMotorActive && ctx->motor.mmPerRev() > 0.0f) {
+            sample.displacementMm = ctx->motor.testDisplacementMm();
+        }
         if (teacher) {
             ctx->csv.writeLine(buildTeacherCsvRow(sample, ctx->assay, ctx->runGeometry));
         } else {
@@ -728,7 +754,8 @@ void onRefresh(lv_timer_t* timer) {
                 break; // only the detector or the playback safety net ends it
         }
     }
-    if (!finished && ctx->elapsedSec >= ctx->sensor.durationSec()) finished = true;
+    const float safetyLimit = ctx->sensor.isReal() ? ctx->maxTestTimeSec : ctx->sensor.durationSec();
+    if (!finished && ctx->elapsedSec >= safetyLimit) finished = true;
     if (finished) {
         LOG_I(TAG, "run finished after %.1f s (rupture %d)", static_cast<double>(ctx->elapsedSec),
               ruptureDetected ? 1 : 0);
@@ -756,6 +783,7 @@ void onBack(lv_event_t* event) {
             showView(ctx, View::Email);
             break;
         case View::Test:
+            if (ctx->running) stopRun(ctx);
             showView(ctx, View::AssaySelection);
             break;
         case View::TestConfig:
@@ -876,6 +904,7 @@ void onRateChanged(lv_event_t* event) {
 void onSettings(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
     LOG_I(TAG, "settings pressed (assay %d)", static_cast<int>(ctx->assay));
+    if (ctx->running) stopRun(ctx);
     showView(ctx, View::TestConfig);
 }
 
@@ -1005,6 +1034,25 @@ void onSettingsTabChanged(lv_event_t* event) {
     }
 }
 
+void onCellMaxTimeChanged(lv_event_t* event) {
+    if (lv_event_get_code(event) != LV_EVENT_VALUE_CHANGED) return;
+    auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
+    float minutes = 0.0f;
+    if (ctx->cellMaxTimeInput == nullptr ||
+        !parsePositiveField(lv_textarea_get_text(ctx->cellMaxTimeInput), minutes)) {
+        return;
+    }
+    const float seconds = minutes * 60.0f;
+    if (seconds < MIN_MAX_TEST_TIME_SEC || seconds > MAX_MAX_TEST_TIME_SEC) return;
+    ctx->maxTestTimeSec = seconds;
+    if (!saveMaxTestTimeSec(seconds)) {
+        if (ctx->cellStatusLabel) lv_label_set_text(ctx->cellStatusLabel, tr("Could not save"));
+        return;
+    }
+    if (ctx->cellStatusLabel) lv_label_set_text(ctx->cellStatusLabel, tr("Configured"));
+    LOG_I(TAG, "max test time -> %.1f min", static_cast<double>(minutes));
+}
+
 void onCellSelected(lv_event_t* event) {
     if (lv_event_get_code(event) != LV_EVENT_VALUE_CHANGED) return;
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
@@ -1094,6 +1142,12 @@ void onMotorDownReleased(lv_event_t* event) {
 void onMotorEmergency(lv_event_t* event) {
     auto* ctx = static_cast<Context*>(lv_event_get_user_data(event));
     ctx->motor.emergencyStop();
+    if (ctx->running) {
+        stopRun(ctx);
+        // stopRun() normally stops the motor with CMD_IDLE; restore the emergency state.
+        ctx->motor.emergencyStop();
+        if (ctx->statusLabel) lv_label_set_text(ctx->statusLabel, tr("Emergency"));
+    }
     updateMotorStatusLabel(ctx);
 }
 
@@ -1490,6 +1544,25 @@ void buildSettings(Context* ctx) {
     lv_obj_t* sensitivityUnit = lv_label_create(sensitivityRow);
     lv_label_set_text(sensitivityUnit, "mV/V");
 
+    lv_obj_t* maxTimeLabel = lv_label_create(ctx->settingsCellPanel);
+    lv_label_set_text(maxTimeLabel, tr("Maximum test time"));
+    lv_obj_t* maxTimeRow = makeRow(ctx->settingsCellPanel);
+    lv_obj_set_width(maxTimeRow, LV_PCT(80));
+    lv_obj_set_style_pad_column(maxTimeRow, 6, 0);
+    ctx->cellMaxTimeInput = lv_textarea_create(maxTimeRow);
+    lv_textarea_set_one_line(ctx->cellMaxTimeInput, true);
+    lv_textarea_set_accepted_chars(ctx->cellMaxTimeInput, "0123456789.");
+    lv_textarea_set_max_length(ctx->cellMaxTimeInput, 10);
+    lv_obj_set_flex_grow(ctx->cellMaxTimeInput, 1);
+    char maxTimeBuffer[24];
+    snprintf(maxTimeBuffer, sizeof(maxTimeBuffer), "%g",
+             static_cast<double>(ctx->maxTestTimeSec / 60.0f));
+    lv_textarea_set_text(ctx->cellMaxTimeInput, maxTimeBuffer);
+    lv_obj_add_event_cb(ctx->cellMaxTimeInput, onCellMaxTimeChanged, LV_EVENT_VALUE_CHANGED, ctx);
+    lv_obj_add_event_cb(ctx->cellMaxTimeInput, onNumericFieldFocused, LV_EVENT_FOCUSED, nullptr);
+    lv_obj_t* maxTimeUnit = lv_label_create(maxTimeRow);
+    lv_label_set_text(maxTimeUnit, "min");
+
     makeButton(ctx->settingsCellPanel, tr("Register"), onRegisterCell, ctx, LV_PCT(60));
 
     ctx->cellStatusLabel = lv_label_create(ctx->settingsCellPanel);
@@ -1715,7 +1788,8 @@ bool isLandscape() {
 
 /** Whether a field belongs to the left column (test control) rather than the right (specimen). */
 bool isLeftField(ConfigFieldId id) {
-    return id != ConfigFieldId::Shape && id != ConfigFieldId::DimA && id != ConfigFieldId::DimB;
+    return id != ConfigFieldId::Shape && id != ConfigFieldId::DimA && id != ConfigFieldId::DimB &&
+           id != ConfigFieldId::TestDirection;
 }
 
 /** Width (px) of a text at the given font, measured with a temporary label. */
@@ -2025,6 +2099,7 @@ void buildView(Context* ctx) {
     ctx->cellDropdown = nullptr;
     ctx->cellCapacityInput = nullptr;
     ctx->cellSensitivityInput = nullptr;
+    ctx->cellMaxTimeInput = nullptr;
     ctx->cellStatusLabel = nullptr;
     ctx->unavailableLabel = nullptr;
     ctx->configAreaLabel = nullptr;
@@ -2153,6 +2228,7 @@ void uiDestroyWidgets(void* userData) {
     ctx->cellDropdown = nullptr;
     ctx->cellCapacityInput = nullptr;
     ctx->cellSensitivityInput = nullptr;
+    ctx->cellMaxTimeInput = nullptr;
     ctx->cellStatusLabel = nullptr;
     ctx->unavailableLabel = nullptr;
     ctx->configAreaLabel = nullptr;

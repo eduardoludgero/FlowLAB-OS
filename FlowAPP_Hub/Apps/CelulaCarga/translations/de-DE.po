@@ -169,3 +169,9 @@ msgstr "Aufnahme"
 
 msgid "Finished"
 msgstr "Fertig"
+
+msgid "Maximum test time"
+msgstr "Maximale Testzeit"
+
+msgid "Motor direction"
+msgstr "Motorrichtung"
