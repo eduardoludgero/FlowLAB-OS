@@ -22,6 +22,15 @@
 
 namespace celulacarga {
 
+/** In-memory copy of one assay's saved configuration, loaded on the app task at startup. */
+struct AssayConfigCacheEntry {
+    AssayType assay = AssayType::Traction;
+    ConfigValue values[MAX_CONFIG_FIELDS] {};
+    float stopMethodValues[STOP_METHOD_COUNT] {};
+};
+
+constexpr uint8_t MAX_ASSAY_CONFIGS = 16;
+
 /**
  * App state, owned by main() and passed as the window's user_data.
  *
@@ -91,6 +100,9 @@ struct Context {
     // ── Configuration (current assay; loaded from flash when the assay is chosen) ──
     ConfigValue configValues[MAX_CONFIG_FIELDS] = {};
     uint8_t configFieldCount = 0;
+    /** Saved configurations preloaded on the app task, so opening an assay never reads flash. */
+    AssayConfigCacheEntry assayConfigs[MAX_ASSAY_CONFIGS] = {};
+    uint8_t assayConfigCount = 0;
     /** Last StopValue of each stop method, so switching methods preserves what the user typed. */
     float stopMethodValues[STOP_METHOD_COUNT] = { 5.0f, 5.0f, 5.0f, 25.0f };
     /** Live "Area: …" label on the configuration screen. */
@@ -112,6 +124,9 @@ struct Context {
     lv_obj_t* statusLabel = nullptr;
     lv_obj_t* startButton = nullptr;
     lv_obj_t* startButtonLabel = nullptr;
+    /** Motor jog buttons on the test screen; disabled while a test is running. */
+    lv_obj_t* testMotorUpButton = nullptr;
+    lv_obj_t* testMotorDownButton = nullptr;
     lv_obj_t* rateDropdown = nullptr;
     lv_obj_t* emailInput = nullptr;
     lv_obj_t* emailErrorLabel = nullptr;

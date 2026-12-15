@@ -7,6 +7,7 @@
 // LVGL) and recorded to a ";"-separated CSV.
 
 #include "AppContext.h"
+#include "AssayConfigStore.h"
 #include "Assets.h"
 #include "Assays.h"
 #include "Layout.h"
@@ -73,6 +74,21 @@ int main(int argc, char* argv[]) {
     if (ctx.cellProfileSelected < ctx.cellProfileCount) {
         const LoadCellProfile& profile = ctx.cellProfiles[ctx.cellProfileSelected];
         ctx.sensor.setLoadCell(profile.capacityKg, profile.sensitivityMvPerV);
+    }
+
+    // Preload the saved assay configurations on the app task. Opening an assay from the LVGL task
+    // must not touch Preferences/flash (the firmware logs an error for file access there).
+    const AssayType activeAssays[] = { AssayType::Traction, AssayType::Flexure };
+    for (const AssayType assay : activeAssays) {
+        if (ctx.assayConfigCount >= MAX_ASSAY_CONFIGS) break;
+        AssayConfigCacheEntry& entry = ctx.assayConfigs[ctx.assayConfigCount++];
+        entry.assay = assay;
+        const ConfigSchema schema = configSchemaFor(assay);
+        configDefaultsFor(assay, entry.values);
+        for (uint8_t i = 0; i < STOP_METHOD_COUNT; i++) {
+            entry.stopMethodValues[i] = stopMethodDefaultValue(static_cast<StopMethod>(i));
+        }
+        loadAssayConfig(assay, schema, entry.values, entry.stopMethodValues);
     }
 
     // Probe the ADS1261 once on the app task (not on the LVGL task) so the log shows whether

@@ -1,6 +1,6 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.12.2):
+App da célula de carga do FlowLAB OS. Estado atual (0.12.4):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total; também pede o e-mail do aluno no início. O CSV continua nomeado `professor_<data>`.
@@ -17,8 +17,10 @@ App da célula de carga do FlowLAB OS. Estado atual (0.12.2):
   (padrão 50 N) evita disparos em ruído ou com a célula descarregada. Os campos de confirmação e
   força mínima aparecem na configuração apenas quando o método Ruptura é selecionado.
 - **Configuração persistente por ensaio**: critério de parada, valor do critério, forma/dimensões e
-  os demais campos ficam gravados em `Preferences` (`assay.properties`). Ao voltar a Tração ou
-  Flexão, cada ensaio recarrega a sua própria configuração; alterar um não altera o outro.
+  os demais campos ficam gravados em `Preferences` (`assay.properties`). As configurações são
+  pré-carregadas na task do app na inicialização, então abrir um ensaio na task LVGL não acessa
+  flash. Ao voltar a Tração ou Flexão, cada ensaio usa a sua própria configuração; alterar um não
+  altera o outro.
 - **Relatório do modo professor**: o CSV traz um cabeçalho com a célula de carga ativa (capacidade,
   mV/V e N/count), o critério de parada completo, o corpo de prova e as medidas, e colunas com os
   resultados das equações: em tração, área, tensão, deformação e módulo de elasticidade; em flexão,
@@ -39,7 +41,9 @@ App da célula de carga do FlowLAB OS. Estado atual (0.12.2):
   As polaridades assumidas no código são ENABLE ativo em alto e DIR alto = Subir; se o relé ou o
   opto estiverem invertidos na ligação, ajuste as constantes em `MotorControl.cpp`.
   O canal LEDC é habilitado uma vez por sessão; parar o motor coloca o duty em 0%, evitando que o
-  driver PWM reserve GPIO04 repetidamente a cada acionamento.
+  driver PWM reserve GPIO04 repetidamente a cada acionamento. Os botões **Subir**, **Descer** e
+  **Emergência** também aparecem centralizados abaixo do gráfico na tela do ensaio; **Subir/Descer**
+  ficam desabilitados enquanto o teste está rodando.
 - **Leitura real do ADS1261** por SPI bit-bang nos GPIOs 28–33, a ~100 kHz; se o ID não responder,
   o app registra o motivo e volta para a curva simulada.
 - **Combobox** com as taxas **válidas** do ADS1261 (2,5–1200 S/s) e **gravação CSV** (`;`) iniciada pelo botão "Iniciar ensaio...".
@@ -279,6 +283,8 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.12.0 (aba Driver Motor: ENABLE/direção/clock, PWM, RPM, calibração e emergência) | 0.12.0 | 48 |
 | 0.12.1 (layout do Driver Motor e GPIO04 do LEDC sem re-reserva a cada acionamento) | 0.12.1 | 49 |
 | 0.12.2 (imagens da escolha de ensaio também em 1,5x) | 0.12.2 | 50 |
+| 0.12.3 (configurações de ensaio pré-carregadas na task do app, sem flash na LVGL) | 0.12.3 | 51 |
+| 0.12.4 (botões do motor abaixo do gráfico no ensaio; Subir/Descer desabilitados durante o teste) | 0.12.4 | 52 |
 
 ## Publicação no FlowApp Hub
 

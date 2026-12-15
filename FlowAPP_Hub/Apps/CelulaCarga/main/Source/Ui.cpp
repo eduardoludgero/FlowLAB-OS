@@ -254,12 +254,27 @@ void openTest(Context* ctx, AssayType assay) {
     ctx->assay = assay;
     const ConfigSchema schema = configSchemaFor(assay);
     ctx->configFieldCount = schema.count;
-    configDefaultsFor(assay, ctx->configValues);
-    for (uint8_t i = 0; i < STOP_METHOD_COUNT; i++) {
-        ctx->stopMethodValues[i] = stopMethodDefaultValue(static_cast<StopMethod>(i));
+
+    bool loadedFromCache = false;
+    for (uint8_t i = 0; i < ctx->assayConfigCount; i++) {
+        const AssayConfigCacheEntry& entry = ctx->assayConfigs[i];
+        if (entry.assay != assay) continue;
+        for (uint8_t f = 0; f < schema.count; f++) {
+            ctx->configValues[f] = entry.values[f];
+        }
+        for (uint8_t m = 0; m < STOP_METHOD_COUNT; m++) {
+            ctx->stopMethodValues[m] = entry.stopMethodValues[m];
+        }
+        loadedFromCache = true;
+        break;
     }
-    // Load what the user left saved for this assay; missing/invalid fields keep the defaults above.
-    loadAssayConfig(assay, schema, ctx->configValues, ctx->stopMethodValues);
+    if (!loadedFromCache) {
+        configDefaultsFor(assay, ctx->configValues);
+        for (uint8_t i = 0; i < STOP_METHOD_COUNT; i++) {
+            ctx->stopMethodValues[i] = stopMethodDefaultValue(static_cast<StopMethod>(i));
+        }
+    }
+
     const int stopValueIdx = configFieldIndex(schema, ConfigFieldId::StopValue);
     if (stopValueIdx >= 0) {
         const StopMethod method = stopMethodFromIndex(configChoice(schema, ctx->configValues, ConfigFieldId::StopMode));
@@ -271,6 +286,22 @@ void openTest(Context* ctx, AssayType assay) {
         }
     }
     showView(ctx, View::Test);
+}
+
+/** Mirrors the current configuration into the in-memory cache used when the assay is reopened. */
+void storeAssayConfigCache(Context* ctx) {
+    const ConfigSchema schema = configSchemaFor(ctx->assay);
+    for (uint8_t i = 0; i < ctx->assayConfigCount; i++) {
+        AssayConfigCacheEntry& entry = ctx->assayConfigs[i];
+        if (entry.assay != ctx->assay) continue;
+        for (uint8_t f = 0; f < schema.count; f++) {
+            entry.values[f] = ctx->configValues[f];
+        }
+        for (uint8_t m = 0; m < STOP_METHOD_COUNT; m++) {
+            entry.stopMethodValues[m] = ctx->stopMethodValues[m];
+        }
+        return;
+    }
 }
 
 /** Refreshes the live area label of the configuration screen. */
@@ -385,6 +416,16 @@ void updateStartButton(Context* ctx) {
     if (ctx->startButtonLabel) {
         lv_label_set_text(ctx->startButtonLabel, ctx->running ? tr("Stop test") : tr("Start test..."));
     }
+
+    lv_obj_t* jogButtons[] = { ctx->testMotorUpButton, ctx->testMotorDownButton };
+    for (lv_obj_t* button : jogButtons) {
+        if (button == nullptr) continue;
+        if (ctx->running) {
+            lv_obj_add_state(button, LV_STATE_DISABLED);
+        } else {
+            lv_obj_remove_state(button, LV_STATE_DISABLED);
+        }
+    }
 }
 
 /**
@@ -440,6 +481,9 @@ bool updateRuptureDetection(Context* ctx, const Sample& sample) {
 }
 
 void startRun(Context* ctx) {
+    // A manual jog must not stay active while the acquisition starts; the test-screen jog buttons
+    // are disabled for the duration of the run.
+    ctx->motor.stop();
     ctx->elapsedSec = 0.0f;
     ctx->nextSampleTime = 0.0f;
     ctx->lastTickMs = 0;
@@ -1153,6 +1197,7 @@ void onConfigChanged(lv_event_t* event) {
     ctx->configValues[fieldIndex].index = newIndex;
     updateConfigArea(ctx);
     updateDimFields(ctx);
+    storeAssayConfigCache(ctx);
     saveAssayConfig(ctx->assay, schema, ctx->configValues, ctx->stopMethodValues);
 }
 
@@ -1185,6 +1230,7 @@ void onConfigNumberChanged(lv_event_t* event) {
     if (end != buffer && value >= min && value <= max) {
         ctx->configValues[fieldIndex].number = value;
         updateConfigArea(ctx);
+        storeAssayConfigCache(ctx);
         saveAssayConfig(ctx->assay, schema, ctx->configValues, ctx->stopMethodValues);
     }
 }
@@ -1296,6 +1342,58 @@ void buildEmail(Context* ctx) {
     lv_obj_add_flag(ctx->emailErrorLabel, LV_OBJ_FLAG_HIDDEN);
 
     makeButton(ctx->content, tr("Continue"), onEmailContinue, ctx, LV_PCT(60));
+}
+
+/** Up / Down / Emergency image-button row, shared by the motor tab and the test screen. */
+lv_obj_t* buildMotorControlsRow(Context* ctx, lv_obj_t* parent, lv_obj_t** upOut, lv_obj_t** downOut) {
+    lv_obj_t* buttonRow = makeRow(parent);
+    lv_obj_set_style_pad_column(buttonRow, TILE_GAP, 0);
+    lv_obj_set_flex_align(buttonRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_remove_flag(buttonRow, LV_OBJ_FLAG_SCROLLABLE);
+
+    const ImageButton* upAsset = findImageButton(ctx->motorButtons, "Subir.svg");
+    const ImageButton* downAsset = findImageButton(ctx->motorButtons, "Descer.svg");
+    const ImageButton* emergencyAsset = findImageButton(ctx->motorButtons, "Emergencia.svg");
+
+    lv_obj_t* upButton = nullptr;
+    lv_obj_t* downButton = nullptr;
+    if (upAsset != nullptr && downAsset != nullptr && emergencyAsset != nullptr) {
+        upButton = makeImageTile(buttonRow, *upAsset, tr("Up"), MOTOR_ART_WIDTH, MOTOR_ART_HEIGHT, nullptr, ctx);
+        lv_obj_add_event_cb(upButton, onMotorUpPressed, LV_EVENT_PRESSED, ctx);
+        lv_obj_add_event_cb(upButton, onMotorUpReleased, LV_EVENT_RELEASED, ctx);
+        lv_obj_add_event_cb(upButton, onMotorUpReleased, LV_EVENT_PRESS_LOST, ctx);
+
+        downButton = makeImageTile(buttonRow, *downAsset, tr("Down"), MOTOR_ART_WIDTH, MOTOR_ART_HEIGHT,
+                                   nullptr, ctx);
+        lv_obj_add_event_cb(downButton, onMotorDownPressed, LV_EVENT_PRESSED, ctx);
+        lv_obj_add_event_cb(downButton, onMotorDownReleased, LV_EVENT_RELEASED, ctx);
+        lv_obj_add_event_cb(downButton, onMotorDownReleased, LV_EVENT_PRESS_LOST, ctx);
+
+        lv_obj_t* emergencyButton = makeImageTile(buttonRow, *emergencyAsset, tr("Emergency"),
+                                                  MOTOR_ART_WIDTH, MOTOR_ART_HEIGHT, nullptr, ctx);
+        if (lv_obj_get_child_count(emergencyButton) >= 2) {
+            lv_obj_t* emergencyLabel = lv_obj_get_child(emergencyButton, 1);
+            if (emergencyLabel != nullptr) {
+                lv_obj_set_style_text_font(emergencyLabel, lvgl_get_text_font(FONT_SIZE_SMALL), 0);
+            }
+        }
+        lv_obj_add_event_cb(emergencyButton, onMotorEmergency, LV_EVENT_PRESSED, ctx);
+    } else {
+        upButton = makeButton(buttonRow, tr("Up"), nullptr, ctx, LV_PCT(30));
+        lv_obj_add_event_cb(upButton, onMotorUpPressed, LV_EVENT_PRESSED, ctx);
+        lv_obj_add_event_cb(upButton, onMotorUpReleased, LV_EVENT_RELEASED, ctx);
+        lv_obj_add_event_cb(upButton, onMotorUpReleased, LV_EVENT_PRESS_LOST, ctx);
+        downButton = makeButton(buttonRow, tr("Down"), nullptr, ctx, LV_PCT(30));
+        lv_obj_add_event_cb(downButton, onMotorDownPressed, LV_EVENT_PRESSED, ctx);
+        lv_obj_add_event_cb(downButton, onMotorDownReleased, LV_EVENT_RELEASED, ctx);
+        lv_obj_add_event_cb(downButton, onMotorDownReleased, LV_EVENT_PRESS_LOST, ctx);
+        lv_obj_t* emergencyButton = makeButton(buttonRow, tr("Emergency"), nullptr, ctx, LV_PCT(30));
+        lv_obj_add_event_cb(emergencyButton, onMotorEmergency, LV_EVENT_PRESSED, ctx);
+    }
+
+    if (upOut != nullptr) *upOut = upButton;
+    if (downOut != nullptr) *downOut = downButton;
+    return buttonRow;
 }
 
 void buildSettings(Context* ctx) {
@@ -1411,51 +1509,7 @@ void buildSettings(Context* ctx) {
     lv_obj_t* motorTitle = lv_label_create(ctx->settingsMotorPanel);
     lv_label_set_text(motorTitle, tr("Driver Motor"));
 
-    const ImageButton* upAsset = findImageButton(ctx->motorButtons, "Subir.svg");
-    const ImageButton* downAsset = findImageButton(ctx->motorButtons, "Descer.svg");
-    const ImageButton* emergencyAsset = findImageButton(ctx->motorButtons, "Emergencia.svg");
-    if (upAsset != nullptr && downAsset != nullptr && emergencyAsset != nullptr) {
-        lv_obj_t* buttonRow = makeRow(ctx->settingsMotorPanel);
-        lv_obj_set_style_pad_column(buttonRow, TILE_GAP, 0);
-        lv_obj_set_flex_align(buttonRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        lv_obj_remove_flag(buttonRow, LV_OBJ_FLAG_SCROLLABLE);
-
-        lv_obj_t* upTile = makeImageTile(buttonRow, *upAsset, tr("Up"), MOTOR_ART_WIDTH, MOTOR_ART_HEIGHT,
-                                         nullptr, ctx);
-        lv_obj_add_event_cb(upTile, onMotorUpPressed, LV_EVENT_PRESSED, ctx);
-        lv_obj_add_event_cb(upTile, onMotorUpReleased, LV_EVENT_RELEASED, ctx);
-        lv_obj_add_event_cb(upTile, onMotorUpReleased, LV_EVENT_PRESS_LOST, ctx);
-
-        lv_obj_t* downTile = makeImageTile(buttonRow, *downAsset, tr("Down"), MOTOR_ART_WIDTH, MOTOR_ART_HEIGHT,
-                                           nullptr, ctx);
-        lv_obj_add_event_cb(downTile, onMotorDownPressed, LV_EVENT_PRESSED, ctx);
-        lv_obj_add_event_cb(downTile, onMotorDownReleased, LV_EVENT_RELEASED, ctx);
-        lv_obj_add_event_cb(downTile, onMotorDownReleased, LV_EVENT_PRESS_LOST, ctx);
-
-        lv_obj_t* emergencyTile = makeImageTile(buttonRow, *emergencyAsset, tr("Emergency"),
-                                                MOTOR_ART_WIDTH, MOTOR_ART_HEIGHT, nullptr, ctx);
-        if (lv_obj_get_child_count(emergencyTile) >= 2) {
-            lv_obj_t* emergencyLabel = lv_obj_get_child(emergencyTile, 1);
-            if (emergencyLabel != nullptr) {
-                lv_obj_set_style_text_font(emergencyLabel, lvgl_get_text_font(FONT_SIZE_SMALL), 0);
-            }
-        }
-        lv_obj_add_event_cb(emergencyTile, onMotorEmergency, LV_EVENT_PRESSED, ctx);
-    } else {
-        lv_obj_t* buttonRow = makeRow(ctx->settingsMotorPanel);
-        lv_obj_set_style_pad_column(buttonRow, TILE_GAP, 0);
-        lv_obj_set_flex_align(buttonRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        lv_obj_t* upButton = makeButton(buttonRow, tr("Up"), nullptr, ctx, LV_PCT(30));
-        lv_obj_add_event_cb(upButton, onMotorUpPressed, LV_EVENT_PRESSED, ctx);
-        lv_obj_add_event_cb(upButton, onMotorUpReleased, LV_EVENT_RELEASED, ctx);
-        lv_obj_add_event_cb(upButton, onMotorUpReleased, LV_EVENT_PRESS_LOST, ctx);
-        lv_obj_t* downButton = makeButton(buttonRow, tr("Down"), nullptr, ctx, LV_PCT(30));
-        lv_obj_add_event_cb(downButton, onMotorDownPressed, LV_EVENT_PRESSED, ctx);
-        lv_obj_add_event_cb(downButton, onMotorDownReleased, LV_EVENT_RELEASED, ctx);
-        lv_obj_add_event_cb(downButton, onMotorDownReleased, LV_EVENT_PRESS_LOST, ctx);
-        lv_obj_t* emergencyButton = makeButton(buttonRow, tr("Emergency"), nullptr, ctx, LV_PCT(30));
-        lv_obj_add_event_cb(emergencyButton, onMotorEmergency, LV_EVENT_PRESSED, ctx);
-    }
+    buildMotorControlsRow(ctx, ctx->settingsMotorPanel, nullptr, nullptr);
 
     ctx->motorStatusLabel = lv_label_create(ctx->settingsMotorPanel);
     updateMotorStatusLabel(ctx);
@@ -1906,6 +1960,9 @@ void buildTest(Context* ctx) {
     lv_obj_set_width(displacementAxis, LV_PCT(100));
     lv_obj_set_style_text_align(displacementAxis, LV_TEXT_ALIGN_CENTER, 0);
 
+    // Manual motor controls under the graph, centred. Up/Down are disabled while the test runs.
+    buildMotorControlsRow(ctx, ctx->content, &ctx->testMotorUpButton, &ctx->testMotorDownButton);
+
     // Spacer: keeps the status/start row at the bottom of the screen.
     lv_obj_t* spacer = lv_obj_create(ctx->content);
     lv_obj_remove_style_all(spacer);
@@ -1945,6 +2002,8 @@ void buildView(Context* ctx) {
     ctx->statusLabel = nullptr;
     ctx->startButton = nullptr;
     ctx->startButtonLabel = nullptr;
+    ctx->testMotorUpButton = nullptr;
+    ctx->testMotorDownButton = nullptr;
     ctx->rateDropdown = nullptr;
     ctx->emailInput = nullptr;
     ctx->emailErrorLabel = nullptr;
@@ -2071,6 +2130,8 @@ void uiDestroyWidgets(void* userData) {
     ctx->statusLabel = nullptr;
     ctx->startButton = nullptr;
     ctx->startButtonLabel = nullptr;
+    ctx->testMotorUpButton = nullptr;
+    ctx->testMotorDownButton = nullptr;
     ctx->rateDropdown = nullptr;
     ctx->emailInput = nullptr;
     ctx->emailErrorLabel = nullptr;

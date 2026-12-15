@@ -12,7 +12,7 @@
     {
       "id": "flowlab.celulacarga",
       "name": "CelulaCarga",
-      "version": 50,
+      "version": 52,
       "description": "Ensaio de tração/flexão e driver motor"
     },
     {
