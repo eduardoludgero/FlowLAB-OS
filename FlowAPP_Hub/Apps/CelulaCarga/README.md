@@ -1,6 +1,6 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.12.0):
+App da célula de carga do FlowLAB OS. Estado atual (0.12.1):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total; também pede o e-mail do aluno no início. O CSV continua nomeado `professor_<data>`.
@@ -38,6 +38,8 @@ App da célula de carga do FlowLAB OS. Estado atual (0.12.0):
   informa-se o deslocamento medido em mm e o app salva `mm/volta` em `motor.properties`.
   As polaridades assumidas no código são ENABLE ativo em alto e DIR alto = Subir; se o relé ou o
   opto estiverem invertidos na ligação, ajuste as constantes em `MotorControl.cpp`.
+  O canal LEDC é habilitado uma vez por sessão; parar o motor coloca o duty em 0%, evitando que o
+  driver PWM reserve GPIO04 repetidamente a cada acionamento.
 - **Leitura real do ADS1261** por SPI bit-bang nos GPIOs 28–33, a ~100 kHz; se o ID não responder,
   o app registra o motivo e volta para a curva simulada.
 - **Combobox** com as taxas **válidas** do ADS1261 (2,5–1200 S/s) e **gravação CSV** (`;`) iniciada pelo botão "Iniciar ensaio...".
@@ -275,6 +277,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.10.0 (equações de tração/flexão e cabeçalho ampliado no CSV do modo professor) | 0.10.0 | 46 |
 | 0.11.0 (cabeçalho no CSV do aluno, botões de escolha de ensaio em 1,5x) | 0.11.0 | 47 |
 | 0.12.0 (aba Driver Motor: ENABLE/direção/clock, PWM, RPM, calibração e emergência) | 0.12.0 | 48 |
+| 0.12.1 (layout do Driver Motor e GPIO04 do LEDC sem re-reserva a cada acionamento) | 0.12.1 | 49 |
 
 ## Publicação no FlowApp Hub
 

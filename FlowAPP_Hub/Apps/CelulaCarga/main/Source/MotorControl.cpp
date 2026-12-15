@@ -108,6 +108,8 @@ struct MotorController::Impl {
     Device pwmDevice {};
     Esp32PwmLedcConfig pwmConfig {};
     bool pwmReady = false;
+    /** True while the 50% pulse train is being emitted; false keeps the LEDC pin at 0%. */
+    bool pulseOutputOn = false;
 
     TaskHandle_t task = nullptr;
     std::atomic<bool> stopRequested { false };
@@ -131,6 +133,7 @@ struct MotorController::Impl {
     void setEnable(bool enabled);
     void setDirectionPin(MotorDirection dir);
     bool applyFrequency();
+    bool setPulseOutput(bool on);
     void stopOutput();
     void run();
 };
@@ -162,7 +165,7 @@ bool MotorController::Impl::initHardware() {
 
     pwmConfig.pin = GpioPinSpec { gpio, static_cast<gpio_pin_t>(PIN_CLOCK), GPIO_FLAG_NONE };
     pwmConfig.period_ns = periodNsForFrequency(frequencyHz.load());
-    pwmConfig.duty_ns = pwmConfig.period_ns / 2;
+    pwmConfig.duty_ns = 0;
     pwmConfig.inverted = false;
     pwmConfig.duty_resolution = resolutionForFrequency(frequencyHz.load());
     pwmConfig.ledc_timer = MOTOR_TIMER;
@@ -186,8 +189,17 @@ bool MotorController::Impl::initHardware() {
         return false;
     }
     pwmReady = true;
+    pulseOutputOn = false;
 
     if (!applyFrequency()) {
+        deinitHardware();
+        return false;
+    }
+
+    // Enable the LEDC channel once for the lifetime of the app. Its pin is reserved by the
+    // firmware's PWM driver; enabling/disabling the channel on every jog made the driver reserve
+    // GPIO4 again and print "GPIO 4 is not usable". Stopping is done by setting duty to 0%.
+    if (pwm_enable(&pwmDevice) != ERROR_NONE) {
         deinitHardware();
         return false;
     }
@@ -270,16 +282,29 @@ bool MotorController::Impl::applyFrequency() {
     if (hz > MotorController::MAX_FREQUENCY_HZ) hz = MotorController::MAX_FREQUENCY_HZ;
 
     const uint32_t period = periodNsForFrequency(hz);
+    const uint32_t duty = pulseOutputOn ? period / 2 : 0;
     pwmConfig.duty_resolution = resolutionForFrequency(hz);
     pwmConfig.period_ns = period;
-    pwmConfig.duty_ns = period / 2;
+    pwmConfig.duty_ns = duty;
 
     if (pwm_set_period(&pwmDevice, period) != ERROR_NONE) {
         LOG_W(TAG, "could not set PWM period for %u Hz", static_cast<unsigned>(hz));
         return false;
     }
-    if (pwm_set_duty(&pwmDevice, period / 2) != ERROR_NONE) {
+    if (pwm_set_duty(&pwmDevice, duty) != ERROR_NONE) {
         LOG_W(TAG, "could not set PWM duty for %u Hz", static_cast<unsigned>(hz));
+        return false;
+    }
+    return true;
+}
+
+bool MotorController::Impl::setPulseOutput(bool on) {
+    if (!pwmReady) return false;
+    pulseOutputOn = on;
+    const uint32_t duty = on ? pwmConfig.period_ns / 2 : 0;
+    pwmConfig.duty_ns = duty;
+    if (pwm_set_duty(&pwmDevice, duty) != ERROR_NONE) {
+        LOG_W(TAG, "could not %s pulse output", on ? "start" : "stop");
         return false;
     }
     return true;
@@ -287,7 +312,7 @@ bool MotorController::Impl::applyFrequency() {
 
 void MotorController::Impl::stopOutput() {
     if (!pwmReady) return;
-    pwm_disable(&pwmDevice);
+    setPulseOutput(false);
     setEnable(false);
 }
 
@@ -358,14 +383,7 @@ void MotorController::Impl::run() {
 
         if (phase == 1 && now >= enableAtTick) {
             frequencyDirty.store(false);
-            if (!applyFrequency()) {
-                stopOutput();
-                phase = 0;
-                activeType = CMD_IDLE;
-                state.store(static_cast<uint8_t>(MotorState::Error));
-                continue;
-            }
-            if (pwm_enable(&pwmDevice) != ERROR_NONE) {
+            if (!applyFrequency() || !setPulseOutput(true)) {
                 stopOutput();
                 phase = 0;
                 activeType = CMD_IDLE;

@@ -1434,6 +1434,12 @@ void buildSettings(Context* ctx) {
 
         lv_obj_t* emergencyTile = makeImageTile(buttonRow, *emergencyAsset, tr("Emergency"),
                                                 MOTOR_ART_WIDTH, MOTOR_ART_HEIGHT, nullptr, ctx);
+        if (lv_obj_get_child_count(emergencyTile) >= 2) {
+            lv_obj_t* emergencyLabel = lv_obj_get_child(emergencyTile, 1);
+            if (emergencyLabel != nullptr) {
+                lv_obj_set_style_text_font(emergencyLabel, lvgl_get_text_font(FONT_SIZE_SMALL), 0);
+            }
+        }
         lv_obj_add_event_cb(emergencyTile, onMotorEmergency, LV_EVENT_PRESSED, ctx);
     } else {
         lv_obj_t* buttonRow = makeRow(ctx->settingsMotorPanel);
@@ -1454,16 +1460,37 @@ void buildSettings(Context* ctx) {
     ctx->motorStatusLabel = lv_label_create(ctx->settingsMotorPanel);
     updateMotorStatusLabel(ctx);
 
-    lv_obj_t* frequencyLabel = lv_label_create(ctx->settingsMotorPanel);
+    // Frequency and pulses/rev: two compact fields side by side, centred instead of stretching
+    // to the panel edges.
+    lv_obj_t* paramsRow = lv_obj_create(ctx->settingsMotorPanel);
+    lv_obj_remove_style_all(paramsRow);
+    lv_obj_set_size(paramsRow, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(paramsRow, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(paramsRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(paramsRow, 20, 0);
+    lv_obj_remove_flag(paramsRow, LV_OBJ_FLAG_SCROLLABLE);
+
+    lv_obj_t* frequencyBlock = lv_obj_create(paramsRow);
+    lv_obj_remove_style_all(frequencyBlock);
+    lv_obj_set_size(frequencyBlock, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(frequencyBlock, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(frequencyBlock, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_row(frequencyBlock, 4, 0);
+    lv_obj_remove_flag(frequencyBlock, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_t* frequencyLabel = lv_label_create(frequencyBlock);
     lv_label_set_text(frequencyLabel, tr("Frequency"));
-    lv_obj_t* frequencyRow = makeRow(ctx->settingsMotorPanel);
-    lv_obj_set_width(frequencyRow, LV_PCT(80));
-    lv_obj_set_style_pad_column(frequencyRow, 6, 0);
+    lv_obj_t* frequencyRow = lv_obj_create(frequencyBlock);
+    lv_obj_remove_style_all(frequencyRow);
+    lv_obj_set_size(frequencyRow, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(frequencyRow, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(frequencyRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(frequencyRow, 4, 0);
+    lv_obj_remove_flag(frequencyRow, LV_OBJ_FLAG_SCROLLABLE);
     ctx->motorFrequencyInput = lv_textarea_create(frequencyRow);
+    lv_obj_set_width(ctx->motorFrequencyInput, 90);
     lv_textarea_set_one_line(ctx->motorFrequencyInput, true);
     lv_textarea_set_accepted_chars(ctx->motorFrequencyInput, "0123456789");
     lv_textarea_set_max_length(ctx->motorFrequencyInput, 10);
-    lv_obj_set_flex_grow(ctx->motorFrequencyInput, 1);
     char numberBuffer[24];
     snprintf(numberBuffer, sizeof(numberBuffer), "%u", static_cast<unsigned>(ctx->motor.frequencyHz()));
     lv_textarea_set_text(ctx->motorFrequencyInput, numberBuffer);
@@ -1472,16 +1499,27 @@ void buildSettings(Context* ctx) {
     lv_obj_t* frequencyUnit = lv_label_create(frequencyRow);
     lv_label_set_text(frequencyUnit, "Hz");
 
-    lv_obj_t* pulsesLabel = lv_label_create(ctx->settingsMotorPanel);
+    lv_obj_t* pulsesBlock = lv_obj_create(paramsRow);
+    lv_obj_remove_style_all(pulsesBlock);
+    lv_obj_set_size(pulsesBlock, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(pulsesBlock, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_align(pulsesBlock, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_row(pulsesBlock, 4, 0);
+    lv_obj_remove_flag(pulsesBlock, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_t* pulsesLabel = lv_label_create(pulsesBlock);
     lv_label_set_text(pulsesLabel, tr("Pulses per revolution"));
-    lv_obj_t* pulsesRow = makeRow(ctx->settingsMotorPanel);
-    lv_obj_set_width(pulsesRow, LV_PCT(80));
-    lv_obj_set_style_pad_column(pulsesRow, 6, 0);
+    lv_obj_t* pulsesRow = lv_obj_create(pulsesBlock);
+    lv_obj_remove_style_all(pulsesRow);
+    lv_obj_set_size(pulsesRow, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(pulsesRow, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(pulsesRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(pulsesRow, 4, 0);
+    lv_obj_remove_flag(pulsesRow, LV_OBJ_FLAG_SCROLLABLE);
     ctx->motorPulsesInput = lv_textarea_create(pulsesRow);
+    lv_obj_set_width(ctx->motorPulsesInput, 90);
     lv_textarea_set_one_line(ctx->motorPulsesInput, true);
     lv_textarea_set_accepted_chars(ctx->motorPulsesInput, "0123456789");
     lv_textarea_set_max_length(ctx->motorPulsesInput, 10);
-    lv_obj_set_flex_grow(ctx->motorPulsesInput, 1);
     snprintf(numberBuffer, sizeof(numberBuffer), "%u", static_cast<unsigned>(ctx->motor.pulsesPerRev()));
     lv_textarea_set_text(ctx->motorPulsesInput, numberBuffer);
     lv_obj_add_event_cb(ctx->motorPulsesInput, onMotorPulsesChanged, LV_EVENT_VALUE_CHANGED, ctx);
@@ -1489,25 +1527,33 @@ void buildSettings(Context* ctx) {
     lv_obj_t* pulsesUnit = lv_label_create(pulsesRow);
     lv_label_set_text(pulsesUnit, "pulse/rev");
 
-    ctx->motorRpmLabel = lv_label_create(ctx->settingsMotorPanel);
+    lv_obj_t* rpmRow = lv_obj_create(ctx->settingsMotorPanel);
+    lv_obj_remove_style_all(rpmRow);
+    lv_obj_set_size(rpmRow, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(rpmRow, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(rpmRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(rpmRow, 12, 0);
+    lv_obj_remove_flag(rpmRow, LV_OBJ_FLAG_SCROLLABLE);
+    ctx->motorRpmLabel = lv_label_create(rpmRow);
     updateMotorRpmLabel(ctx);
-
-    lv_obj_t* rangeLabel = lv_label_create(ctx->settingsMotorPanel);
+    lv_obj_t* rangeLabel = lv_label_create(rpmRow);
     lv_label_set_text(rangeLabel, tr("Pulse range: 1 Hz to 200 kHz, 50% duty"));
-    lv_obj_set_width(rangeLabel, LV_PCT(80));
-    lv_label_set_long_mode(rangeLabel, LV_LABEL_LONG_WRAP);
-    lv_obj_set_style_text_align(rangeLabel, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_text_font(rangeLabel, lvgl_get_text_font(FONT_SIZE_SMALL), 0);
 
     lv_obj_t* movesLabel = lv_label_create(ctx->settingsMotorPanel);
     lv_label_set_text(movesLabel, tr("Revolutions"));
-    lv_obj_t* movesRow = makeRow(ctx->settingsMotorPanel);
-    lv_obj_set_width(movesRow, LV_PCT(80));
-    lv_obj_set_style_pad_column(movesRow, 6, 0);
+    lv_obj_t* movesRow = lv_obj_create(ctx->settingsMotorPanel);
+    lv_obj_remove_style_all(movesRow);
+    lv_obj_set_size(movesRow, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(movesRow, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(movesRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(movesRow, 4, 0);
+    lv_obj_remove_flag(movesRow, LV_OBJ_FLAG_SCROLLABLE);
     ctx->motorRevolutionsInput = lv_textarea_create(movesRow);
+    lv_obj_set_width(ctx->motorRevolutionsInput, 80);
     lv_textarea_set_one_line(ctx->motorRevolutionsInput, true);
     lv_textarea_set_accepted_chars(ctx->motorRevolutionsInput, "0123456789.");
     lv_textarea_set_max_length(ctx->motorRevolutionsInput, 12);
-    lv_obj_set_flex_grow(ctx->motorRevolutionsInput, 1);
     lv_textarea_set_text(ctx->motorRevolutionsInput, "100");
     lv_obj_add_event_cb(ctx->motorRevolutionsInput, onNumericFieldFocused, LV_EVENT_FOCUSED, nullptr);
     ctx->motorDirectionDropdown = lv_dropdown_create(movesRow);
@@ -1515,24 +1561,26 @@ void buildSettings(Context* ctx) {
     lv_dropdown_set_options(ctx->motorDirectionDropdown, directionOptions.c_str());
     lv_dropdown_set_selected(ctx->motorDirectionDropdown, 0);
     lv_obj_set_width(ctx->motorDirectionDropdown, 120);
-
-    makeButton(ctx->settingsMotorPanel, tr("Move"), onMotorMove, ctx, LV_PCT(60));
+    makeButton(movesRow, tr("Move"), onMotorMove, ctx, 100);
 
     lv_obj_t* measuredLabel = lv_label_create(ctx->settingsMotorPanel);
     lv_label_set_text(measuredLabel, tr("Measured displacement"));
-    lv_obj_t* measuredRow = makeRow(ctx->settingsMotorPanel);
-    lv_obj_set_width(measuredRow, LV_PCT(80));
-    lv_obj_set_style_pad_column(measuredRow, 6, 0);
+    lv_obj_t* measuredRow = lv_obj_create(ctx->settingsMotorPanel);
+    lv_obj_remove_style_all(measuredRow);
+    lv_obj_set_size(measuredRow, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(measuredRow, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(measuredRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(measuredRow, 4, 0);
+    lv_obj_remove_flag(measuredRow, LV_OBJ_FLAG_SCROLLABLE);
     ctx->motorMeasuredInput = lv_textarea_create(measuredRow);
+    lv_obj_set_width(ctx->motorMeasuredInput, 80);
     lv_textarea_set_one_line(ctx->motorMeasuredInput, true);
     lv_textarea_set_accepted_chars(ctx->motorMeasuredInput, "0123456789.");
     lv_textarea_set_max_length(ctx->motorMeasuredInput, 12);
-    lv_obj_set_flex_grow(ctx->motorMeasuredInput, 1);
     lv_obj_add_event_cb(ctx->motorMeasuredInput, onNumericFieldFocused, LV_EVENT_FOCUSED, nullptr);
     lv_obj_t* measuredUnit = lv_label_create(measuredRow);
     lv_label_set_text(measuredUnit, "mm");
-
-    makeButton(ctx->settingsMotorPanel, tr("Calibrate"), onMotorCalibrate, ctx, LV_PCT(60));
+    makeButton(measuredRow, tr("Calibrate"), onMotorCalibrate, ctx, 100);
 
     ctx->motorCalibrationLabel = lv_label_create(ctx->settingsMotorPanel);
     updateMotorCalibrationLabel(ctx);
