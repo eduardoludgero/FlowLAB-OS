@@ -63,7 +63,7 @@ int main(int argc, char* argv[]) {
     // The assay-selection screen shows the same two artworks 1.5x larger; the full-size copies
     // stay loaded for the configuration screen.
     ctx.essaySelectionButtons = loadImageButtons("btns_essays", layout::essaySelectionRasterWidth(screenWidth),
-                                                 layout::ESSAY_SELECTION_ART_HEIGHT, isActiveEssay);
+                                                 layout::ESSAY_SELECTION_ART_HEIGHT, isActiveEssay, true);
     ctx.modeButtons = loadImageButtons("btns_mode", layout::MODE_ART_WIDTH, layout::MODE_ART_HEIGHT);
     ctx.motorButtons = loadImageButtons("btns_motor", layout::MOTOR_ART_WIDTH, layout::MOTOR_ART_HEIGHT);
 

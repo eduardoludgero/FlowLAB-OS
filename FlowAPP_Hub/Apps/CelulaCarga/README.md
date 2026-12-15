@@ -1,12 +1,12 @@
 # CelulaCarga
 
-App da célula de carga do FlowLAB OS. Estado atual (0.12.1):
+App da célula de carga do FlowLAB OS. Estado atual (0.12.2):
 
 - **Modo aluno**: pede o e-mail do aluno e depois abre a seleção de ensaio; o CSV herda o e-mail (sem `@`).
 - **Modo professor**: controle total; também pede o e-mail do aluno no início. O CSV continua nomeado `professor_<data>`.
 - **Botões com imagem**: só os ensaios **Tração** e **Flexão** estão ativos no app. Os demais `.svg`
   de `assets/btns_essays` continuam na pasta, mas não viram botões; o rótulo de cada botão ativo vem
-  do próprio nome do arquivo. Na tela de escolha os botões são exibidos em 1,5x o tamanho original.
+  do próprio nome do arquivo. Na tela de escolha as imagens e os botões são exibidos em 1,5x o tamanho original.
   A grade se ajusta à quantidade de imagens (4 colunas no retrato, 7 na paisagem).
 - **Curva própria por ensaio**: os perfis de curva de todos os 12 ensaios continuam em
   `main/Source/Assays.cpp`, mas apenas Tração e Flexão ficam disponíveis na interface.
@@ -278,6 +278,7 @@ manifesto já fica preparado para o próximo build. Mudanças significativas pod
 | 0.11.0 (cabeçalho no CSV do aluno, botões de escolha de ensaio em 1,5x) | 0.11.0 | 47 |
 | 0.12.0 (aba Driver Motor: ENABLE/direção/clock, PWM, RPM, calibração e emergência) | 0.12.0 | 48 |
 | 0.12.1 (layout do Driver Motor e GPIO04 do LEDC sem re-reserva a cada acionamento) | 0.12.1 | 49 |
+| 0.12.2 (imagens da escolha de ensaio também em 1,5x) | 0.12.2 | 50 |
 
 ## Publicação no FlowApp Hub
 

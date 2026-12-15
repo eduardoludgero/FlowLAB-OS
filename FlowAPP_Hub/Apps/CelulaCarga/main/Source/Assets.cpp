@@ -278,7 +278,7 @@ std::string labelFromFileName(const std::string& fileName) {
 }
 
 std::vector<ImageButton> loadImageButtons(const char* assetFolder, int maxWidth, int maxHeight,
-                                          AssetFileFilter accept) {
+                                          AssetFileFilter accept, bool allowUpscale) {
     std::vector<ImageButton> buttons;
 
     char directory[256];
@@ -360,8 +360,9 @@ std::vector<ImageButton> loadImageButtons(const char* assetFolder, int maxWidth,
         }
 
         // The rasterizer fits the drawing into a square of `size` pixels. Pick the size that makes
-        // the drawing as large as possible inside the maxWidth x maxHeight box, never upscaling it:
-        // a drawing that is smaller than the box keeps its own pixels (sharper and cheaper).
+        // the drawing as large as possible inside the maxWidth x maxHeight box. By default a
+        // drawing that is smaller than the box keeps its own pixels (sharper and cheaper); the
+        // assay-selection grid passes allowUpscale=true to show the same artwork 1.5x larger.
         float svgWidth = 0.0f;
         float svgHeight = 0.0f;
         float aspect = 1.0f;
@@ -374,7 +375,7 @@ std::vector<ImageButton> loadImageButtons(const char* assetFolder, int maxWidth,
         const float byHeight = aspect < 1.0f ? static_cast<float>(maxHeight) : maxHeight * aspect;
         float size = std::min(byWidth, byHeight);
         const float intrinsic = std::max(svgWidth, svgHeight);
-        if (intrinsic > 0.0f && size > intrinsic) size = intrinsic;
+        if (!allowUpscale && intrinsic > 0.0f && size > intrinsic) size = intrinsic;
 
         lv_draw_buf_t* buffer = nullptr;
         if (size >= 4.0f) {

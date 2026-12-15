@@ -44,7 +44,7 @@ using AssetFileFilter = bool (*)(const std::string& fileName);
  * A file that can't be parsed is kept as a label-only button (image.data == nullptr).
  */
 std::vector<ImageButton> loadImageButtons(const char* assetFolder, int maxWidth, int maxHeight,
-                                          AssetFileFilter accept = nullptr);
+                                          AssetFileFilter accept = nullptr, bool allowUpscale = false);
 
 /** Releases the pixels of every button and empties the list. */
 void freeImageButtons(std::vector<ImageButton>& buttons);
